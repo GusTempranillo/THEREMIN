@@ -9,9 +9,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   soundPreset: "rca",
   performancePreset: "concertFull",
   mode: "duo",
-  scale: "major",
+  scale: "free",
   tonicPc: 0,
-  reverb: 0.8,
+  reverb: 0.5,
   pitch: {
     minHz: 32.70319566,
     maxHz: 2093.004522,

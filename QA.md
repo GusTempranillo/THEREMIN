@@ -15,7 +15,7 @@
 
 1. Abrir la URL HTTPS en una ventana privada y conceder cámara.
 2. Verificar GPU o fallback CPU sin errores visibles.
-3. Confirmar el arranque: Clásico, Libre, Rockmore, Cabinet activo, reverb en 8 (de 10)
+3. Confirmar el arranque: Clásico, Libre, Rockmore, Cabinet activo, reverb en 5 (de 10)
    y Concierto completo Do1–Do7.
 4. Mover la derecha lentamente de abajo arriba en Libre: no deben oírse notas,
    mesetas, escalones ni cambios tímbricos discretos a 30 o 60 FPS.

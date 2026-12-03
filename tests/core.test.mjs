@@ -46,9 +46,9 @@ test("factory defaults open as a duo RCA/Rockmore theremin in major", () => {
   assert.equal(DEFAULT_SOUND_PRESET, "rca");
   assert.equal(DEFAULT_PERFORMANCE_PRESET, "concertFull");
   assert.equal(DEFAULT_SETTINGS.mode, "duo");
-  assert.equal(DEFAULT_SETTINGS.scale, "major");
+  assert.equal(DEFAULT_SETTINGS.scale, "free");
   assert.equal(DEFAULT_SETTINGS.cabinetEnabled, true);
-  assert.equal(DEFAULT_SETTINGS.reverb, 0.8);
+  assert.equal(DEFAULT_SETTINGS.reverb, 0.5);
   assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - 32.70319566) < 1e-8);
   assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.maxHz - 2093.004522) < 1e-6);
   assert.equal("axis" in DEFAULT_SETTINGS.pitch, false);

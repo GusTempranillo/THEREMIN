@@ -20,8 +20,8 @@ import {
   SOUND_PRESETS,
 } from "./config.js";
 
-// La reverb siempre arranca en el valor por defecto (8 de 10), aunque haya otro guardado.
-let persistedSettings = { ...loadSettings(), reverb: DEFAULT_SETTINGS.reverb };
+// Reverb (5 de 10) y escala (libre) siempre arrancan en su valor por defecto.
+let persistedSettings = { ...loadSettings(), reverb: DEFAULT_SETTINGS.reverb, scale: DEFAULT_SETTINGS.scale };
 const state = {
   mode: persistedSettings.mode ?? "duo",
   scale: persistedSettings.scale ?? "free",
