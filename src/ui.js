@@ -57,6 +57,9 @@ export class UI {
       soundPresetSelect: document.getElementById("soundPresetSelect"),
       reverbRange: document.getElementById("reverbRange"),
       timbreControls: document.getElementById("timbreControls"),
+      tuningHelpControl: document.getElementById("tuningHelpControl"),
+      tuningHelpRange: document.getElementById("tuningHelpRange"),
+      tuningHelpValue: document.getElementById("tuningHelpValue"),
       brightnessRange: document.getElementById("brightnessRange"),
       brightnessValue: document.getElementById("brightnessValue"),
       shapeRange: document.getElementById("shapeRange"),
@@ -191,6 +194,15 @@ export class UI {
     this.el.brightnessRange.disabled = !enabled;
     this.el.shapeRange.disabled = !enabled;
     this.el.timbreControls.classList.toggle("disabled", !enabled);
+  }
+
+  // «Ayuda» de afinación: solo tiene sentido con una escala distinta de Libre.
+  setTuningHelp(strength, enabled) {
+    const percent = Math.round(Math.min(1, Math.max(0, strength)) * 100);
+    this.el.tuningHelpRange.value = String(percent);
+    this.el.tuningHelpValue.textContent = `${percent} %`;
+    this.el.tuningHelpRange.disabled = !enabled;
+    this.el.tuningHelpControl.classList.toggle("disabled", !enabled);
   }
 
   setPerformanceStatus(text, isError = false) {

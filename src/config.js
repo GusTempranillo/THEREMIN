@@ -96,13 +96,22 @@ export const VOLUME = {
   curve: 1.3,        // curva perceptual v^1.3 (más control en volúmenes bajos)
 };
 
-// --- Modo escala: "afina al parar" -------------------------------------------
-// La afinación NO es cuantización dura: solo atrae a la nota cuando la mano se
-// detiene. velFull/velFree son el umbral de velocidad (en unidades de yNorm/seg).
+// --- Ayuda de afinación (0–100 %) --------------------------------------------
+// Al asentarse la mano se fija la nota objetivo y se corrige «ayuda × error» del
+// CENTRO del tono; el vibrato se suma después sin tocar. En movimiento solo hay
+// una gravedad continua (ayuda²), sin escaleras salvo con 100 % (informe
+// interno, mejora A3). Velocidades en semitonos/s, independientes del rango.
 export const SCALE_TUNE = {
-  velFree: 1.6,  // por encima => libre (s≈0), glissando auténtico
-  velFull: 0.25, // por debajo => pegado a la nota (s≈1)
-  attractTimeConstant: 0.045, // suavizado del factor s (histéresis, ~80–150 ms efectivos)
+  centerWindow: 1 / 6,   // s: media móvil del centro (anula un vibrato de 6 Hz)
+  settleSpeed: 1.5,      // st/s: por debajo, el centro empieza a asentarse
+  releaseSpeed: 4,       // st/s: por encima, una nota asentada se suelta
+  dwell: 0.05,           // s asentado antes de empezar a corregir
+  hysteresis: 0.12,      // st más allá del punto medio para cambiar de nota
+  correctionTime: 0.08,  // s que tarda en entrar la corrección (≥ 50 ms: no suena a salto)
+  releaseTime: 0.05,     // s que tarda en soltarse en un movimiento rápido
+  slowReleaseTime: 0.25, // s para soltarse en un glissando lento (sin saltos)
+  minRampWidth: 0.05,    // con ayuda 100 % en movimiento, rampa entre notas
+  defaultStrength: 0.6,  // ayuda por defecto al elegir una escala
 };
 
 // --- Perfiles de sonido -----------------------------------------------------

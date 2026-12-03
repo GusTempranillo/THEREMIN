@@ -96,8 +96,14 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
     H3 −12,5 dB (antes 1,22 / −11,2 / −26,5). Lo vigila `tests/voice.test.mjs`.
   - El Worklet se carga con `?v=` en `audioEngine.js`: cambiar esa versión cada
     vez que se modifique `theremin-worklet.js` para evitar copias en caché.
-  - Pendiente: A3/C4 ayuda de afinación 0–100 %, B4 vibrato humano, A2 + C5
-    calibración que mide el temblor, C2 rejilla de notas.
+  - **A3 + C4** ayuda de afinación 0–100 % (`scale.js`, control «Ayuda»): centro
+    = media de 1/6 s; al asentarse fija la nota y corrige «ayuda × error»; en
+    movimiento, gravedad continua (ayuda²). Notas sostenidas con aterrizajes
+    imperfectos: error 26 / 13 / 0,5 cents con 0 / 50 / 100 %. Glissando a
+    2 st/s con 50 %: 5,8 cents, sin saltos. Vibrato de 6 Hz conservado al 100 %.
+    Lo vigila `tests/scale.test.mjs`.
+  - Pendiente: B4 vibrato humano, A2 + C5 calibración que mide el temblor,
+    C2 rejilla de notas.
 
 ## Estructura
 

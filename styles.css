@@ -200,6 +200,12 @@ html, body {
 .control-group-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .control-group-utility { min-width: min(100%, 300px); padding-left: 16px; border-left: 1px solid var(--border); }
 .control { display: flex; flex-direction: column; gap: 6px; }
+.tuning-help { display: grid; gap: 6px; }
+.tuning-help label { margin: 0; }
+.tuning-help output { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.tuning-help input[type="range"] { width: 140px; margin: 0; }
+.tuning-help.disabled .timbre-note { display: block; }
+.tuning-help.disabled label, .tuning-help.disabled output { opacity: 0.55; }
 .timbre-control { display: grid; grid-template-columns: auto 140px; align-items: center; gap: 6px 10px; }
 .timbre-control label { margin: 0; }
 .timbre-control output { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }

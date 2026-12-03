@@ -17,6 +17,7 @@ import {
   DEFAULT_PERFORMANCE_PRESET,
   DEFAULT_SOUND_PRESET,
   PERFORMANCE_PRESETS,
+  SCALE_TUNE,
   SOUND_PRESETS,
 } from "./config.js";
 
@@ -41,6 +42,7 @@ const state = {
   mode: persistedSettings.mode ?? "duo",
   scale: persistedSettings.scale ?? "free",
   tonicPc: persistedSettings.tonicPc ?? 0,
+  tuningStrength: SCALE_TUNE.defaultStrength,
   soundPreset: SOUND_PRESETS[persistedSettings.soundPreset]
     ? persistedSettings.soundPreset : DEFAULT_SOUND_PRESET,
   performancePreset: PERFORMANCE_PRESETS[persistedSettings.performancePreset]
@@ -96,6 +98,7 @@ ui.el.trainingChk.checked = Boolean(persistedSettings.trainingEnabled);
 ui.el.cabinetChk.checked = Boolean(persistedSettings.cabinetEnabled);
 ui.el.reverbRange.value = String(Math.round(persistedSettings.reverb * 10));
 syncTimbreControls(state.soundPreset);
+ui.setTuningHelp(state.tuningStrength, state.scale !== "free");
 ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((button) => {
   button.classList.toggle("active", button.dataset.mode === state.mode);
 });
@@ -364,7 +367,7 @@ function processSide(side, hand, t, dt) {
 
   const m = mappers[side].process(hand, t);
   const tunedFreq = tuners[side].apply(
-    m.frequency, m.velocity, state.scale, state.tonicPc, dt
+    m.frequency, m.velocity, state.scale, state.tonicPc, dt, state.tuningStrength
   );
   const performedFrequency = side === "right" && state.drone && state.frozenFrequency
     ? state.frozenFrequency : tunedFreq;
@@ -418,7 +421,7 @@ function processClassic(hands, t, dt) {
     const voiceProfile = SOUND_PRESETS[state.soundPreset].voiceProfile;
     const rcaPerformance = voiceProfile === "rca" || voiceProfile === "rockmore";
     const tunedFreq = tuners.classic.apply(
-      m.frequency, m.velocity, state.scale, state.tonicPc, dt
+      m.frequency, m.velocity, state.scale, state.tonicPc, dt, state.tuningStrength
     );
     const performedFrequency = state.drone && state.frozenFrequency
       ? state.frozenFrequency : tunedFreq;
@@ -480,7 +483,13 @@ function wireControls() {
   });
 
   ui.el.scaleSelect.addEventListener("change", (e) => {
-    state.scale = e.target.value; persistCurrentSettings();
+    state.scale = e.target.value;
+    ui.setTuningHelp(state.tuningStrength, state.scale !== "free");
+    persistCurrentSettings();
+  });
+  ui.el.tuningHelpRange.addEventListener("input", () => {
+    state.tuningStrength = Number(ui.el.tuningHelpRange.value) / 100;
+    ui.el.tuningHelpValue.textContent = `${ui.el.tuningHelpRange.value} %`;
   });
   ui.el.tonicSelect.addEventListener("change", (e) => {
     state.tonicPc = parseInt(e.target.value, 10); persistCurrentSettings();

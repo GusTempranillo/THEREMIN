@@ -9,8 +9,10 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 - 🎥 **Vídeo 100% on-device.** Nunca se sube nada a ningún servidor.
 - 🎚️ **Tono logarítmico continuo**: cada frame de cámara se interpola a
   frecuencia de audio, sin sample-and-hold ni peldaños en escala Libre.
-- 🎯 **Modo escala "afina al parar":** mientras mueves la mano el tono es libre;
-  cuando te detienes, se atrae suavemente a la nota de la escala más cercana.
+- 🎯 **Ayuda de afinación graduable (0–100 %):** con una escala elegida, al
+  detener la mano el centro del tono se desliza hacia la nota más cercana; el
+  vibrato se conserva y los glissandi nunca se vuelven escalera. 100 % equivale a
+  tocar solo notas de la escala.
 - 🔊 **Cinco perfiles DSP:** RCA, Rockmore de concierto, RCA con Cabinet 1929,
   Ciencia ficción moderna y Órbita prismática.
 - 🎙️ **Grabación SOLO audio** (WebM/Opus + descarga opcional en WAV).
@@ -152,7 +154,7 @@ laboratorios. No cargan fuentes, imágenes ni scripts de terceros.
     ├── oneEuro.js       # filtro One Euro (suavizado de entrada)
     ├── mapping.js       # landmarks → frecuencia (log) y volumen (pinza)
     ├── pitchTrajectory.js # rampas audio-rate entre frames de cámara
-    ├── scale.js         # escalas + afinación "afina al parar"
+    ├── scale.js         # escalas + ayuda de afinación graduable
     ├── thereminVoice.js # wavetables por registro, vibrato y VCA
     ├── theremin-worklet.js # fuente aditiva AudioWorklet band-limited
     ├── audioEngine.js   # mezcla, Cabinet 1929, hall, eco y salida

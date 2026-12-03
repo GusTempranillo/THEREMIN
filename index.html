@@ -181,6 +181,13 @@
         <select id="tonicSelect"></select>
       </div>
 
+      <div class="control tuning-help" id="tuningHelpControl">
+        <label for="tuningHelpRange">Ayuda <output id="tuningHelpValue" for="tuningHelpRange">60 %</output></label>
+        <input id="tuningHelpRange" type="range" min="0" max="100" step="5" value="60"
+          title="0 %: theremin libre. 100 %: solo suenan notas de la escala. En medio, corrige al parar la mano sin tocar el vibrato." />
+        <p class="timbre-note">Elige una escala para activarla.</p>
+      </div>
+
       <div class="control">
         <label for="reverbRange">Reverb</label>
         <div class="reverb-scale">

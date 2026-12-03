@@ -30,8 +30,10 @@
    reanudarse sin salto cuando vuelvan los fotogramas.
 8. Probar RCA, Rockmore, Cabinet, Sci‑Fi y Órbita prismática.
 9. Cambiar entre 1, 3,5, 5, 6 y 7 octavas; comprobar extremos y continuidad.
-10. Probar Cromática, Pentatónica, Mayor y menor con el sonido Rockmore; Libre
-    debe volver inmediatamente al tono exacto sin atracción.
+10. Probar Cromática, Pentatónica, Mayor y menor con el sonido Rockmore y la
+    Ayuda a 0, 50 y 100 %: con 50 % un glissando lento no debe sonar a escalera
+    y el vibrato debe mantenerse; al parar, la nota se coloca en su sitio en
+    ~0,1–0,2 s (50 % corrige la mitad del error; 100 %, todo). Libre (o 0 %) debe volver inmediatamente al tono exacto.
 11. Activar entrenamiento, XY, drone y reproducción de gestos.
 12. Cambiar de cámara; detener y reiniciar tres veces.
 13. Grabar 30 s, reproducir WebM, generar WAV y compartir en móvil.

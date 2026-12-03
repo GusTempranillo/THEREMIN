@@ -241,7 +241,7 @@
             <tbody>
               <tr><td>Modo</td><td>Clásico: tono + volumen separados. Dúo: dos voces.</td><td>Clásico para repertorio; Dúo para contrapunto y texturas.</td></tr>
               <tr><td>Sonido</td><td>Fuente, filtros, vibrato automático, cabinet, reverb y eco base.</td><td>Cambia el carácter sin cambiar la afinación.</td></tr>
-              <tr><td>Escala</td><td>Libre o atracción suave a notas cuando la mano se detiene.</td><td>Libre para theremin auténtico; escalas para apoyo tonal.</td></tr>
+              <tr><td>Escala y Ayuda</td><td>Libre, o corrección hacia las notas de la escala cuando la mano se detiene; «Ayuda» gradúa la corrección de 0 a 100 %.</td><td>Libre para theremin auténtico; escala con ayuda 40–70 % para practicar sin perder vibrato ni glissando.</td></tr>
               <tr><td>Tónica</td><td>Desplaza Mayor, menor y Pentatónica.</td><td>No afecta a Libre; en Cromática todas las notas siguen presentes.</td></tr>
               <tr><td>Reverb</td><td>Cantidad enviada a la sala sintética.</td><td>12 % para concierto íntimo; más para paisajes, menos para estudio seco.</td></tr>
               <tr><td>Grabación</td><td>Captura solo la mezcla sintetizada.</td><td>Pulsa una vez para iniciar y otra para cerrar el archivo.</td></tr>
@@ -289,7 +289,7 @@
         <p><strong>Libre</strong> aplica una identidad matemática: la frecuencia mapeada pasa al motor sin redondeo MIDI. Cromática, Pentatónica, Mayor y menor conservan el glissando durante el movimiento y atraen gradualmente hacia una nota compatible cuando la velocidad baja.</p>
         <div class="callout warning">
           <strong>No confundir asistencia con trastes</strong>
-          <p>Una escala no convierte el instrumento en teclado. La atracción depende de velocidad y tarda en asentarse; si necesitas un barrido absolutamente continuo, vuelve a Libre.</p>
+          <p>Una escala no convierte el instrumento en teclado salvo con ayuda 100 %. Por debajo, los glissandi siguen siendo continuos, el vibrato se conserva y la corrección llega al detener la mano. Para un barrido sin ninguna corrección, usa Libre o ayuda 0 %.</p>
         </div>
       </section>
 
@@ -448,7 +448,7 @@
         </details>
         <details>
           <summary>El tono parece ir a saltos</summary>
-          <p>Confirma escala Libre. Aumenta luz para recuperar FPS, evita Bluetooth y comprueba que no estés oyendo el “afina al parar” de una escala. El motor interpola cada objetivo de cámara; una detección visual muy irregular puede seguir sentirse imprecisa aunque la señal sea continua.</p>
+          <p>Confirma escala Libre. Aumenta luz para recuperar FPS, evita Bluetooth y comprueba que no estés oyendo la corrección de una escala (ayuda alta). El motor interpola cada objetivo de cámara; una detección visual muy irregular puede seguir sentirse imprecisa aunque la señal sea continua.</p>
         </details>
         <details>
           <summary>El tono tiembla cuando intento sostenerlo</summary>

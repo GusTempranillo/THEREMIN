@@ -200,7 +200,7 @@
             <tbody>
               <tr><td>Posición</td><td>1,0</td><td>40</td><td>3</td><td>Estabilidad en reposo sin borrar el vibrato manual: la velocidad de la mano abre el filtro.</td></tr>
               <tr><td>Apertura</td><td>1,5</td><td>0,010</td><td>1,0</td><td>Dinámica menos nerviosa.</td></tr>
-              <tr><td>Velocidad</td><td>2,5</td><td>0</td><td>1,0</td><td>Decidir atracción a escala.</td></tr>
+              <tr><td>Velocidad</td><td>2,5</td><td>0</td><td>1,0</td><td>Diagnóstico (la ayuda de afinación mide su propia velocidad en semitonos/s).</td></tr>
             </tbody>
           </table>
         </div>
@@ -229,21 +229,21 @@
           <li>El Worklet desvanece cada armónico durante el 18 % previo al límite seguro de Nyquist; evita que aparezca/desaparezca como entero.</li>
         </ul>
         <div class="callout"><strong>Qué garantiza</strong><p>Continuidad de valor en la señal programada y un barrido Libre estrictamente monótono para una entrada monótona. No garantiza pendiente C1 ni elimina irregularidades de una detección visual errática.</p></div>
-        <h3>Escalas y “afina al parar”</h3>
+        <h3>Escalas y ayuda de afinación (0–100 %)</h3>
         <div class="table-wrap">
           <table>
             <caption>Definición de escalas en semitonos desde la tónica</caption>
             <thead><tr><th scope="col">Escala</th><th scope="col">Intervalos</th><th scope="col">Respuesta</th></tr></thead>
             <tbody>
-              <tr><td>Libre</td><td>—</td><td>Identidad exacta; factor de atracción = 0.</td></tr>
-              <tr><td>Cromática</td><td>0…11</td><td>Atrae al semitono más próximo al detenerse.</td></tr>
-              <tr><td>Pentatónica mayor</td><td>0, 2, 4, 7, 9</td><td>Atrae a cinco grados por octava.</td></tr>
+              <tr><td>Libre</td><td>—</td><td>Identidad exacta (igual que ayuda 0 %).</td></tr>
+              <tr><td>Cromática</td><td>0…11</td><td>Corrige hacia el semitono más próximo al detenerse.</td></tr>
+              <tr><td>Pentatónica mayor</td><td>0, 2, 4, 7, 9</td><td>Corrige hacia cinco grados por octava.</td></tr>
               <tr><td>Mayor</td><td>0, 2, 4, 5, 7, 9, 11</td><td>Siete grados relativos a la tónica.</td></tr>
               <tr><td>Menor natural</td><td>0, 2, 3, 5, 7, 8, 10</td><td>Siete grados relativos a la tónica.</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Velocidad ≥1,6 unidades normalizadas/s produce factor libre; ≤0,25 produce atracción completa. Entre ambos se interpola. El factor usa constante temporal de 45 ms y la frecuencia final se mezcla geométricamente hacia la nota de temperamento igual, La4=440 Hz.</p>
+        <p>El <strong>centro</strong> del tono es la media de los últimos 1/6 s (en semitonos), que anula un vibrato de 6 Hz con solo ~80 ms de retraso. Cuando el centro se mueve a menos de 1,5 semitonos/s durante 50 ms, la nota se <strong>asienta</strong>: se fija la nota de la escala más cercana y se corrige <em>ayuda × error</em> en unos 80 ms (50 % deja la mitad del error; 100 % lo elimina). El vibrato se suma encima sin tocar. La nota se suelta si el centro supera 4 semitonos/s (suelta en 50 ms) o se acerca a la nota vecina (suelta suave en 250 ms, para que un glissando lento no dé saltos). En movimiento solo actúa una gravedad continua de intensidad ayuda², con rampa entre notas; con 100 % equivale a cuantizar. Temperamento igual, La4 = 440 Hz.</p>
       </section>
 
       <section class="doc-section" id="rangos" data-search-item>
