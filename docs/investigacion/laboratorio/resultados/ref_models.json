@@ -1,0 +1,117 @@
+[
+ {
+  "nota": "C2",
+  "nuestra_RCA": [
+   1.45,
+   -5.6,
+   -17.1
+  ],
+  "ref_RCA_pulso25_LP2k": [
+   2.14,
+   -3.0,
+   -9.6
+  ],
+  "ref_Etherwave_30_brillante": [
+   2.24,
+   -4.6,
+   -17.9
+  ],
+  "ref_Etherwave_60_oscuro": [
+   1.83,
+   -10.2,
+   -13.8
+  ]
+ },
+ {
+  "nota": "C3",
+  "nuestra_RCA": [
+   1.36,
+   -8.2,
+   -27.8
+  ],
+  "ref_RCA_pulso25_LP2k": [
+   1.85,
+   -3.1,
+   -9.8
+  ],
+  "ref_Etherwave_30_brillante": [
+   2.11,
+   -4.6,
+   -17.9
+  ],
+  "ref_Etherwave_60_oscuro": [
+   1.62,
+   -10.3,
+   -14.0
+  ]
+ },
+ {
+  "nota": "C4",
+  "nuestra_RCA": [
+   1.22,
+   -11.2,
+   -26.5
+  ],
+  "ref_RCA_pulso25_LP2k": [
+   1.58,
+   -3.4,
+   -10.6
+  ],
+  "ref_Etherwave_30_brillante": [
+   1.89,
+   -4.7,
+   -18.0
+  ],
+  "ref_Etherwave_60_oscuro": [
+   1.41,
+   -10.6,
+   -14.6
+  ]
+ },
+ {
+  "nota": "C5",
+  "nuestra_RCA": [
+   1.07,
+   -16.7,
+   -24.1
+  ],
+  "ref_RCA_pulso25_LP2k": [
+   1.37,
+   -4.5,
+   -13.1
+  ],
+  "ref_Etherwave_30_brillante": [
+   1.64,
+   -4.8,
+   -18.5
+  ],
+  "ref_Etherwave_60_oscuro": [
+   1.23,
+   -11.4,
+   -16.4
+  ]
+ },
+ {
+  "nota": "C6",
+  "nuestra_RCA": [
+   1.01,
+   -23.3,
+   -29.6
+  ],
+  "ref_RCA_pulso25_LP2k": [
+   1.19,
+   -7.3,
+   -18.2
+  ],
+  "ref_Etherwave_30_brillante": [
+   1.43,
+   -5.4,
+   -19.7
+  ],
+  "ref_Etherwave_60_oscuro": [
+   1.12,
+   -13.2,
+   -19.3
+  ]
+ }
+]

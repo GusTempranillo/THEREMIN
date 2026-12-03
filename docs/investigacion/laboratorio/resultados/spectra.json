@@ -1,0 +1,3362 @@
+[
+ {
+  "profile": "rca",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 1,
+  "shaper_in_peak": 0.714,
+  "raw": {
+   "centroid_harm": 1.64,
+   "centroid_hz": 107.0,
+   "odd_even_db": -6.8,
+   "tristimulus": [
+    0.38,
+    0.33,
+    0.29
+   ],
+   "thd_pct": 68.7,
+   "slope_db_oct": -8.2,
+   "H_db": [
+    0.0,
+    -4.7,
+    -16.2,
+    -17.4,
+    -13.5,
+    -18.1,
+    -37.7,
+    -20.3,
+    -20.9,
+    -32.0,
+    -28.1,
+    -24.5
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.45,
+   "centroid_hz": 95.0,
+   "odd_even_db": -7.7,
+   "tristimulus": [
+    0.42,
+    0.32,
+    0.25
+   ],
+   "thd_pct": 59.2,
+   "slope_db_oct": -9.1,
+   "H_db": [
+    0.0,
+    -5.6,
+    -17.1,
+    -20.1,
+    -16.0,
+    -20.5,
+    -44.0,
+    -23.2,
+    -23.6,
+    -34.1,
+    -31.4,
+    -27.5
+   ]
+  },
+  "inharmonic_db_out": -60.3
+ },
+ {
+  "profile": "rca",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 0.3,
+  "shaper_in_peak": 0.627,
+  "raw": {
+   "centroid_harm": 1.47,
+   "centroid_hz": 96.0,
+   "odd_even_db": -6.8,
+   "tristimulus": [
+    0.43,
+    0.3,
+    0.27
+   ],
+   "thd_pct": 55.2,
+   "slope_db_oct": -8.5,
+   "H_db": [
+    0.0,
+    -6.5,
+    -18.1,
+    -19.3,
+    -15.4,
+    -20.0,
+    -39.6,
+    -22.2,
+    -22.8,
+    -33.9,
+    -30.0,
+    -26.4
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.35,
+   "centroid_hz": 88.0,
+   "odd_even_db": -7.3,
+   "tristimulus": [
+    0.47,
+    0.29,
+    0.24
+   ],
+   "thd_pct": 48.2,
+   "slope_db_oct": -9.2,
+   "H_db": [
+    0.0,
+    -7.5,
+    -18.6,
+    -21.8,
+    -17.5,
+    -21.8,
+    -45.8,
+    -24.4,
+    -24.6,
+    -35.0,
+    -32.5,
+    -28.4
+   ]
+  },
+  "inharmonic_db_out": -60.3
+ },
+ {
+  "profile": "rca",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 1,
+  "shaper_in_peak": 0.601,
+  "raw": {
+   "centroid_harm": 1.41,
+   "centroid_hz": 184.0,
+   "odd_even_db": -8.0,
+   "tristimulus": [
+    0.47,
+    0.28,
+    0.25
+   ],
+   "thd_pct": 48.8,
+   "slope_db_oct": -8.1,
+   "H_db": [
+    0.0,
+    -7.8,
+    -32.7,
+    -15.3,
+    -16.5,
+    -33.9,
+    -22.0,
+    -21.7,
+    -35.4,
+    -27.2,
+    -25.8,
+    -37.1
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.36,
+   "centroid_hz": 178.0,
+   "odd_even_db": -7.8,
+   "tristimulus": [
+    0.48,
+    0.28,
+    0.25
+   ],
+   "thd_pct": 46.2,
+   "slope_db_oct": -8.7,
+   "H_db": [
+    0.0,
+    -8.2,
+    -27.8,
+    -16.0,
+    -16.8,
+    -33.0,
+    -22.9,
+    -22.6,
+    -35.6,
+    -28.8,
+    -27.2,
+    -38.0
+   ]
+  },
+  "inharmonic_db_out": -60.1
+ },
+ {
+  "profile": "rca",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 0.3,
+  "shaper_in_peak": 0.54,
+  "raw": {
+   "centroid_harm": 1.28,
+   "centroid_hz": 168.0,
+   "odd_even_db": -8.0,
+   "tristimulus": [
+    0.52,
+    0.25,
+    0.23
+   ],
+   "thd_pct": 39.2,
+   "slope_db_oct": -8.5,
+   "H_db": [
+    0.0,
+    -9.7,
+    -34.6,
+    -17.2,
+    -18.4,
+    -35.8,
+    -23.9,
+    -23.6,
+    -37.3,
+    -29.1,
+    -27.7,
+    -39.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.26,
+   "centroid_hz": 165.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.52,
+    0.25,
+    0.23
+   ],
+   "thd_pct": 37.6,
+   "slope_db_oct": -8.9,
+   "H_db": [
+    0.0,
+    -10.1,
+    -28.8,
+    -17.8,
+    -18.4,
+    -34.3,
+    -24.5,
+    -24.0,
+    -36.8,
+    -30.1,
+    -28.6,
+    -39.2
+   ]
+  },
+  "inharmonic_db_out": -59.9
+ },
+ {
+  "profile": "rca",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 1,
+  "shaper_in_peak": 0.521,
+  "raw": {
+   "centroid_harm": 1.23,
+   "centroid_hz": 323.0,
+   "odd_even_db": -7.8,
+   "tristimulus": [
+    0.54,
+    0.25,
+    0.21
+   ],
+   "thd_pct": 33.1,
+   "slope_db_oct": -9.2,
+   "H_db": [
+    0.0,
+    -11.8,
+    -25.5,
+    -16.4,
+    -23.2,
+    -26.9,
+    -22.4,
+    -32.7,
+    -28.8,
+    -27.4,
+    -46.4,
+    -31.1
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.22,
+   "centroid_hz": 320.0,
+   "odd_even_db": -8.7,
+   "tristimulus": [
+    0.54,
+    0.26,
+    0.2
+   ],
+   "thd_pct": 34.1,
+   "slope_db_oct": -9.5,
+   "H_db": [
+    0.0,
+    -11.2,
+    -26.5,
+    -16.3,
+    -23.0,
+    -27.8,
+    -23.1,
+    -32.9,
+    -30.0,
+    -28.5,
+    -46.3,
+    -32.5
+   ]
+  },
+  "inharmonic_db_out": -62.1
+ },
+ {
+  "profile": "rca",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 0.3,
+  "shaper_in_peak": 0.479,
+  "raw": {
+   "centroid_harm": 1.16,
+   "centroid_hz": 302.0,
+   "odd_even_db": -7.8,
+   "tristimulus": [
+    0.6,
+    0.22,
+    0.18
+   ],
+   "thd_pct": 26.6,
+   "slope_db_oct": -9.6,
+   "H_db": [
+    0.0,
+    -13.7,
+    -27.4,
+    -18.3,
+    -25.1,
+    -28.8,
+    -24.3,
+    -34.6,
+    -30.7,
+    -29.3,
+    -48.3,
+    -33.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.16,
+   "centroid_hz": 302.0,
+   "odd_even_db": -8.7,
+   "tristimulus": [
+    0.59,
+    0.23,
+    0.18
+   ],
+   "thd_pct": 27.7,
+   "slope_db_oct": -9.7,
+   "H_db": [
+    0.0,
+    -13.1,
+    -29.3,
+    -18.1,
+    -24.7,
+    -29.5,
+    -24.7,
+    -34.4,
+    -31.6,
+    -30.0,
+    -47.6,
+    -34.0
+   ]
+  },
+  "inharmonic_db_out": -62.0
+ },
+ {
+  "profile": "rca",
+  "note": "A4",
+  "f0": 440,
+  "amp": 1,
+  "shaper_in_peak": 0.47,
+  "raw": {
+   "centroid_harm": 1.13,
+   "centroid_hz": 499.0,
+   "odd_even_db": -6.3,
+   "tristimulus": [
+    0.61,
+    0.22,
+    0.17
+   ],
+   "thd_pct": 23.5,
+   "slope_db_oct": -9.0,
+   "H_db": [
+    0.0,
+    -15.7,
+    -22.3,
+    -18.8,
+    -34.4,
+    -24.6,
+    -26.7,
+    -37.6,
+    -28.0,
+    -37.0,
+    -33.8,
+    -32.9
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.1,
+   "centroid_hz": 486.0,
+   "odd_even_db": -8.2,
+   "tristimulus": [
+    0.65,
+    0.23,
+    0.12
+   ],
+   "thd_pct": 23.1,
+   "slope_db_oct": -10.8,
+   "H_db": [
+    0.0,
+    -14.9,
+    -23.9,
+    -19.4,
+    -34.1,
+    -25.7,
+    -27.9,
+    -39.4,
+    -31.1,
+    -41.2,
+    -40.3,
+    -40.8
+   ]
+  },
+  "inharmonic_db_out": -102.0
+ },
+ {
+  "profile": "rca",
+  "note": "A4",
+  "f0": 440,
+  "amp": 0.3,
+  "shaper_in_peak": 0.44,
+  "raw": {
+   "centroid_harm": 1.09,
+   "centroid_hz": 479.0,
+   "odd_even_db": -6.3,
+   "tristimulus": [
+    0.67,
+    0.19,
+    0.14
+   ],
+   "thd_pct": 18.9,
+   "slope_db_oct": -9.3,
+   "H_db": [
+    0.0,
+    -17.6,
+    -24.2,
+    -20.7,
+    -36.3,
+    -26.5,
+    -28.6,
+    -39.5,
+    -29.9,
+    -38.9,
+    -35.7,
+    -34.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.07,
+   "centroid_hz": 471.0,
+   "odd_even_db": -8.7,
+   "tristimulus": [
+    0.7,
+    0.2,
+    0.11
+   ],
+   "thd_pct": 18.8,
+   "slope_db_oct": -11.0,
+   "H_db": [
+    0.0,
+    -16.7,
+    -26.4,
+    -21.2,
+    -35.8,
+    -27.5,
+    -29.6,
+    -40.9,
+    -32.8,
+    -42.9,
+    -42.0,
+    -42.4
+   ]
+  },
+  "inharmonic_db_out": -101.2
+ },
+ {
+  "profile": "rca",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 1,
+  "shaper_in_peak": 0.456,
+  "raw": {
+   "centroid_harm": 1.11,
+   "centroid_hz": 580.0,
+   "odd_even_db": -5.5,
+   "tristimulus": [
+    0.64,
+    0.2,
+    0.15
+   ],
+   "thd_pct": 20.7,
+   "slope_db_oct": -9.5,
+   "H_db": [
+    0.0,
+    -17.2,
+    -22.0,
+    -19.9,
+    -44.1,
+    -24.7,
+    -29.2,
+    -33.8,
+    -29.1,
+    -46.5,
+    -32.8,
+    -35.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.07,
+   "centroid_hz": 560.0,
+   "odd_even_db": -8.1,
+   "tristimulus": [
+    0.7,
+    0.21,
+    0.09
+   ],
+   "thd_pct": 19.3,
+   "slope_db_oct": -12.7,
+   "H_db": [
+    0.0,
+    -16.7,
+    -24.1,
+    -20.9,
+    -41.8,
+    -26.5,
+    -31.9,
+    -38.5,
+    -35.8,
+    -54.3,
+    -43.8,
+    -48.4
+   ]
+  },
+  "inharmonic_db_out": -68.1
+ },
+ {
+  "profile": "rca",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 0.3,
+  "shaper_in_peak": 0.43,
+  "raw": {
+   "centroid_harm": 1.07,
+   "centroid_hz": 561.0,
+   "odd_even_db": -5.5,
+   "tristimulus": [
+    0.69,
+    0.18,
+    0.13
+   ],
+   "thd_pct": 16.6,
+   "slope_db_oct": -9.9,
+   "H_db": [
+    0.0,
+    -19.1,
+    -23.9,
+    -21.8,
+    -46.0,
+    -26.6,
+    -31.1,
+    -35.7,
+    -31.0,
+    -48.4,
+    -34.7,
+    -37.7
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.05,
+   "centroid_hz": 548.0,
+   "odd_even_db": -8.8,
+   "tristimulus": [
+    0.74,
+    0.18,
+    0.08
+   ],
+   "thd_pct": 15.7,
+   "slope_db_oct": -13.0,
+   "H_db": [
+    0.0,
+    -18.3,
+    -26.6,
+    -22.7,
+    -43.5,
+    -28.3,
+    -33.6,
+    -40.1,
+    -37.5,
+    -56.0,
+    -45.5,
+    -50.0
+   ]
+  },
+  "inharmonic_db_out": -68.0
+ },
+ {
+  "profile": "rca",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 1,
+  "shaper_in_peak": 0.402,
+  "raw": {
+   "centroid_harm": 1.03,
+   "centroid_hz": 1083.0,
+   "odd_even_db": -1.5,
+   "tristimulus": [
+    0.77,
+    0.13,
+    0.11
+   ],
+   "thd_pct": 10.9,
+   "slope_db_oct": -10.8,
+   "H_db": [
+    0.0,
+    -25.4,
+    -23.8,
+    -26.9,
+    -33.8,
+    -29.2,
+    -60.8,
+    -32.5,
+    -41.9,
+    -37.2,
+    -39.2,
+    -44.4
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.01,
+   "centroid_hz": 1055.0,
+   "odd_even_db": -6.5,
+   "tristimulus": [
+    0.88,
+    0.11,
+    0.01
+   ],
+   "thd_pct": 7.8,
+   "slope_db_oct": -21.1,
+   "H_db": [
+    0.0,
+    -23.3,
+    -29.6,
+    -35.0,
+    -47.2,
+    -46.2,
+    -74.3,
+    -56.0,
+    -67.9,
+    -66.1,
+    -70.5,
+    -77.9
+   ]
+  },
+  "inharmonic_db_out": -85.3
+ },
+ {
+  "profile": "rca",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 0.3,
+  "shaper_in_peak": 0.388,
+  "raw": {
+   "centroid_harm": 1.02,
+   "centroid_hz": 1070.0,
+   "odd_even_db": -1.5,
+   "tristimulus": [
+    0.8,
+    0.11,
+    0.09
+   ],
+   "thd_pct": 8.8,
+   "slope_db_oct": -11.1,
+   "H_db": [
+    0.0,
+    -27.2,
+    -25.7,
+    -28.8,
+    -35.7,
+    -31.1,
+    -62.7,
+    -34.4,
+    -43.8,
+    -39.1,
+    -41.1,
+    -46.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.01,
+   "centroid_hz": 1052.0,
+   "odd_even_db": -8.3,
+   "tristimulus": [
+    0.9,
+    0.09,
+    0.01
+   ],
+   "thd_pct": 6.7,
+   "slope_db_oct": -21.5,
+   "H_db": [
+    0.0,
+    -24.3,
+    -32.4,
+    -36.7,
+    -49.0,
+    -47.9,
+    -75.8,
+    -57.8,
+    -69.7,
+    -67.9,
+    -72.2,
+    -79.6
+   ]
+  },
+  "inharmonic_db_out": -85.2
+ },
+ {
+  "profile": "rca",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 1,
+  "shaper_in_peak": 0.352,
+  "raw": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2098.0,
+   "odd_even_db": 5.5,
+   "tristimulus": [
+    0.94,
+    0.03,
+    0.03
+   ],
+   "thd_pct": 2.8,
+   "slope_db_oct": -13.0,
+   "H_db": [
+    0.0,
+    -42.2,
+    -33.3,
+    -43.1,
+    -39.4,
+    -44.2,
+    -44.6,
+    -45.7,
+    -50.2,
+    -60.4,
+    -175.3,
+    -175.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2094.0,
+   "odd_even_db": -31.2,
+   "tristimulus": [
+    0.98,
+    0.02,
+    0.0
+   ],
+   "thd_pct": 1.6,
+   "slope_db_oct": -29.2,
+   "H_db": [
+    0.0,
+    -35.9,
+    -70.6,
+    -61.7,
+    -69.8,
+    -76.6,
+    -85.1,
+    -90.2,
+    -102.5,
+    -115.6,
+    -158.7,
+    -176.5
+   ]
+  },
+  "inharmonic_db_out": -82.1
+ },
+ {
+  "profile": "rca",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 0.3,
+  "shaper_in_peak": 0.349,
+  "raw": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2096.0,
+   "odd_even_db": 5.5,
+   "tristimulus": [
+    0.95,
+    0.03,
+    0.02
+   ],
+   "thd_pct": 2.3,
+   "slope_db_oct": -13.4,
+   "H_db": [
+    0.0,
+    -44.1,
+    -35.2,
+    -45.0,
+    -41.3,
+    -46.1,
+    -46.5,
+    -47.6,
+    -52.1,
+    -62.3,
+    -175.3,
+    -175.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2094.0,
+   "odd_even_db": -32.8,
+   "tristimulus": [
+    0.98,
+    0.02,
+    0.0
+   ],
+   "thd_pct": 1.6,
+   "slope_db_oct": -29.7,
+   "H_db": [
+    0.0,
+    -36.0,
+    -72.2,
+    -61.9,
+    -71.6,
+    -77.4,
+    -87.0,
+    -91.5,
+    -104.4,
+    -115.7,
+    -160.8,
+    -176.5
+   ]
+  },
+  "inharmonic_db_out": -82.1
+ },
+ {
+  "profile": "rockmore",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 1,
+  "shaper_in_peak": 0.574,
+  "raw": {
+   "centroid_harm": 1.36,
+   "centroid_hz": 89.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.49,
+    0.29,
+    0.22
+   ],
+   "thd_pct": 43.0,
+   "slope_db_oct": -8.8,
+   "H_db": [
+    0.0,
+    -9.5,
+    -23.2,
+    -14.1,
+    -20.9,
+    -24.6,
+    -20.1,
+    -30.4,
+    -26.5,
+    -25.1,
+    -44.1,
+    -28.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.45,
+   "centroid_hz": 95.0,
+   "odd_even_db": -8.2,
+   "tristimulus": [
+    0.45,
+    0.3,
+    0.25
+   ],
+   "thd_pct": 48.7,
+   "slope_db_oct": -8.1,
+   "H_db": [
+    0.0,
+    -8.4,
+    -24.3,
+    -13.1,
+    -19.6,
+    -24.5,
+    -19.2,
+    -28.6,
+    -25.4,
+    -23.3,
+    -40.3,
+    -27.0
+   ]
+  },
+  "inharmonic_db_out": -60.4
+ },
+ {
+  "profile": "rockmore",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 0.3,
+  "shaper_in_peak": 0.522,
+  "raw": {
+   "centroid_harm": 1.25,
+   "centroid_hz": 81.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.54,
+    0.26,
+    0.2
+   ],
+   "thd_pct": 34.6,
+   "slope_db_oct": -9.1,
+   "H_db": [
+    0.0,
+    -11.4,
+    -25.1,
+    -16.0,
+    -22.8,
+    -26.5,
+    -22.0,
+    -32.3,
+    -28.4,
+    -27.0,
+    -46.0,
+    -30.7
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.32,
+   "centroid_hz": 86.0,
+   "odd_even_db": -8.1,
+   "tristimulus": [
+    0.5,
+    0.27,
+    0.23
+   ],
+   "thd_pct": 39.2,
+   "slope_db_oct": -8.3,
+   "H_db": [
+    0.0,
+    -10.3,
+    -27.2,
+    -15.0,
+    -21.3,
+    -26.2,
+    -20.9,
+    -30.2,
+    -27.1,
+    -24.9,
+    -41.7,
+    -28.5
+   ]
+  },
+  "inharmonic_db_out": -60.4
+ },
+ {
+  "profile": "rockmore",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 1,
+  "shaper_in_peak": 0.525,
+  "raw": {
+   "centroid_harm": 1.25,
+   "centroid_hz": 164.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.54,
+    0.26,
+    0.2
+   ],
+   "thd_pct": 35.0,
+   "slope_db_oct": -9.1,
+   "H_db": [
+    0.0,
+    -11.3,
+    -25.0,
+    -15.9,
+    -22.7,
+    -26.4,
+    -21.9,
+    -32.2,
+    -28.3,
+    -26.9,
+    -45.9,
+    -30.6
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.23,
+   "centroid_hz": 161.0,
+   "odd_even_db": -8.6,
+   "tristimulus": [
+    0.54,
+    0.26,
+    0.2
+   ],
+   "thd_pct": 35.1,
+   "slope_db_oct": -9.8,
+   "H_db": [
+    0.0,
+    -10.9,
+    -26.6,
+    -16.5,
+    -22.8,
+    -26.5,
+    -22.3,
+    -33.2,
+    -29.4,
+    -28.7,
+    -49.7,
+    -32.6
+   ]
+  },
+  "inharmonic_db_out": -59.9
+ },
+ {
+  "profile": "rockmore",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 0.3,
+  "shaper_in_peak": 0.482,
+  "raw": {
+   "centroid_harm": 1.17,
+   "centroid_hz": 153.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.59,
+    0.23,
+    0.18
+   ],
+   "thd_pct": 28.2,
+   "slope_db_oct": -9.5,
+   "H_db": [
+    0.0,
+    -13.2,
+    -26.9,
+    -17.8,
+    -24.6,
+    -28.3,
+    -23.8,
+    -34.1,
+    -30.2,
+    -28.8,
+    -47.8,
+    -32.5
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.16,
+   "centroid_hz": 152.0,
+   "odd_even_db": -8.6,
+   "tristimulus": [
+    0.59,
+    0.23,
+    0.18
+   ],
+   "thd_pct": 29.0,
+   "slope_db_oct": -9.9,
+   "H_db": [
+    0.0,
+    -12.6,
+    -28.5,
+    -18.2,
+    -24.5,
+    -28.1,
+    -23.9,
+    -34.5,
+    -31.1,
+    -30.1,
+    -49.5,
+    -34.1
+   ]
+  },
+  "inharmonic_db_out": -59.8
+ },
+ {
+  "profile": "rockmore",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 1,
+  "shaper_in_peak": 0.475,
+  "raw": {
+   "centroid_harm": 1.16,
+   "centroid_hz": 303.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.6,
+    0.23,
+    0.17
+   ],
+   "thd_pct": 27.1,
+   "slope_db_oct": -9.5,
+   "H_db": [
+    0.0,
+    -13.6,
+    -27.2,
+    -18.1,
+    -24.9,
+    -28.6,
+    -24.1,
+    -34.4,
+    -30.5,
+    -29.1,
+    -48.1,
+    -32.9
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.1,
+   "centroid_hz": 288.0,
+   "odd_even_db": -10.7,
+   "tristimulus": [
+    0.65,
+    0.22,
+    0.13
+   ],
+   "thd_pct": 24.3,
+   "slope_db_oct": -10.6,
+   "H_db": [
+    0.0,
+    -13.7,
+    -32.5,
+    -20.2,
+    -27.2,
+    -32.1,
+    -27.9,
+    -39.0,
+    -34.9,
+    -33.6,
+    -50.3,
+    -36.8
+   ]
+  },
+  "inharmonic_db_out": -61.9
+ },
+ {
+  "profile": "rockmore",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 0.3,
+  "shaper_in_peak": 0.442,
+  "raw": {
+   "centroid_harm": 1.1,
+   "centroid_hz": 289.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.65,
+    0.2,
+    0.15
+   ],
+   "thd_pct": 21.8,
+   "slope_db_oct": -9.9,
+   "H_db": [
+    0.0,
+    -15.5,
+    -29.1,
+    -20.0,
+    -26.8,
+    -30.5,
+    -26.0,
+    -36.3,
+    -32.4,
+    -31.0,
+    -50.0,
+    -34.7
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.07,
+   "centroid_hz": 280.0,
+   "odd_even_db": -10.8,
+   "tristimulus": [
+    0.7,
+    0.19,
+    0.12
+   ],
+   "thd_pct": 20.0,
+   "slope_db_oct": -10.7,
+   "H_db": [
+    0.0,
+    -15.3,
+    -36.1,
+    -22.1,
+    -28.9,
+    -33.7,
+    -29.3,
+    -40.4,
+    -36.4,
+    -34.9,
+    -51.6,
+    -38.2
+   ]
+  },
+  "inharmonic_db_out": -61.9
+ },
+ {
+  "profile": "rockmore",
+  "note": "A4",
+  "f0": 440,
+  "amp": 1,
+  "shaper_in_peak": 0.438,
+  "raw": {
+   "centroid_harm": 1.1,
+   "centroid_hz": 483.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.66,
+    0.19,
+    0.15
+   ],
+   "thd_pct": 21.1,
+   "slope_db_oct": -9.9,
+   "H_db": [
+    0.0,
+    -15.7,
+    -29.4,
+    -20.3,
+    -27.1,
+    -30.8,
+    -26.3,
+    -36.6,
+    -32.7,
+    -31.3,
+    -50.3,
+    -35.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.06,
+   "centroid_hz": 466.0,
+   "odd_even_db": -13.0,
+   "tristimulus": [
+    0.72,
+    0.2,
+    0.08
+   ],
+   "thd_pct": 21.0,
+   "slope_db_oct": -13.4,
+   "H_db": [
+    0.0,
+    -14.3,
+    -37.4,
+    -23.8,
+    -30.2,
+    -34.5,
+    -30.5,
+    -43.3,
+    -40.9,
+    -42.3,
+    -58.2,
+    -51.9
+   ]
+  },
+  "inharmonic_db_out": -98.3
+ },
+ {
+  "profile": "rockmore",
+  "note": "A4",
+  "f0": 440,
+  "amp": 0.3,
+  "shaper_in_peak": 0.412,
+  "raw": {
+   "centroid_harm": 1.06,
+   "centroid_hz": 468.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.71,
+    0.17,
+    0.13
+   ],
+   "thd_pct": 17.0,
+   "slope_db_oct": -10.3,
+   "H_db": [
+    0.0,
+    -17.6,
+    -31.3,
+    -22.2,
+    -29.0,
+    -32.7,
+    -28.2,
+    -38.5,
+    -34.6,
+    -33.2,
+    -52.2,
+    -36.9
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.04,
+   "centroid_hz": 458.0,
+   "odd_even_db": -13.2,
+   "tristimulus": [
+    0.76,
+    0.17,
+    0.07
+   ],
+   "thd_pct": 17.6,
+   "slope_db_oct": -13.5,
+   "H_db": [
+    0.0,
+    -15.8,
+    -40.3,
+    -25.8,
+    -31.9,
+    -36.0,
+    -32.1,
+    -44.8,
+    -42.6,
+    -43.4,
+    -59.7,
+    -53.1
+   ]
+  },
+  "inharmonic_db_out": -98.6
+ },
+ {
+  "profile": "rockmore",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 1,
+  "shaper_in_peak": 0.425,
+  "raw": {
+   "centroid_harm": 1.08,
+   "centroid_hz": 566.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.68,
+    0.18,
+    0.14
+   ],
+   "thd_pct": 19.1,
+   "slope_db_oct": -10.1,
+   "H_db": [
+    0.0,
+    -16.6,
+    -30.2,
+    -21.2,
+    -27.9,
+    -31.7,
+    -27.1,
+    -37.4,
+    -33.6,
+    -32.1,
+    -51.1,
+    -35.9
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.04,
+   "centroid_hz": 544.0,
+   "odd_even_db": -14.3,
+   "tristimulus": [
+    0.77,
+    0.18,
+    0.05
+   ],
+   "thd_pct": 17.8,
+   "slope_db_oct": -16.0,
+   "H_db": [
+    0.0,
+    -15.6,
+    -37.6,
+    -25.8,
+    -32.1,
+    -37.2,
+    -34.9,
+    -50.6,
+    -48.3,
+    -49.8,
+    -62.3,
+    -63.9
+   ]
+  },
+  "inharmonic_db_out": -68.0
+ },
+ {
+  "profile": "rockmore",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 0.3,
+  "shaper_in_peak": 0.402,
+  "raw": {
+   "centroid_harm": 1.05,
+   "centroid_hz": 551.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.73,
+    0.16,
+    0.12
+   ],
+   "thd_pct": 15.4,
+   "slope_db_oct": -10.4,
+   "H_db": [
+    0.0,
+    -18.5,
+    -32.1,
+    -23.0,
+    -29.8,
+    -33.6,
+    -29.0,
+    -39.3,
+    -35.5,
+    -34.0,
+    -53.0,
+    -37.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.03,
+   "centroid_hz": 538.0,
+   "odd_even_db": -14.2,
+   "tristimulus": [
+    0.8,
+    0.16,
+    0.05
+   ],
+   "thd_pct": 15.0,
+   "slope_db_oct": -16.3,
+   "H_db": [
+    0.0,
+    -17.0,
+    -37.6,
+    -28.0,
+    -33.8,
+    -38.7,
+    -36.4,
+    -52.3,
+    -50.1,
+    -50.4,
+    -64.1,
+    -64.5
+   ]
+  },
+  "inharmonic_db_out": -68.0
+ },
+ {
+  "profile": "rockmore",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 1,
+  "shaper_in_peak": 0.377,
+  "raw": {
+   "centroid_harm": 1.03,
+   "centroid_hz": 1076.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.78,
+    0.12,
+    0.09
+   ],
+   "thd_pct": 11.1,
+   "slope_db_oct": -11.0,
+   "H_db": [
+    0.0,
+    -21.3,
+    -34.9,
+    -25.8,
+    -32.6,
+    -36.4,
+    -31.8,
+    -42.1,
+    -38.2,
+    -36.8,
+    -55.8,
+    -40.6
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.01,
+   "centroid_hz": 1056.0,
+   "odd_even_db": -9.3,
+   "tristimulus": [
+    0.88,
+    0.11,
+    0.01
+   ],
+   "thd_pct": 9.1,
+   "slope_db_oct": -18.8,
+   "H_db": [
+    0.0,
+    -21.4,
+    -30.6,
+    -40.8,
+    -53.5,
+    -50.2,
+    -65.0,
+    -57.1,
+    -63.8,
+    -61.3,
+    -65.9,
+    -65.8
+   ]
+  },
+  "inharmonic_db_out": -82.9
+ },
+ {
+  "profile": "rockmore",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 0.3,
+  "shaper_in_peak": 0.364,
+  "raw": {
+   "centroid_harm": 1.02,
+   "centroid_hz": 1066.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.82,
+    0.1,
+    0.08
+   ],
+   "thd_pct": 9.0,
+   "slope_db_oct": -11.3,
+   "H_db": [
+    0.0,
+    -23.2,
+    -36.8,
+    -27.7,
+    -34.5,
+    -38.2,
+    -33.7,
+    -44.0,
+    -40.1,
+    -38.7,
+    -57.7,
+    -42.5
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.01,
+   "centroid_hz": 1055.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.89,
+    0.1,
+    0.01
+   ],
+   "thd_pct": 8.3,
+   "slope_db_oct": -18.8,
+   "H_db": [
+    0.0,
+    -22.4,
+    -30.2,
+    -40.1,
+    -56.2,
+    -49.8,
+    -65.1,
+    -56.8,
+    -64.5,
+    -61.0,
+    -66.5,
+    -65.3
+   ]
+  },
+  "inharmonic_db_out": -83.0
+ },
+ {
+  "profile": "rockmore",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 1,
+  "shaper_in_peak": 0.337,
+  "raw": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2097.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.94,
+    0.04,
+    0.02
+   ],
+   "thd_pct": 3.1,
+   "slope_db_oct": -14.1,
+   "H_db": [
+    0.0,
+    -32.1,
+    -45.8,
+    -36.7,
+    -43.5,
+    -47.2,
+    -42.7,
+    -53.0,
+    -49.2,
+    -60.8,
+    -175.3,
+    -175.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2098.0,
+   "odd_even_db": -2.9,
+   "tristimulus": [
+    0.93,
+    0.06,
+    0.01
+   ],
+   "thd_pct": 4.2,
+   "slope_db_oct": -20.7,
+   "H_db": [
+    0.0,
+    -29.6,
+    -32.2,
+    -41.9,
+    -66.4,
+    -50.7,
+    -75.8,
+    -56.3,
+    -77.5,
+    -60.6,
+    -82.5,
+    -174.6
+   ]
+  },
+  "inharmonic_db_out": -78.4
+ },
+ {
+  "profile": "rockmore",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 0.3,
+  "shaper_in_peak": 0.336,
+  "raw": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2096.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.95,
+    0.03,
+    0.02
+   ],
+   "thd_pct": 2.5,
+   "slope_db_oct": -14.5,
+   "H_db": [
+    0.0,
+    -34.0,
+    -47.7,
+    -38.6,
+    -45.4,
+    -49.1,
+    -44.6,
+    -54.9,
+    -51.1,
+    -62.7,
+    -175.3,
+    -175.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.0,
+   "centroid_hz": 2098.0,
+   "odd_even_db": -2.9,
+   "tristimulus": [
+    0.93,
+    0.06,
+    0.01
+   ],
+   "thd_pct": 4.2,
+   "slope_db_oct": -20.7,
+   "H_db": [
+    0.0,
+    -29.6,
+    -32.2,
+    -41.9,
+    -66.5,
+    -50.7,
+    -75.8,
+    -56.3,
+    -77.5,
+    -60.6,
+    -82.5,
+    -174.6
+   ]
+  },
+  "inharmonic_db_out": -78.4
+ },
+ {
+  "profile": "scifi",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 1,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 100.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.36,
+   "centroid_hz": 89.0,
+   "odd_even_db": -8.6,
+   "tristimulus": [
+    0.46,
+    0.29,
+    0.24
+   ],
+   "thd_pct": 49.9,
+   "slope_db_oct": -8.8,
+   "H_db": [
+    0.0,
+    -7.1,
+    -22.6,
+    -18.0,
+    -17.2,
+    -26.2,
+    -27.6,
+    -23.1,
+    -28.6,
+    -37.1,
+    -28.0,
+    -31.0
+   ]
+  },
+  "inharmonic_db_out": -60.3
+ },
+ {
+  "profile": "scifi",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 0.3,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 100.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.36,
+   "centroid_hz": 89.0,
+   "odd_even_db": -8.6,
+   "tristimulus": [
+    0.46,
+    0.29,
+    0.24
+   ],
+   "thd_pct": 49.9,
+   "slope_db_oct": -8.8,
+   "H_db": [
+    0.0,
+    -7.1,
+    -22.6,
+    -18.0,
+    -17.2,
+    -26.2,
+    -27.6,
+    -23.1,
+    -28.6,
+    -37.1,
+    -28.0,
+    -31.0
+   ]
+  },
+  "inharmonic_db_out": -60.3
+ },
+ {
+  "profile": "scifi",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 1,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 201.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.41,
+   "centroid_hz": 185.0,
+   "odd_even_db": -8.0,
+   "tristimulus": [
+    0.44,
+    0.3,
+    0.26
+   ],
+   "thd_pct": 52.8,
+   "slope_db_oct": -8.4,
+   "H_db": [
+    0.0,
+    -6.8,
+    -22.0,
+    -17.2,
+    -16.1,
+    -25.0,
+    -26.3,
+    -21.7,
+    -27.2,
+    -35.6,
+    -26.7,
+    -29.9
+   ]
+  },
+  "inharmonic_db_out": -60.1
+ },
+ {
+  "profile": "scifi",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 0.3,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 201.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.41,
+   "centroid_hz": 185.0,
+   "odd_even_db": -8.0,
+   "tristimulus": [
+    0.44,
+    0.3,
+    0.26
+   ],
+   "thd_pct": 52.8,
+   "slope_db_oct": -8.4,
+   "H_db": [
+    0.0,
+    -6.8,
+    -22.0,
+    -17.2,
+    -16.1,
+    -25.0,
+    -26.3,
+    -21.7,
+    -27.2,
+    -35.6,
+    -26.7,
+    -29.9
+   ]
+  },
+  "inharmonic_db_out": -60.1
+ },
+ {
+  "profile": "scifi",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 1,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 401.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.45,
+   "centroid_hz": 378.0,
+   "odd_even_db": -7.8,
+   "tristimulus": [
+    0.43,
+    0.31,
+    0.25
+   ],
+   "thd_pct": 56.4,
+   "slope_db_oct": -8.9,
+   "H_db": [
+    0.0,
+    -6.3,
+    -21.1,
+    -16.1,
+    -15.0,
+    -24.3,
+    -26.1,
+    -22.1,
+    -28.0,
+    -36.8,
+    -28.1,
+    -31.3
+   ]
+  },
+  "inharmonic_db_out": -62.7
+ },
+ {
+  "profile": "scifi",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 0.3,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 401.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.45,
+   "centroid_hz": 378.0,
+   "odd_even_db": -7.8,
+   "tristimulus": [
+    0.43,
+    0.31,
+    0.25
+   ],
+   "thd_pct": 56.4,
+   "slope_db_oct": -8.9,
+   "H_db": [
+    0.0,
+    -6.3,
+    -21.1,
+    -16.1,
+    -15.0,
+    -24.3,
+    -26.1,
+    -22.1,
+    -28.0,
+    -36.8,
+    -28.1,
+    -31.3
+   ]
+  },
+  "inharmonic_db_out": -62.7
+ },
+ {
+  "profile": "scifi",
+  "note": "A4",
+  "f0": 440,
+  "amp": 1,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 675.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 624.0,
+   "odd_even_db": -8.9,
+   "tristimulus": [
+    0.44,
+    0.33,
+    0.23
+   ],
+   "thd_pct": 57.6,
+   "slope_db_oct": -9.2,
+   "H_db": [
+    0.0,
+    -5.8,
+    -20.6,
+    -16.4,
+    -16.2,
+    -25.7,
+    -27.5,
+    -23.2,
+    -28.9,
+    -37.4,
+    -28.4,
+    -31.5
+   ]
+  },
+  "inharmonic_db_out": -102.4
+ },
+ {
+  "profile": "scifi",
+  "note": "A4",
+  "f0": 440,
+  "amp": 0.3,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 675.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 624.0,
+   "odd_even_db": -8.9,
+   "tristimulus": [
+    0.44,
+    0.33,
+    0.23
+   ],
+   "thd_pct": 57.6,
+   "slope_db_oct": -9.2,
+   "H_db": [
+    0.0,
+    -5.8,
+    -20.6,
+    -16.4,
+    -16.2,
+    -25.7,
+    -27.5,
+    -23.2,
+    -28.9,
+    -37.4,
+    -28.4,
+    -31.5
+   ]
+  },
+  "inharmonic_db_out": -102.4
+ },
+ {
+  "profile": "scifi",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 1,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 803.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.4,
+   "centroid_hz": 733.0,
+   "odd_even_db": -9.4,
+   "tristimulus": [
+    0.44,
+    0.33,
+    0.22
+   ],
+   "thd_pct": 57.6,
+   "slope_db_oct": -9.2,
+   "H_db": [
+    0.0,
+    -5.7,
+    -20.9,
+    -17.0,
+    -16.7,
+    -26.1,
+    -27.8,
+    -23.4,
+    -29.0,
+    -37.5,
+    -28.4,
+    -31.4
+   ]
+  },
+  "inharmonic_db_out": -69.1
+ },
+ {
+  "profile": "scifi",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 0.3,
+  "shaper_in_peak": 0.67,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 803.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.4,
+   "centroid_hz": 733.0,
+   "odd_even_db": -9.4,
+   "tristimulus": [
+    0.44,
+    0.33,
+    0.22
+   ],
+   "thd_pct": 57.6,
+   "slope_db_oct": -9.2,
+   "H_db": [
+    0.0,
+    -5.7,
+    -20.9,
+    -17.0,
+    -16.7,
+    -26.1,
+    -27.8,
+    -23.4,
+    -29.0,
+    -37.5,
+    -28.4,
+    -31.4
+   ]
+  },
+  "inharmonic_db_out": -69.1
+ },
+ {
+  "profile": "scifi",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 1,
+  "shaper_in_peak": 0.668,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 1604.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.29,
+   "centroid_hz": 1353.0,
+   "odd_even_db": -9.5,
+   "tristimulus": [
+    0.51,
+    0.32,
+    0.18
+   ],
+   "thd_pct": 48.4,
+   "slope_db_oct": -10.6,
+   "H_db": [
+    0.0,
+    -7.2,
+    -23.3,
+    -18.9,
+    -17.9,
+    -26.8,
+    -28.2,
+    -24.2,
+    -31.0,
+    -41.4,
+    -34.8,
+    -40.5
+   ]
+  },
+  "inharmonic_db_out": -85.2
+ },
+ {
+  "profile": "scifi",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 0.3,
+  "shaper_in_peak": 0.668,
+  "raw": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 1604.0,
+   "odd_even_db": -7.5,
+   "tristimulus": [
+    0.41,
+    0.3,
+    0.29
+   ],
+   "thd_pct": 58.5,
+   "slope_db_oct": -7.7,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.7,
+    -33.1,
+    -24.6,
+    -27.8
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.29,
+   "centroid_hz": 1353.0,
+   "odd_even_db": -9.5,
+   "tristimulus": [
+    0.51,
+    0.32,
+    0.18
+   ],
+   "thd_pct": 48.4,
+   "slope_db_oct": -10.6,
+   "H_db": [
+    0.0,
+    -7.2,
+    -23.3,
+    -18.9,
+    -17.9,
+    -26.8,
+    -28.2,
+    -24.2,
+    -31.0,
+    -41.4,
+    -34.8,
+    -40.5
+   ]
+  },
+  "inharmonic_db_out": -85.2
+ },
+ {
+  "profile": "scifi",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 1,
+  "shaper_in_peak": 0.603,
+  "raw": {
+   "centroid_harm": 1.46,
+   "centroid_hz": 3057.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.45,
+    0.33,
+    0.21
+   ],
+   "thd_pct": 57.7,
+   "slope_db_oct": -9.8,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.8,
+    -46.1,
+    -175.3,
+    -175.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.23,
+   "centroid_hz": 2568.0,
+   "odd_even_db": -11.0,
+   "tristimulus": [
+    0.57,
+    0.35,
+    0.08
+   ],
+   "thd_pct": 45.5,
+   "slope_db_oct": -15.7,
+   "H_db": [
+    0.0,
+    -7.6,
+    -22.5,
+    -18.1,
+    -20.2,
+    -34.2,
+    -40.6,
+    -41.9,
+    -54.2,
+    -91.6,
+    -95.9,
+    -175.1
+   ]
+  },
+  "inharmonic_db_out": -72.3
+ },
+ {
+  "profile": "scifi",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 0.3,
+  "shaper_in_peak": 0.603,
+  "raw": {
+   "centroid_harm": 1.46,
+   "centroid_hz": 3057.0,
+   "odd_even_db": -7.9,
+   "tristimulus": [
+    0.45,
+    0.33,
+    0.21
+   ],
+   "thd_pct": 57.7,
+   "slope_db_oct": -9.8,
+   "H_db": [
+    0.0,
+    -6.1,
+    -22.5,
+    -15.5,
+    -14.6,
+    -23.9,
+    -24.2,
+    -19.9,
+    -25.8,
+    -46.1,
+    -175.3,
+    -175.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.23,
+   "centroid_hz": 2568.0,
+   "odd_even_db": -11.0,
+   "tristimulus": [
+    0.57,
+    0.35,
+    0.08
+   ],
+   "thd_pct": 45.5,
+   "slope_db_oct": -15.7,
+   "H_db": [
+    0.0,
+    -7.6,
+    -22.5,
+    -18.1,
+    -20.2,
+    -34.2,
+    -40.6,
+    -41.9,
+    -54.2,
+    -91.6,
+    -95.9,
+    -175.1
+   ]
+  },
+  "inharmonic_db_out": -72.3
+ },
+ {
+  "profile": "experimental",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 93.0,
+   "odd_even_db": -2.8,
+   "tristimulus": [
+    0.6,
+    0.24,
+    0.16
+   ],
+   "thd_pct": 33.7,
+   "slope_db_oct": -45.3,
+   "H_db": [
+    0.0,
+    -17.7,
+    -28.0,
+    -12.4,
+    -121.3,
+    -122.1,
+    -15.9,
+    -120.5,
+    -134.4,
+    -123.4,
+    -19.2,
+    -124.5
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.44,
+   "centroid_hz": 94.0,
+   "odd_even_db": -2.2,
+   "tristimulus": [
+    0.57,
+    0.21,
+    0.22
+   ],
+   "thd_pct": 33.1,
+   "slope_db_oct": -8.6,
+   "H_db": [
+    0.0,
+    -18.6,
+    -33.5,
+    -12.7,
+    -36.6,
+    -36.0,
+    -15.9,
+    -40.5,
+    -34.7,
+    -47.0,
+    -18.4,
+    -40.2
+   ]
+  },
+  "inharmonic_db_out": -17.9
+ },
+ {
+  "profile": "experimental",
+  "note": "C2",
+  "f0": 65.406,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 93.0,
+   "odd_even_db": -2.8,
+   "tristimulus": [
+    0.6,
+    0.24,
+    0.16
+   ],
+   "thd_pct": 33.7,
+   "slope_db_oct": -45.3,
+   "H_db": [
+    0.0,
+    -17.7,
+    -28.0,
+    -12.4,
+    -121.3,
+    -122.1,
+    -15.9,
+    -120.5,
+    -134.4,
+    -123.4,
+    -19.2,
+    -124.5
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.44,
+   "centroid_hz": 94.0,
+   "odd_even_db": -2.2,
+   "tristimulus": [
+    0.57,
+    0.21,
+    0.22
+   ],
+   "thd_pct": 33.1,
+   "slope_db_oct": -8.6,
+   "H_db": [
+    0.0,
+    -18.6,
+    -33.5,
+    -12.7,
+    -36.6,
+    -36.0,
+    -15.9,
+    -40.5,
+    -34.7,
+    -47.0,
+    -18.4,
+    -40.2
+   ]
+  },
+  "inharmonic_db_out": -17.9
+ },
+ {
+  "profile": "experimental",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.41,
+   "centroid_hz": 185.0,
+   "odd_even_db": -1.8,
+   "tristimulus": [
+    0.63,
+    0.21,
+    0.17
+   ],
+   "thd_pct": 31.5,
+   "slope_db_oct": -50.7,
+   "H_db": [
+    0.0,
+    -26.0,
+    -28.0,
+    -12.4,
+    -135.3,
+    -141.2,
+    -15.9,
+    -142.2,
+    -156.7,
+    -146.0,
+    -19.2,
+    -146.1
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 201.0,
+   "odd_even_db": -1.0,
+   "tristimulus": [
+    0.56,
+    0.19,
+    0.24
+   ],
+   "thd_pct": 35.0,
+   "slope_db_oct": -7.9,
+   "H_db": [
+    0.0,
+    -23.3,
+    -31.6,
+    -12.0,
+    -37.1,
+    -34.5,
+    -14.7,
+    -41.6,
+    -33.5,
+    -46.4,
+    -17.2,
+    -38.8
+   ]
+  },
+  "inharmonic_db_out": -17.8
+ },
+ {
+  "profile": "experimental",
+  "note": "C3",
+  "f0": 130.813,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.41,
+   "centroid_hz": 185.0,
+   "odd_even_db": -1.8,
+   "tristimulus": [
+    0.63,
+    0.21,
+    0.17
+   ],
+   "thd_pct": 31.5,
+   "slope_db_oct": -50.7,
+   "H_db": [
+    0.0,
+    -26.0,
+    -28.0,
+    -12.4,
+    -135.3,
+    -141.2,
+    -15.9,
+    -142.2,
+    -156.7,
+    -146.0,
+    -19.2,
+    -146.1
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.53,
+   "centroid_hz": 201.0,
+   "odd_even_db": -1.0,
+   "tristimulus": [
+    0.56,
+    0.19,
+    0.24
+   ],
+   "thd_pct": 35.0,
+   "slope_db_oct": -7.9,
+   "H_db": [
+    0.0,
+    -23.3,
+    -31.6,
+    -12.0,
+    -37.1,
+    -34.5,
+    -14.7,
+    -41.6,
+    -33.5,
+    -46.4,
+    -17.2,
+    -38.8
+   ]
+  },
+  "inharmonic_db_out": -17.8
+ },
+ {
+  "profile": "experimental",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 373.0,
+   "odd_even_db": -3.2,
+   "tristimulus": [
+    0.59,
+    0.26,
+    0.16
+   ],
+   "thd_pct": 35.0,
+   "slope_db_oct": -60.3,
+   "H_db": [
+    0.0,
+    -16.0,
+    -28.0,
+    -12.4,
+    -164.9,
+    -157.2,
+    -15.9,
+    -156.7,
+    -170.4,
+    -159.9,
+    -19.2,
+    -160.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.57,
+   "centroid_hz": 411.0,
+   "odd_even_db": -3.5,
+   "tristimulus": [
+    0.52,
+    0.26,
+    0.22
+   ],
+   "thd_pct": 41.6,
+   "slope_db_oct": -9.4,
+   "H_db": [
+    0.0,
+    -14.7,
+    -30.2,
+    -10.7,
+    -35.1,
+    -35.0,
+    -14.3,
+    -40.0,
+    -34.7,
+    -49.0,
+    -18.4,
+    -41.1
+   ]
+  },
+  "inharmonic_db_out": -17.8
+ },
+ {
+  "profile": "experimental",
+  "note": "C4",
+  "f0": 261.626,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 373.0,
+   "odd_even_db": -3.2,
+   "tristimulus": [
+    0.59,
+    0.26,
+    0.16
+   ],
+   "thd_pct": 35.0,
+   "slope_db_oct": -60.3,
+   "H_db": [
+    0.0,
+    -16.0,
+    -28.0,
+    -12.4,
+    -164.9,
+    -157.2,
+    -15.9,
+    -156.7,
+    -170.4,
+    -159.9,
+    -19.2,
+    -160.3
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.57,
+   "centroid_hz": 411.0,
+   "odd_even_db": -3.5,
+   "tristimulus": [
+    0.52,
+    0.26,
+    0.22
+   ],
+   "thd_pct": 41.6,
+   "slope_db_oct": -9.4,
+   "H_db": [
+    0.0,
+    -14.7,
+    -30.2,
+    -10.7,
+    -35.1,
+    -35.0,
+    -14.3,
+    -40.0,
+    -34.7,
+    -49.0,
+    -18.4,
+    -41.1
+   ]
+  },
+  "inharmonic_db_out": -17.8
+ },
+ {
+  "profile": "experimental",
+  "note": "A4",
+  "f0": 440,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 624.0,
+   "odd_even_db": -2.7,
+   "tristimulus": [
+    0.6,
+    0.24,
+    0.16
+   ],
+   "thd_pct": 33.4,
+   "slope_db_oct": -65.6,
+   "H_db": [
+    0.0,
+    -18.3,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.5,
+   "centroid_hz": 662.0,
+   "odd_even_db": -3.8,
+   "tristimulus": [
+    0.54,
+    0.25,
+    0.21
+   ],
+   "thd_pct": 38.4,
+   "slope_db_oct": -9.3,
+   "H_db": [
+    0.0,
+    -16.2,
+    -29.8,
+    -11.0,
+    -36.7,
+    -35.7,
+    -15.6,
+    -41.9,
+    -35.1,
+    -48.4,
+    -18.5,
+    -40.6
+   ]
+  },
+  "inharmonic_db_out": -17.4
+ },
+ {
+  "profile": "experimental",
+  "note": "A4",
+  "f0": 440,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 624.0,
+   "odd_even_db": -2.7,
+   "tristimulus": [
+    0.6,
+    0.24,
+    0.16
+   ],
+   "thd_pct": 33.4,
+   "slope_db_oct": -65.6,
+   "H_db": [
+    0.0,
+    -18.3,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.5,
+   "centroid_hz": 662.0,
+   "odd_even_db": -3.8,
+   "tristimulus": [
+    0.54,
+    0.25,
+    0.21
+   ],
+   "thd_pct": 38.4,
+   "slope_db_oct": -9.3,
+   "H_db": [
+    0.0,
+    -16.2,
+    -29.8,
+    -11.0,
+    -36.7,
+    -35.7,
+    -15.6,
+    -41.9,
+    -35.1,
+    -48.4,
+    -18.5,
+    -40.6
+   ]
+  },
+  "inharmonic_db_out": -17.4
+ },
+ {
+  "profile": "experimental",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 743.0,
+   "odd_even_db": -2.8,
+   "tristimulus": [
+    0.59,
+    0.25,
+    0.16
+   ],
+   "thd_pct": 33.8,
+   "slope_db_oct": -65.6,
+   "H_db": [
+    0.0,
+    -17.6,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.48,
+   "centroid_hz": 772.0,
+   "odd_even_db": -3.7,
+   "tristimulus": [
+    0.55,
+    0.25,
+    0.2
+   ],
+   "thd_pct": 37.4,
+   "slope_db_oct": -9.4,
+   "H_db": [
+    0.0,
+    -15.6,
+    -30.1,
+    -11.6,
+    -36.9,
+    -36.1,
+    -15.7,
+    -41.5,
+    -35.1,
+    -48.6,
+    -18.6,
+    -41.1
+   ]
+  },
+  "inharmonic_db_out": -17.3
+ },
+ {
+  "profile": "experimental",
+  "note": "C5",
+  "f0": 523.251,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 743.0,
+   "odd_even_db": -2.8,
+   "tristimulus": [
+    0.59,
+    0.25,
+    0.16
+   ],
+   "thd_pct": 33.8,
+   "slope_db_oct": -65.6,
+   "H_db": [
+    0.0,
+    -17.6,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.48,
+   "centroid_hz": 772.0,
+   "odd_even_db": -3.7,
+   "tristimulus": [
+    0.55,
+    0.25,
+    0.2
+   ],
+   "thd_pct": 37.4,
+   "slope_db_oct": -9.4,
+   "H_db": [
+    0.0,
+    -15.6,
+    -30.1,
+    -11.6,
+    -36.9,
+    -36.1,
+    -15.7,
+    -41.5,
+    -35.1,
+    -48.6,
+    -18.6,
+    -41.1
+   ]
+  },
+  "inharmonic_db_out": -17.3
+ },
+ {
+  "profile": "experimental",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 1482.0,
+   "odd_even_db": -2.4,
+   "tristimulus": [
+    0.61,
+    0.23,
+    0.16
+   ],
+   "thd_pct": 32.7,
+   "slope_db_oct": -65.3,
+   "H_db": [
+    0.0,
+    -19.9,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.25,
+   "centroid_hz": 1306.0,
+   "odd_even_db": -5.5,
+   "tristimulus": [
+    0.64,
+    0.23,
+    0.13
+   ],
+   "thd_pct": 28.3,
+   "slope_db_oct": -12.7,
+   "H_db": [
+    0.0,
+    -18.7,
+    -32.5,
+    -13.1,
+    -38.0,
+    -37.1,
+    -17.9,
+    -46.1,
+    -42.1,
+    -59.3,
+    -31.1,
+    -56.0
+   ]
+  },
+  "inharmonic_db_out": -17.4
+ },
+ {
+  "profile": "experimental",
+  "note": "C6",
+  "f0": 1046.502,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 1482.0,
+   "odd_even_db": -2.4,
+   "tristimulus": [
+    0.61,
+    0.23,
+    0.16
+   ],
+   "thd_pct": 32.7,
+   "slope_db_oct": -65.3,
+   "H_db": [
+    0.0,
+    -19.9,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.25,
+   "centroid_hz": 1306.0,
+   "odd_even_db": -5.5,
+   "tristimulus": [
+    0.64,
+    0.23,
+    0.13
+   ],
+   "thd_pct": 28.3,
+   "slope_db_oct": -12.7,
+   "H_db": [
+    0.0,
+    -18.7,
+    -32.5,
+    -13.1,
+    -38.0,
+    -37.1,
+    -17.9,
+    -46.1,
+    -42.1,
+    -59.3,
+    -31.1,
+    -56.0
+   ]
+  },
+  "inharmonic_db_out": -17.4
+ },
+ {
+  "profile": "experimental",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 1,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 2964.0,
+   "odd_even_db": -2.4,
+   "tristimulus": [
+    0.61,
+    0.23,
+    0.16
+   ],
+   "thd_pct": 32.7,
+   "slope_db_oct": -65.3,
+   "H_db": [
+    0.0,
+    -20.0,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.09,
+   "centroid_hz": 2274.0,
+   "odd_even_db": -16.1,
+   "tristimulus": [
+    0.76,
+    0.22,
+    0.02
+   ],
+   "thd_pct": 19.6,
+   "slope_db_oct": -19.8,
+   "H_db": [
+    0.0,
+    -18.9,
+    -32.0,
+    -16.1,
+    -46.1,
+    -51.0,
+    -35.6,
+    -66.9,
+    -68.5,
+    -91.6,
+    -85.6,
+    -175.3
+   ]
+  },
+  "inharmonic_db_out": -18.0
+ },
+ {
+  "profile": "experimental",
+  "note": "C7",
+  "f0": 2093.005,
+  "amp": 0.3,
+  "shaper_in_peak": 0.476,
+  "raw": {
+   "centroid_harm": 1.42,
+   "centroid_hz": 2964.0,
+   "odd_even_db": -2.4,
+   "tristimulus": [
+    0.61,
+    0.23,
+    0.16
+   ],
+   "thd_pct": 32.7,
+   "slope_db_oct": -65.3,
+   "H_db": [
+    0.0,
+    -20.0,
+    -28.0,
+    -12.4,
+    -175.0,
+    -175.0,
+    -15.9,
+    -175.0,
+    -175.0,
+    -175.0,
+    -19.2,
+    -175.0
+   ]
+  },
+  "out": {
+   "centroid_harm": 1.09,
+   "centroid_hz": 2274.0,
+   "odd_even_db": -16.1,
+   "tristimulus": [
+    0.76,
+    0.22,
+    0.02
+   ],
+   "thd_pct": 19.6,
+   "slope_db_oct": -19.8,
+   "H_db": [
+    0.0,
+    -18.9,
+    -32.0,
+    -16.1,
+    -46.1,
+    -51.0,
+    -35.6,
+    -66.9,
+    -68.5,
+    -91.6,
+    -85.6,
+    -175.3
+   ]
+  },
+  "inharmonic_db_out": -18.0
+ }
+]

@@ -1,0 +1,38 @@
+[
+ {
+  "profile": "rca",
+  "f": 65.4,
+  "usPerBlock": 136.6,
+  "budgetPct": 5.12
+ },
+ {
+  "profile": "rca",
+  "f": 261.6,
+  "usPerBlock": 134.5,
+  "budgetPct": 5.04
+ },
+ {
+  "profile": "rca",
+  "f": 1046.5,
+  "usPerBlock": 145.9,
+  "budgetPct": 5.47
+ },
+ {
+  "profile": "rockmore",
+  "f": 261.6,
+  "usPerBlock": 132.5,
+  "budgetPct": 4.97
+ },
+ {
+  "profile": "scifi",
+  "f": 261.6,
+  "usPerBlock": 200.8,
+  "budgetPct": 7.53
+ },
+ {
+  "profile": "experimental",
+  "f": 261.6,
+  "usPerBlock": 16.6,
+  "budgetPct": 0.62
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "profile": "rca",
+  "caso": "C4 fija",
+  "SNR_dB": null,
+  "original_us_bloque": 148.6,
+  "optimizado_us_bloque": 7.8,
+  "aceleracion": 19.2
+ },
+ {
+  "profile": "rca",
+  "caso": "barrido C2→C7 4 s",
+  "SNR_dB": 74.8,
+  "original_us_bloque": 151.1,
+  "optimizado_us_bloque": 14.6,
+  "aceleracion": 10.3
+ },
+ {
+  "profile": "rca",
+  "caso": "vibrato 6 Hz ±50 c",
+  "SNR_dB": 77.4,
+  "original_us_bloque": 140.1,
+  "optimizado_us_bloque": 12.6,
+  "aceleracion": 11.1
+ },
+ {
+  "profile": "rockmore",
+  "caso": "C4 fija",
+  "SNR_dB": null,
+  "original_us_bloque": 132.8,
+  "optimizado_us_bloque": 8.2,
+  "aceleracion": 16.2
+ },
+ {
+  "profile": "rockmore",
+  "caso": "barrido C2→C7 4 s",
+  "SNR_dB": 82.6,
+  "original_us_bloque": 120.6,
+  "optimizado_us_bloque": 12,
+  "aceleracion": 10
+ },
+ {
+  "profile": "rockmore",
+  "caso": "vibrato 6 Hz ±50 c",
+  "SNR_dB": 83.5,
+  "original_us_bloque": 123.1,
+  "optimizado_us_bloque": 12,
+  "aceleracion": 10.3
+ },
+ {
+  "profile": "scifi",
+  "caso": "C4 fija",
+  "SNR_dB": null,
+  "original_us_bloque": 176.2,
+  "optimizado_us_bloque": 8.3,
+  "aceleracion": 21.2
+ },
+ {
+  "profile": "scifi",
+  "caso": "barrido C2→C7 4 s",
+  "SNR_dB": 82.2,
+  "original_us_bloque": 161.5,
+  "optimizado_us_bloque": 13.9,
+  "aceleracion": 11.6
+ },
+ {
+  "profile": "scifi",
+  "caso": "vibrato 6 Hz ±50 c",
+  "SNR_dB": null,
+  "original_us_bloque": 237.3,
+  "optimizado_us_bloque": 21.9,
+  "aceleracion": 10.8
+ }
+]
