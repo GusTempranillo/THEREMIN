@@ -6,7 +6,7 @@ const STORAGE_KEY = "theremin-web:settings:v5";
 const LEGACY_STORAGE_KEYS = ["theremin-web:settings:v4"];
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  soundPreset: "scifi",
+  soundPreset: "rca",
   performancePreset: "concertFull",
   mode: "duo",
   scale: "major",
