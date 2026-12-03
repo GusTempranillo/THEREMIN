@@ -340,7 +340,7 @@
               <tr><td>RCA/Rockmore</td><td>rca</td><td>No</td><td>No</td><td>12 ms</td><td>4 %</td><td>0</td></tr>
               <tr><td>Rockmore concierto</td><td>rockmore</td><td>Sí</td><td>No</td><td>10 ms</td><td>12 %</td><td>0</td></tr>
               <tr><td>RCA + Cabinet 1929</td><td>rca</td><td>Sí</td><td>No</td><td>12 ms</td><td>10 %</td><td>0</td></tr>
-              <tr><td>Ciencia ficción</td><td>scifi</td><td>No</td><td>5,8 Hz · 34 ¢</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
+              <tr><td>Ciencia ficción</td><td>scifi</td><td>No</td><td>6 Hz · 34 ¢ (humano)</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
               <tr><td>Órbita prismática</td><td>experimental</td><td>No</td><td>No</td><td>36 ms</td><td>30 %</td><td>13 %</td></tr>
             </tbody>
           </table>
@@ -348,7 +348,7 @@
         <h3>Envolvente</h3>
         <p>Rockmore define ataque 12 ms y release 24 ms. Los demás usan la constante de ganancia del perfil: RCA 18 ms, Cabinet 22 ms, Sci‑Fi 45 ms, Experimental 30 ms. La configuración interpretativa puede sustituir la respuesta de la voz derecha en Clásico.</p>
         <h3>Vibrato automático</h3>
-        <p>Solo Sci‑Fi lo activa: comienza después de 450 ms de sonido audible y entra con constante de 240 ms. Rockmore, RCA y Experimental dejan el vibrato íntegramente a la mano.</p>
+        <p>Solo Sci‑Fi lo activa (<code>src/vibrato.js</code>). Cada nota empieza sin vibrato; a los 400 ms entra con constante de 240 ms. La base es 6 Hz y 34 ¢, con variaciones lentas e irregulares de ±8 % en velocidad y ±20 % en profundidad; la profundidad crece con el volumen (×0,55 a ×1), acelera un 15 % al soltar la nota y lleva una modulación de amplitud de hasta ±4 %. Si la mano ya hace vibrato (oscilación del tono alrededor de su media de 1/6 s, sin contar cambios de nota), el automático se retira por completo a partir de ±18 ¢. Rockmore, RCA y Experimental dejan el vibrato íntegramente a la mano.</p>
         <h3>Laboratorio XY</h3>
         <p>X mezcla de 0 a 1 hacia el perfil Experimental. Y añade hasta 0,42 de reverb y 0,18 de eco sobre la base; límites finales 0,72 y 0,34 respectivamente.</p>
       </section>

@@ -105,8 +105,10 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
   - **C8** tono de referencia (`AudioEngine.setDrone`, control «Referencia»):
     tónica en octava 3 (+ quinta opcional), directo a la salida sin reverb; no
     se graba salvo que se marque «Incluir en la grabación». `tests/drone.test.mjs`.
-  - Pendiente: B4 vibrato humano, A2 + C5 calibración que mide el temblor,
-    C2 rejilla de notas.
+  - **B4** vibrato automático humano (`src/vibrato.js`, solo Sci‑Fi): 6 Hz ±8 %,
+    34 ¢ ±20 %, entra a 0,4 s, crece con el volumen, +15 % al soltar, AM ±4 %,
+    y se retira si la mano ya hace vibrato. `tests/vibrato.test.mjs`.
+  - Pendiente: A2 + C5 calibración que mide el temblor, C2 rejilla de notas.
 
 ## Estructura
 

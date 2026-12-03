@@ -14,6 +14,7 @@ import {
   scheduleContinuousFrequency,
   updateFrameIntervalEstimate,
 } from "./pitchTrajectory.js";
+import { HumanVibrato } from "./vibrato.js";
 
 // Frecuencias de las siete anclas del motor de respaldo (Do1–Do7).
 const RCA_ANCHORS = [32.703, 65.41, 130.81, 261.63, 523.25, 1046.5, 2093.0]
@@ -174,6 +175,12 @@ export class ThereminVoice {
 
     this.voiceGain = audioCtx.createGain();
     this.voiceGain.gain.value = 0;
+    // Modulación de volumen del vibrato automático (±4 % como máximo).
+    this.tremoloGain = audioCtx.createGain();
+    this.tremoloGain.gain.value = 1;
+    this.tremoloDepth = audioCtx.createGain();
+    this.tremoloDepth.gain.value = 0;
+    this.humanVibrato = new HumanVibrato({ seed: Math.floor(Math.random() * 4294967295) });
 
     this.mixGain
       .connect(this.shaper)
@@ -182,6 +189,7 @@ export class ThereminVoice {
       .connect(this.formantHigh)
       .connect(this.lowpass)
       .connect(this.voiceGain)
+      .connect(this.tremoloGain)
       .connect(destination);
 
     this.rcaSources = [];
@@ -220,6 +228,7 @@ export class ThereminVoice {
     this.vibratoDepth = this.ctx.createGain();
     this.vibratoDepth.gain.value = 0;
     this.lfo.connect(this.vibratoDepth);
+    this.lfo.connect(this.tremoloDepth).connect(this.tremoloGain.gain);
 
     if (this.useWorklet) {
       this.workletNode = new AudioWorkletNode(this.ctx, "theremin-source", {
@@ -404,6 +413,7 @@ export class ThereminVoice {
       controlIntervalSeconds
     );
     const transition = continuousPitchTransition(glide, this.controlIntervalEstimate);
+    this._updateHumanVibrato(controlIntervalSeconds ?? this.controlIntervalEstimate, hz);
     if (this.workletNode) {
       const frequencyParam = this.workletNode.parameters.get("frequency");
       if (immediate) {
@@ -490,25 +500,39 @@ export class ThereminVoice {
     this._updateVibrato(false);
   }
 
+  // Al cambiar de preset: reconfigura el vibrato humano o lo apaga.
   _updateVibrato(forceRestart) {
     if (!this.started) return;
     const preset = SOUND_PRESETS[this.presetKey];
-    const audible = this.targetAmp > 0.008;
-    const shouldRun = preset.automaticVibrato && audible;
+    const shouldRun = Boolean(preset.automaticVibrato);
     if (!forceRestart && shouldRun === this.vibratoActive) return;
-
-    const now = this.ctx.currentTime;
     this.vibratoActive = shouldRun;
-    this.vibratoDepth.gain.cancelScheduledValues(now);
-    this.vibratoDepth.gain.setTargetAtTime(0, now, 0.025);
-    if (shouldRun) {
-      const onset = now + (preset.vibratoOnsetDelay ?? 0.45);
-      this.vibratoDepth.gain.setTargetAtTime(
-        preset.vibratoDepthCents ?? 34,
-        onset,
-        preset.vibratoOnsetTimeConstant ?? 0.24
-      );
+    this.humanVibrato.configure({
+      rateHz: preset.vibratoRateHz,
+      depthCents: preset.vibratoDepthCents,
+      onsetDelay: preset.vibratoOnsetDelay,
+      onsetTime: preset.vibratoOnsetTimeConstant,
+    });
+    this.humanVibrato.reset();
+    if (!shouldRun) {
+      const now = this.ctx.currentTime;
+      this.vibratoDepth.gain.cancelScheduledValues(now);
+      this.vibratoDepth.gain.setTargetAtTime(0, now, 0.025);
+      this.tremoloDepth.gain.cancelScheduledValues(now);
+      this.tremoloDepth.gain.setTargetAtTime(0, now, 0.025);
     }
+  }
+
+  // Cada frame de control: velocidad, profundidad y modulación de volumen del
+  // vibrato automático (mejora B4). hz es el tono tocado, con el vibrato de la
+  // mano si lo hay, pero sin el automático.
+  _updateHumanVibrato(dt, hz) {
+    if (!this.started || !this.vibratoActive) return;
+    const target = this.humanVibrato.update(dt, this.targetAmp, 69 + 12 * Math.log2(hz / 440));
+    const now = this.ctx.currentTime;
+    this.lfo.frequency.setTargetAtTime(target.rateHz, now, 0.08);
+    this.vibratoDepth.gain.setTargetAtTime(target.depthCents, now, 0.05);
+    this.tremoloDepth.gain.setTargetAtTime(target.amDepth, now, 0.05);
   }
 
   setFilterEnabled(enabled) {

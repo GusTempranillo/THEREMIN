@@ -34,7 +34,9 @@
     Ayuda a 0, 50 y 100 %: con 50 % un glissando lento no debe sonar a escalera
     y el vibrato debe mantenerse; al parar, la nota se coloca en su sitio en
     ~0,1–0,2 s (50 % corrige la mitad del error; 100 %, todo).
-10b. Referencia: Tónica y Tónica + quinta deben sonar suaves y cambiar con la
+10b. Ciencia ficción: el vibrato entra a ~0,4 s de cada nota, no suena
+    mecánico y desaparece si haces vibrato con la mano.
+10c. Referencia: Tónica y Tónica + quinta deben sonar suaves y cambiar con la
     Tónica; Apagada se desvanece. Grabar 5 s con y sin «Incluir en la grabación»:
     la referencia solo debe oírse en la primera. Libre (o 0 %) debe volver inmediatamente al tono exacto.
 11. Activar entrenamiento, XY, drone y reproducción de gestos.
