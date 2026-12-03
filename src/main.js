@@ -21,11 +21,13 @@ import {
 } from "./config.js";
 
 // Reverb, escala, perfil de ejecución y cabinet siempre arrancan en su valor
-// por defecto. La calibración de las manos sí se conserva.
+// por defecto. La reverb arranca con la del sonido elegido (RCA: casi seca,
+// porque el instrumento original no tenía reverb). La calibración de las manos
+// sí se conserva.
 const savedSettings = loadSettings();
 let persistedSettings = {
   ...savedSettings,
-  reverb: DEFAULT_SETTINGS.reverb,
+  reverb: (SOUND_PRESETS[savedSettings.soundPreset] ?? SOUND_PRESETS[DEFAULT_SOUND_PRESET]).reverb,
   scale: DEFAULT_SETTINGS.scale,
   performancePreset: DEFAULT_SETTINGS.performancePreset,
   cabinetEnabled: DEFAULT_SETTINGS.cabinetEnabled,
@@ -93,6 +95,7 @@ ui.el.tonicSelect.value = String(state.tonicPc);
 ui.el.trainingChk.checked = Boolean(persistedSettings.trainingEnabled);
 ui.el.cabinetChk.checked = Boolean(persistedSettings.cabinetEnabled);
 ui.el.reverbRange.value = String(Math.round(persistedSettings.reverb * 10));
+syncTimbreControls(state.soundPreset);
 ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((button) => {
   button.classList.toggle("active", button.dataset.mode === state.mode);
 });
@@ -151,6 +154,7 @@ async function onStart() {
     const preset = engine.setSoundPreset(ui.el.soundPresetSelect.value, true);
     state.soundPreset = ui.el.soundPresetSelect.value;
     engine.setReverbAmount(persistedSettings.reverb ?? preset.reverb);
+    syncTimbreControls(state.soundPreset);
     engine.setCabinetEnabled(Boolean(persistedSettings.cabinetEnabled), true);
     ui.el.reverbRange.value = String(Math.round((persistedSettings.reverb ?? preset.reverb) * 10));
 
@@ -488,8 +492,19 @@ function wireControls() {
     persistedSettings.cabinetEnabled = Boolean(preset.cabinet);
     engine.setCabinetEnabled(persistedSettings.cabinetEnabled);
     ui.el.reverbRange.value = String(Math.round(preset.reverb * 10));
+    syncTimbreControls(state.soundPreset);
     persistCurrentSettings();
   });
+  const applyTimbre = () => {
+    ui.el.brightnessValue.textContent = ui.el.brightnessRange.value;
+    ui.el.shapeValue.textContent = ui.el.shapeRange.value;
+    engine?.setTimbre({
+      shape: Number(ui.el.shapeRange.value) / 100,
+      brightness: Number(ui.el.brightnessRange.value) / 100,
+    });
+  };
+  ui.el.brightnessRange.addEventListener("input", applyTimbre);
+  ui.el.shapeRange.addEventListener("input", applyTimbre);
   ui.el.reverbRange.addEventListener("input", (e) => {
     engine.setReverbAmount(Number(e.target.value) / 10);
     persistCurrentSettings();
@@ -601,6 +616,14 @@ function wireControls() {
 
   // Grabación.
   ui.el.recBtn.addEventListener("click", toggleRecording);
+}
+
+// Forma y Brillo vuelven a los valores del preset (como la reverb) y solo se
+// habilitan con las voces históricas.
+function syncTimbreControls(presetKey) {
+  const preset = SOUND_PRESETS[presetKey] ?? SOUND_PRESETS[DEFAULT_SOUND_PRESET];
+  const historical = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
+  ui.setTimbreControls(preset.timbre, historical);
 }
 
 function applyPerformanceConfig(showStatus = true) {

@@ -5,7 +5,22 @@
 // la lógica de audio/visión. main.js le pasa datos ya calculados.
 // =============================================================================
 
-import { freqToNoteName } from "./scale.js";
+import { freqToMidi, freqToNoteName } from "./scale.js";
+
+// Margen en el que una nota se considera afinada (≈ umbral de discriminación).
+const IN_TUNE_CENTS = 5;
+
+// Texto del afinador: forma (♭/♯/✓) + número, para no depender solo del color.
+export function tunerReading(frequency) {
+  if (!Number.isFinite(frequency) || frequency <= 0) return null;
+  const midi = freqToMidi(frequency);
+  const cents = (midi - Math.round(midi)) * 100;
+  const rounded = Math.round(cents);
+  const inTune = Math.abs(cents) <= IN_TUNE_CENTS;
+  const signed = `${rounded > 0 ? "+" : rounded < 0 ? "−" : "±"}${Math.abs(rounded)} ¢`;
+  const symbol = inTune ? "✓" : cents < 0 ? "♭" : "♯";
+  return { cents, inTune, text: `${symbol} ${signed}`, needlePercent: 50 + Math.max(-50, Math.min(50, cents)) };
+}
 import { NOTE_NAMES_ES } from "./config.js";
 
 // Conexiones entre landmarks de la mano (esqueleto) para el overlay.
@@ -41,6 +56,11 @@ export class UI {
       tonicSelect: document.getElementById("tonicSelect"),
       soundPresetSelect: document.getElementById("soundPresetSelect"),
       reverbRange: document.getElementById("reverbRange"),
+      timbreControls: document.getElementById("timbreControls"),
+      brightnessRange: document.getElementById("brightnessRange"),
+      brightnessValue: document.getElementById("brightnessValue"),
+      shapeRange: document.getElementById("shapeRange"),
+      shapeValue: document.getElementById("shapeValue"),
       performancePresetSelect: document.getElementById("performancePresetSelect"),
       pitchMinHz: document.getElementById("pitchMinHz"),
       pitchMaxHz: document.getElementById("pitchMaxHz"),
@@ -97,6 +117,9 @@ export class UI {
         pitchbar: document.getElementById(`pitchbar-${side}`),
         volbar: document.getElementById(`volbar-${side}`),
         vol: document.getElementById(`vol-${side}`),
+        tuner: document.getElementById(`tuner-${side}`),
+        tuneNeedle: document.getElementById(`tuneneedle-${side}`),
+        tuneText: document.getElementById(`tunetext-${side}`),
       };
     }
 
@@ -155,6 +178,19 @@ export class UI {
     this.el.pitchGlideValue.textContent = `${preset.pitchGlideMs} ms`;
     this.el.volumeResponseValue.textContent = `${preset.volumeResponseMs} ms`;
     this.el.performanceDescription.textContent = preset.description;
+  }
+
+  // Controles Forma/Brillo: valores del preset y desactivados fuera de las voces históricas.
+  setTimbreControls(timbre, enabled) {
+    const brightness = Math.round((timbre?.brightness ?? 0.55) * 100);
+    const shape = Math.round((timbre?.shape ?? 0.37) * 100);
+    this.el.brightnessRange.value = String(brightness);
+    this.el.shapeRange.value = String(shape);
+    this.el.brightnessValue.textContent = String(brightness);
+    this.el.shapeValue.textContent = String(shape);
+    this.el.brightnessRange.disabled = !enabled;
+    this.el.shapeRange.disabled = !enabled;
+    this.el.timbreControls.classList.toggle("disabled", !enabled);
   }
 
   setPerformanceStatus(text, isError = false) {
@@ -270,8 +306,10 @@ export class UI {
       r.pitchbar.style.width = "0%";
       r.volbar.style.width = "0%";
       r.vol.textContent = "0%";
+      this._updateTuner(r, null);
       return;
     }
+    this._updateTuner(r, data.volOnly ? null : tunerReading(data.frequency), data.volOnly);
     r.card.classList.add("active");
     r.state.textContent = "activa";
     r.state.classList.add("on");
@@ -280,6 +318,20 @@ export class UI {
     r.pitchbar.style.width = `${(data.yNorm * 100).toFixed(1)}%`;
     r.volbar.style.width = `${(data.volume * 100).toFixed(1)}%`;
     r.vol.textContent = `${Math.round(data.volume * 100)}%`;
+  }
+
+  _updateTuner(r, reading, hidden = false) {
+    if (!r.tuner) return;
+    r.tuner.classList.toggle("off", hidden);
+    if (!reading) {
+      r.tuner.classList.remove("in-tune");
+      r.tuneNeedle.style.left = "50%";
+      r.tuneText.textContent = "—";
+      return;
+    }
+    r.tuner.classList.toggle("in-tune", reading.inTune);
+    r.tuneNeedle.style.left = `${reading.needlePercent.toFixed(1)}%`;
+    r.tuneText.textContent = reading.text;
   }
 
   // --- Grabación -------------------------------------------------------------

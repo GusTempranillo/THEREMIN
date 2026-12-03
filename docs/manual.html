@@ -468,7 +468,7 @@
         </details>
         <details>
           <summary>El rendimiento cae con el tiempo</summary>
-          <p>Cierra pestañas pesadas, reduce resolución desde la configuración del sistema si es posible, evita modo ahorro y reinicia. El motor intenta GPU y pasa a CPU si la delegación falla; el indicador FPS ayuda a reconocer el cambio.</p>
+          <p>Cierra pestañas pesadas, reduce resolución desde la configuración del sistema si es posible, evita modo ahorro y reinicia. El seguimiento de manos funciona en CPU; el indicador FPS ayuda a ver si el equipo va justo.</p>
         </details>
         <details>
           <summary>Quiero volver al estado inicial</summary>
@@ -481,7 +481,7 @@
         <h2>Privacidad, accesibilidad y uso responsable</h2>
         <div class="card-grid">
           <article class="info-card"><h3>Vídeo local</h3><p>La cámara se entrega al modelo dentro del navegador. La app no incorpora backend, analítica, telemetría, XHR, WebSocket ni subida de fotogramas.</p></article>
-          <article class="info-card"><h3>Dependencias de red</h3><p>En el primer arranque se descargan MediaPipe/WASM desde jsDelivr y el modelo de manos desde Google Storage. Por eso no es completamente offline.</p></article>
+          <article class="info-card"><h3>Dependencias de red</h3><p>MediaPipe, su WASM y el modelo de manos se descargan del propio sitio en el primer arranque. Sin conexión no funciona, porque no hay modo offline.</p></article>
           <article class="info-card"><h3>Datos persistentes</h3><p>Ajustes y calibración viven en localStorage sin cifrado. IR, gestos y grabaciones permanecen locales salvo descarga o uso explícito de Compartir.</p></article>
           <article class="info-card"><h3>Acceso físico</h3><p>Adapta rango, calibración y respuesta a tu movilidad. No existe una única postura “correcta”; la técnica debe evitar dolor y fatiga.</p></article>
         </div>

@@ -99,6 +99,10 @@
           </div>
           <div class="note" id="note-left">—</div>
           <div class="freq" id="freq-left">— Hz</div>
+          <div class="tuner" id="tuner-left">
+            <div class="tuner-scale" aria-hidden="true"><span class="tuner-center"></span><i class="tuner-needle" id="tuneneedle-left"></i></div>
+            <span class="tuner-text" id="tunetext-left">—</span>
+          </div>
           <div class="bar-group">
             <div class="bar-row"><span>Tono</span><div class="bar"><i id="pitchbar-left"></i></div></div>
             <div class="bar-row"><span>Vol</span><div class="bar vol"><i id="volbar-left"></i></div></div>
@@ -114,6 +118,10 @@
           </div>
           <div class="note" id="note-right">—</div>
           <div class="freq" id="freq-right">— Hz</div>
+          <div class="tuner" id="tuner-right">
+            <div class="tuner-scale" aria-hidden="true"><span class="tuner-center"></span><i class="tuner-needle" id="tuneneedle-right"></i></div>
+            <span class="tuner-text" id="tunetext-right">—</span>
+          </div>
           <div class="bar-group">
             <div class="bar-row"><span>Tono</span><div class="bar"><i id="pitchbar-right"></i></div></div>
             <div class="bar-row"><span>Vol</span><div class="bar vol"><i id="volbar-right"></i></div></div>
@@ -139,12 +147,22 @@
       <div class="control">
         <label for="soundPresetSelect">Sonido</label>
         <select id="soundPresetSelect">
-          <option value="rca" title="Grave de cello, medio vocal y agudo casi sinusoidal.">Clásico — RCA/Rockmore</option>
+          <option value="rca" title="Pulso tipo RCA: grave rico, medio vocal y agudo más puro; Brillo y Forma ajustables.">Clásico — RCA/Rockmore</option>
           <option value="rockmore" title="Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.">Theremin clásico de concierto — Rockmore</option>
           <option value="cabinet1929" title="Voz RCA a través de amplificador, altavoz y caja modelados.">RCA + Cabinet 1929</option>
           <option value="scifi" selected title="Pulso brillante, vibrato retardado, hall y eco espacial.">Ciencia ficción moderna</option>
           <option value="experimental" title="Voz hueca con quinta, octava flotante, movimiento tímbrico lento y eco musical.">Órbita prismática — experimental</option>
         </select>
+      </div>
+
+      <div class="control timbre-control" id="timbreControls">
+        <label for="brightnessRange">Brillo <output id="brightnessValue" for="brightnessRange">55</output></label>
+        <input id="brightnessRange" type="range" min="0" max="100" step="1" value="55"
+          title="Paso bajo de la voz: más brillo = más armónicos (como BRIGHTNESS del Etherwave)" />
+        <label for="shapeRange">Forma <output id="shapeValue" for="shapeRange">37</output></label>
+        <input id="shapeRange" type="range" min="0" max="100" step="1" value="37"
+          title="Ciclo del pulso: valores bajos = más nasal y vocal; altos = más redondo" />
+        <p class="timbre-note" id="timbreNote">Solo en las voces históricas (RCA y Rockmore).</p>
       </div>
 
       <div class="control">

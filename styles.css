@@ -155,6 +155,22 @@ html, body {
 .note { font-size: 2.2rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
 .freq { color: var(--muted); font-variant-numeric: tabular-nums; margin: 2px 0 12px; font-size: 0.9rem; }
 
+/* Afinador: aguja de cents respecto al semitono más cercano (forma + texto, no solo color) */
+.tuner { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; margin: -4px 0 12px; }
+.tuner-scale {
+  position: relative; height: 14px; border-radius: 7px;
+  background: var(--panel-2); border: 1px solid var(--border);
+}
+.tuner-center { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--muted); }
+.tuner-needle {
+  position: absolute; top: 1px; bottom: 1px; left: 50%; width: 6px; margin-left: -3px;
+  border-radius: 3px; background: #ffb86b; transition: left 0.06s linear;
+}
+.tuner-text { min-width: 8ch; text-align: right; font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tuner.in-tune .tuner-needle { background: var(--accent); }
+.tuner.in-tune .tuner-text { color: var(--accent); }
+.tuner.off { visibility: hidden; }
+
 .bar-group { display: grid; gap: 8px; }
 .bar-row { display: grid; grid-template-columns: 36px 1fr; align-items: center; gap: 8px; }
 .bar-row span { font-size: 0.74rem; color: var(--muted); }
@@ -184,6 +200,13 @@ html, body {
 .control-group-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .control-group-utility { min-width: min(100%, 300px); padding-left: 16px; border-left: 1px solid var(--border); }
 .control { display: flex; flex-direction: column; gap: 6px; }
+.timbre-control { display: grid; grid-template-columns: auto 140px; align-items: center; gap: 6px 10px; }
+.timbre-control label { margin: 0; }
+.timbre-control output { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.timbre-control input[type="range"] { width: 140px; margin: 0; }
+.timbre-note { grid-column: 1 / -1; margin: 0; font-size: 0.72rem; color: var(--muted); display: none; }
+.timbre-control.disabled .timbre-note { display: block; }
+.timbre-control.disabled label, .timbre-control.disabled output { opacity: 0.55; }
 .reverb-scale { width: 220px; }
 .reverb-scale input { display: block; width: 100%; margin: 0; }
 /* Cada número ocupa 16px y queda centrado bajo su posición del pulgar. */

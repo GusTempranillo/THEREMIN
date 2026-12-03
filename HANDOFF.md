@@ -16,9 +16,9 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 
 ### Motor de sonido actualizado
 
-- El arranque de fábrica es `Dúo` + `Mayor` + `Ciencia ficción moderna`.
-  El selector conserva
-  Do2–Do7 como rango Rockmore estable de cinco octavas.
+- El arranque de fábrica es `Dúo` + `Libre` + `Clásico — RCA/Rockmore` +
+  `Webcam cómoda` (Do3–Do6), sin cabinet y con la reverb del sonido elegido
+  (RCA casi seca). El selector conserva Do2–Do7 como rango Rockmore estable.
 - `Clásico — RCA/Rockmore`: siete `PeriodicWave` (Do1–Do7) band-limited interpoladas por
   registro, saturación asimétrica, formantes suaves y pérdida progresiva de
   armónicos en agudos. No usa vibrato automático.
@@ -73,6 +73,32 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
   automatización continua, calibración, cruce y enlaces internos de la biblioteca;
   `npm run check` valida `src/` y `docs/docs.js`.
 
+## Investigación y plan de mejoras (diciembre de 2026)
+
+- El informe interno `docs/investigacion/INFORME.md` (no se publica en la web:
+  `.vercelignore` + redirección en `vercel.json`) mide el instrumento y contiene
+  el **plan de mejoras en §9**. Antes de cambiar audio, tracking o escala, leer
+  ese apartado y seguir sus criterios de aceptación.
+- Fase 0 aplicada:
+  - **A1** filtro One Euro del tono `1,0 / 40 / 3`: el vibrato manual de 6 Hz
+    pasa a −5 dB (antes −11,5) y un semitono llega al 90 % en ~68 ms (antes ~236).
+    Lo vigila `tests/control.test.mjs`.
+  - **B6** motor de respaldo: anclas con igual RMS y crossfade lineal; rizado de
+    nivel 0,06 dB (antes 8,3). Lo vigila `tests/voice.test.mjs`.
+  - **B7** AudioWorklet: coeficientes por bloque + recurrencia de Chebyshev,
+    5–17× más rápido con ≥ 72 dB de relación señal/error frente a la versión anterior.
+  - **B9** la reverb arranca con la del sonido elegido.
+  - **C1** afinador visible en cada mano (`tests/ui.test.mjs`).
+- Fase 1 en curso:
+  - **B1 + B2** timbre histórico: pulso con Forma (ciclo 12–50 %) + paso bajo
+    de 2 polos en Hz (Brillo, 350 Hz–12 kHz), mismo modelo en Worklet y respaldo; sin formantes
+    en RCA; más volumen = más brillo. En Do4: centroide 1,45, H2 −4,4 dB,
+    H3 −12,5 dB (antes 1,22 / −11,2 / −26,5). Lo vigila `tests/voice.test.mjs`.
+  - El Worklet se carga con `?v=` en `audioEngine.js`: cambiar esa versión cada
+    vez que se modifique `theremin-worklet.js` para evitar copias en caché.
+  - Pendiente: A3/C4 ayuda de afinación 0–100 %, B4 vibrato humano, A2 + C5
+    calibración que mide el temblor, C2 rejilla de notas.
+
 ## Estructura
 
 ```text
@@ -106,8 +132,8 @@ THEREMIN3/
 
 1. El usuario pulsa `EMPEZAR`.
 2. `main.js` crea `AudioEngine`, reanuda el `AudioContext`, crea voces y carga `HandTracking`.
-3. `handTracking.js` carga MediaPipe, WASM y el modelo de manos desde CDN/Google Storage.
-4. Se intenta GPU y se hace fallback a CPU si falla.
+3. `handTracking.js` carga MediaPipe, WASM y el modelo de manos desde el propio sitio (`vendor/`, `assets/`).
+4. El modelo se ejecuta con delegado CPU (GPU con respaldo: mejora A4 del plan).
 5. La webcam se procesa mediante `requestVideoFrameCallback` si existe y, si no, con `requestAnimationFrame`.
 6. Las manos mantienen roles por asociación temporal; X sólo sirve para identidad, nunca para el tono.
 7. `HandMapper` aplica One Euro a posición y apertura.
@@ -145,8 +171,8 @@ escala de la mano.
 Grafo de cada voz RCA:
 
 ```text
-7 × PeriodicWave por registro + crossfade equal-power
-→ mezcla → WaveShaper asimétrico 4x → DC blocker
+AudioWorklet aditivo (respaldo: 7 × PeriodicWave con igual RMS + crossfade lineal)
+→ mezcla → WaveShaper asimétrico 2x → DC blocker
 → formantes → paso bajo dependiente del registro → VCA → bus
 ```
 

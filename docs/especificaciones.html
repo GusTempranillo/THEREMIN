@@ -169,7 +169,7 @@
         <div class="card-grid">
           <article class="info-card"><h3>Modelo</h3><p>MediaPipe Tasks Vision <code>0.10.35</code>, Hand Landmarker float16, modo VIDEO, máximo dos manos. Umbrales de detección, presencia y tracking: 0,5.</p></article>
           <article class="info-card"><h3>Entrada solicitada</h3><p>Cámara frontal por defecto, 1280×720 ideal, hasta 60 FPS, <code>audio:false</code>. Las restricciones son ideales: el navegador negocia lo disponible.</p></article>
-          <article class="info-card"><h3>Delegación</h3><p>Se intenta GPU. Si la creación falla, se reconstruye el modelo con CPU. Esto cambia rendimiento, no mapeo musical.</p></article>
+          <article class="info-card"><h3>Delegación</h3><p>El modelo se ejecuta con el delegado CPU, la ruta más compatible. El uso de GPU con respaldo automático a CPU está planificado; cambia rendimiento, no mapeo musical.</p></article>
           <article class="info-card"><h3>Bucle</h3><p><code>requestVideoFrameCallback</code> si existe; <code>requestAnimationFrame</code> como fallback. Se evita procesar dos veces el mismo <code>video.currentTime</code>.</p></article>
         </div>
         <h3>Landmarks utilizados</h3>
@@ -198,7 +198,7 @@
             <caption>Parámetros de entrada</caption>
             <thead><tr><th scope="col">Señal</th><th scope="col">minCutoff</th><th scope="col">beta</th><th scope="col">dCutoff</th><th scope="col">Objetivo</th></tr></thead>
             <tbody>
-              <tr><td>Posición</td><td>1,8</td><td>0,32</td><td>1,2</td><td>Estabilidad en reposo con respuesta al movimiento.</td></tr>
+              <tr><td>Posición</td><td>1,0</td><td>40</td><td>3</td><td>Estabilidad en reposo sin borrar el vibrato manual: la velocidad de la mano abre el filtro.</td></tr>
               <tr><td>Apertura</td><td>1,5</td><td>0,010</td><td>1,0</td><td>Dinámica menos nerviosa.</td></tr>
               <tr><td>Velocidad</td><td>2,5</td><td>0</td><td>1,0</td><td>Decidir atracción a escala.</td></tr>
             </tbody>
@@ -296,7 +296,7 @@
         <div class="signal-chain" role="img" aria-label="Grafo de síntesis de una voz">
           <div class="signal-node"><strong>Fuente</strong><small>Worklet o PeriodicWave</small></div>
           <div class="signal-node"><strong>Mix 0,58</strong><small>headroom</small></div>
-          <div class="signal-node"><strong>WaveShaper</strong><small>asimétrico · 4×</small></div>
+          <div class="signal-node"><strong>WaveShaper</strong><small>asimétrico · 2×</small></div>
           <div class="signal-node"><strong>HP 18 Hz</strong><small>bloqueo DC</small></div>
           <div class="signal-node"><strong>Formantes</strong><small>720 / 1450 Hz</small></div>
           <div class="signal-node"><strong>LP dinámico</strong><small>perfil + registro</small></div>
@@ -306,25 +306,24 @@
         <ul>
           <li><code>frequency</code>: a-rate, 16–5000 Hz.</li>
           <li><code>detune</code>: a-rate, −100…+100 cents.</li>
-          <li><code>timbreAmplitude</code>: k-rate, 0…1; modula riqueza en perfiles históricos.</li>
-          <li>Fuente aditiva monofónica y determinista. Los perfiles históricos parten de pulso redondeado con duty/richness dependientes del registro.</li>
-          <li>RCA/Rockmore usan hasta 24 armónicos; Sci‑Fi solicita hasta 32, siempre limitados por frecuencia de muestreo.</li>
+          <li><code>timbreAmplitude</code>: k-rate, 0…1; en los perfiles históricos, más volumen abre el brillo y añade armónicos (como el VCA del Etherwave).</li>
+          <li>Fuente aditiva monofónica y determinista. Los perfiles históricos son un pulso con ciclo de trabajo <strong>Forma</strong> (12 % nasal – 50 % hueco) filtrado por un paso bajo de 2 polos fijo en Hz, <strong>Brillo</strong> (350 Hz apagado – 12 kHz sin filtrar). Al ser fijo en Hz, el grave queda rico y el agudo se acerca al seno sin tablas por registro.</li>
+          <li>RCA/Rockmore y Sci‑Fi usan hasta 20 armónicos, siempre limitados por la frecuencia de muestreo; los coeficientes se calculan una vez por bloque y los senos con la recurrencia de Chebyshev.</li>
           <li>Cambio de perfil con crossfade lineal de 50 ms y fase continua compartida.</li>
           <li>Experimental suma fundamental, parciales 2/3/4/7/11, quinta 1,5× y octava 2,006×.</li>
         </ul>
         <h3>Fallback nativo</h3>
         <p>Si AudioWorklet no está disponible o su módulo no carga, se construyen OscillatorNode y PeriodicWave:</p>
         <ul>
-          <li>Siete ondas históricas ancladas en Do1…Do7, 32 armónicos, con riqueza decreciente y duty creciente.</li>
-          <li>Crossfade equal-power entre las dos anclas vecinas en log2(frecuencia).</li>
+          <li>Siete ondas históricas ancladas en Do1…Do7, calculadas con la misma fórmula Forma/Brillo que el Worklet.</li>
+          <li>Crossfade lineal entre las dos anclas vecinas en log2(frecuencia); las anclas tienen la misma energía (RMS), así que el nivel no ondula entre registros.</li>
           <li>PeriodicWave Sci‑Fi de hasta 40 armónicos y banco experimental con tres osciladores.</li>
           <li>Ambas rutas comparten filtros, saturación, VCA, cabinet y efectos, pero <strong>no son bit-idénticas</strong>.</li>
         </ul>
         <h3>Saturación, formantes y filtro</h3>
-        <p>La tabla de WaveShaper tiene 4096 puntos, drives positivo/negativo 1,55/1,22 y nivel negativo 0,91, con oversampling 4×. Rockmore realza 720 Hz +2,5 dB y 1450 Hz +1,7 dB; RCA +1,8/+1,1 dB. El filtro de salida se cierra al subir:</p>
+        <p>La tabla de WaveShaper tiene 4096 puntos, drives positivo/negativo 1,55/1,22 y nivel negativo 0,91, con oversampling 2×. Rockmore realza suavemente 720 Hz +1,5 dB y 1450 Hz +1,0 dB; RCA no lleva formantes, como el instrumento original. El filtro de salida solo suaviza la saturación:</p>
         <ul>
-          <li>Rockmore: <code>max(2450, 5100 − 690 × octavas sobre Do2)</code> Hz.</li>
-          <li>RCA: <code>max(2700, 5600 − 650 × octavas sobre Do2)</code> Hz.</li>
+          <li>Rockmore: 7000 Hz. RCA: 9000 Hz.</li>
           <li>Sci‑Fi: 9200 Hz. Experimental: 7200 Hz.</li>
         </ul>
         <div class="callout"><strong>Principio acústico</strong><p>Los graves históricos son ricos, asimétricos y comparables a un centro de violonchelo; al subir se pierden armónicos hasta una señal próxima a seno. “Comparable” describe percepción, no emulación de instrumento acústico.</p></div>
@@ -374,7 +373,7 @@
               <tr><td>Cuerpo</td><td>+3,1 dB · 215 Hz · Q 0,82</td><td>Resonancia de caja/grave.</td></tr>
               <tr><td>Voz</td><td>+2 dB · 860 Hz · Q 0,68</td><td>Presencia media.</td></tr>
               <tr><td>Pasa-bajos</td><td>5000 Hz · Q 0,66</td><td>Ancho de banda de altavoz antiguo.</td></tr>
-              <tr><td>Saturación</td><td>WaveShaper asimétrico · 4×</td><td>No linealidad moderada.</td></tr>
+              <tr><td>Saturación</td><td>WaveShaper asimétrico · 2×</td><td>No linealidad moderada.</td></tr>
               <tr><td>Compresión</td><td>−15 dB · 2,2:1 · 18/95 ms</td><td>Comportamiento mecánico aproximado.</td></tr>
             </tbody>
           </table>
@@ -414,7 +413,7 @@
         <h3>Factores dominantes</h3>
         <div class="card-grid">
           <article class="info-card"><h3>Exposición de cámara</h3><p>En poca luz, la cámara puede alargar exposición y bajar FPS antes de que el código intervenga.</p></article>
-          <article class="info-card"><h3>Inferencia</h3><p>GPU suele mejorar cadencia; CPU es fallback funcional. Resolución, SoC y carga térmica importan.</p></article>
+          <article class="info-card"><h3>Inferencia</h3><p>Hoy se usa CPU por compatibilidad; GPU suele mejorar la cadencia y está planificada con respaldo a CPU. Resolución, SoC y carga térmica importan.</p></article>
           <article class="info-card"><h3>Audio</h3><p><code>latencyHint:"interactive"</code> solicita baja latencia, pero el navegador y dispositivo eligen el buffer real.</p></article>
           <article class="info-card"><h3>Transporte</h3><p>Bluetooth puede añadir decenas o cientos de milisegundos fuera del control Web Audio.</p></article>
         </div>
@@ -473,7 +472,7 @@
         <h2>Privacidad, red y seguridad</h2>
         <div class="card-grid">
           <article class="info-card"><h3>Sin subida de vídeo</h3><p>No hay llamadas propias fetch/XHR/WebSocket, analítica ni telemetría. Los frames pasan de <code>video</code> al modelo local.</p></article>
-          <article class="info-card"><h3>Descargas de ejecución</h3><p>El módulo y WASM llegan de jsDelivr; el modelo float16, de Google Storage. Sin esos recursos previamente cacheados no hay arranque offline completo.</p></article>
+          <article class="info-card"><h3>Descargas de ejecución</h3><p>El módulo, el WASM y el modelo float16 se sirven desde el propio sitio (<code>vendor/</code> y <code>assets/</code>). No hay service worker, así que sin conexión no hay arranque completo.</p></article>
           <article class="info-card"><h3>Almacenamiento local</h3><p>Preferencias y calibración no están cifradas. No contienen vídeo, pero cualquier script del mismo origen podría leerlas.</p></article>
           <article class="info-card"><h3>Archivos del usuario</h3><p>IR, JSON y grabación permanecen en memoria/local hasta descarga o compartir. No se envían automáticamente.</p></article>
         </div>
@@ -484,7 +483,7 @@
           <li><code>Referrer-Policy: strict-origin-when-cross-origin</code></li>
           <li><code>Cache-Control: public, max-age=0, must-revalidate</code></li>
         </ul>
-        <p>No hay Content Security Policy, Subresource Integrity ni service worker. Añadir CSP requiere autorizar explícitamente jsDelivr, Google Storage, WebAssembly y las necesidades de MediaPipe.</p>
+        <p>No hay Content Security Policy, Subresource Integrity ni service worker. Añadir CSP requiere autorizar WebAssembly y las necesidades de MediaPipe; los recursos ya se sirven desde el propio dominio.</p>
       </section>
 
       <section class="doc-section" id="compatibilidad" data-search-item>
@@ -496,7 +495,7 @@
             <caption>Degradación controlada</caption>
             <thead><tr><th scope="col">Capacidad preferida</th><th scope="col">Fallback</th><th scope="col">Diferencia observable</th></tr></thead>
             <tbody>
-              <tr><td>MediaPipe GPU</td><td>CPU</td><td>Posible reducción de FPS / mayor consumo.</td></tr>
+              <tr><td>MediaPipe GPU (planificado)</td><td>CPU (actual)</td><td>Posible reducción de FPS / mayor consumo.</td></tr>
               <tr><td>requestVideoFrameCallback</td><td>requestAnimationFrame</td><td>Menor sincronía con frames reales; se evita duplicación.</td></tr>
               <tr><td>AudioWorklet</td><td>OscillatorNode + PeriodicWave</td><td>Timbre aproximado, no bit-idéntico.</td></tr>
               <tr><td>cancelAndHoldAtTime</td><td>Reconstrucción de trayectoria</td><td>Misma intención continua en motores antiguos.</td></tr>

@@ -3,8 +3,9 @@
 // =============================================================================
 // La voz RCA usa siete PeriodicWave en paralelo, medidas conceptualmente por
 // registro. Las ondas graves son ricas y de balance tipo pulso redondeado; las
-// agudas pierden armónicos hasta aproximarse a una senoide. El crossfade entre
-// anclas es equal-power y conserva la continuidad de fase/frecuencia.
+// agudas pierden armónicos hasta aproximarse a una senoide. Las anclas tienen
+// la misma energía y el crossfade es lineal (suenan en fase), así que el nivel
+// no ondula entre registros.
 // =============================================================================
 
 import { DEFAULT_SOUND_PRESET, SOUND_PRESETS } from "./config.js";
@@ -14,44 +15,80 @@ import {
   updateFrameIntervalEstimate,
 } from "./pitchTrajectory.js";
 
-const RCA_ANCHORS = [
-  { frequency: 32.703, duty: 0.26, richness: 1.06, rolloff: 16 }, // C1
-  { frequency: 65.41,  duty: 0.28, richness: 1.00, rolloff: 14 }, // C2
-  { frequency: 130.81, duty: 0.30, richness: 0.88, rolloff: 12 }, // C3
-  { frequency: 261.63, duty: 0.34, richness: 0.66, rolloff: 9 },  // C4
-  { frequency: 523.25, duty: 0.39, richness: 0.42, rolloff: 7 },  // C5
-  { frequency: 1046.5, duty: 0.45, richness: 0.18, rolloff: 5 },  // C6
-  { frequency: 2093.0, duty: 0.49, richness: 0.05, rolloff: 3 },  // C7
-];
+// Frecuencias de las siete anclas del motor de respaldo (Do1–Do7).
+const RCA_ANCHORS = [32.703, 65.41, 130.81, 261.63, 523.25, 1046.5, 2093.0]
+  .map((frequency) => ({ frequency }));
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
 
-function gaussianLogFrequency(frequency, center, widthOctaves) {
-  const distance = Math.log2(frequency / center) / widthOctaves;
-  return Math.exp(-0.5 * distance * distance);
+// --- Timbre de las voces históricas (RCA/Rockmore) ---------------------------
+// MISMA fórmula que theremin-worklet.js (el Worklet no puede importarse aquí):
+// pulso con ciclo de trabajo «Forma» y paso bajo de 2 polos fijo en Hz,
+// «Brillo»; con poco volumen la onda se acerca al seno. tests/voice.test.mjs
+// comprueba que ambas implementaciones coinciden.
+export function historicalDuty(shape) { return 0.12 + 0.38 * clamp01(shape); }
+export function historicalBrightnessHz(brightness, amplitude) {
+  return 350 * Math.pow(2, 5.1 * clamp01(brightness)) * (0.45 + 0.55 * clamp01(amplitude));
+}
+export function historicalHarmonicScale(amplitude) { return 0.3 + 0.7 * clamp01(amplitude); }
+
+// Coeficientes (senos) de la voz histórica, relativos al fundamental.
+export function historicalHarmonics(frequency, timbre, amplitude = 1, harmonics = 20) {
+  const duty = historicalDuty(timbre.shape);
+  const cornerHz = historicalBrightnessHz(timbre.brightness, amplitude);
+  const scale = historicalHarmonicScale(amplitude);
+  const dutyNorm = Math.sin(Math.PI * duty);
+  const r1 = frequency / cornerHz;
+  const fundamentalGain = 1 / (1 + r1 * r1);
+  const imag = new Float32Array(harmonics + 1);
+  imag[1] = 1;
+  for (let n = 2; n <= harmonics; n++) {
+    const r = (n * frequency) / cornerHz;
+    imag[n] = (Math.sin(Math.PI * n * duty) / (n * dutyNorm)) * (1 / (1 + r * r) / fundamentalGain) * scale;
+  }
+  return imag;
 }
 
-function buildRcaWave(ctx, anchor) {
-  const harmonics = 32;
-  const real = new Float32Array(harmonics + 1);
-  const imag = new Float32Array(harmonics + 1);
-  const fundamental = Math.abs(Math.sin(Math.PI * anchor.duty) / Math.PI) || 1;
-
-  for (let n = 1; n <= harmonics; n++) {
-    const pulse = Math.sin(Math.PI * n * anchor.duty) / (Math.PI * n);
-    const normalizedPulse = pulse / fundamental;
-    const spectralRolloff = Math.exp(-Math.pow((n - 1) / anchor.rolloff, 1.35));
-    const partialHz = n * anchor.frequency;
-    // Resonancias anchas y moderadas: aportan el centro vocal sin convertir la
-    // voz en un formant synth explícito.
-    const formants = 1
-      + 0.20 * gaussianLogFrequency(partialHz, 720, 0.62)
-      + 0.12 * gaussianLogFrequency(partialHz, 1450, 0.68);
-    const harmonicMix = n === 1 ? 1 : anchor.richness;
-    imag[n] = normalizedPulse * spectralRolloff * formants * harmonicMix;
+function waveformStats(imag, points = 2048) {
+  let peak = 0, energy = 0;
+  for (let i = 0; i < points; i++) {
+    const phase = (2 * Math.PI * i) / points;
+    let value = 0;
+    for (let n = 1; n < imag.length; n++) value += imag[n] * Math.sin(n * phase);
+    peak = Math.max(peak, Math.abs(value));
+    energy += value * value;
   }
-  imag[1] = 1;
-  return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+  return { peak, rms: Math.sqrt(energy / points) };
+}
+
+// Todas las anclas con la MISMA energía (RMS) y ningún pico por encima de 1.
+// La normalización automática de PeriodicWave igualaba picos, no sonoridad, y
+// producía un rizado de ~8 dB a lo largo del registro (informe interno §3.6).
+export function normalizedRcaAnchorCoefficients(timbre = SOUND_PRESETS.rca.timbre) {
+  const raw = RCA_ANCHORS.map(({ frequency }) => historicalHarmonics(frequency, timbre));
+  const stats = raw.map((imag) => waveformStats(imag));
+  const targetRms = Math.min(...stats.map(({ peak, rms }) => rms / peak));
+  return raw.map((imag, i) => imag.map((value) => (value * targetRms) / stats[i].rms));
+}
+
+// Pesos de mezcla entre las dos anclas vecinas. Las anclas suenan en fase, así
+// que el fundido es LINEAL: uno equal-power (cos/sen) sumaba +3 dB en el centro.
+export function rcaCrossfadeWeights(hz) {
+  const logHz = Math.log2(hz);
+  let lower = 0;
+  while (
+    lower < RCA_ANCHORS.length - 2
+    && logHz > Math.log2(RCA_ANCHORS[lower + 1].frequency)
+  ) lower++;
+  const lowLog = Math.log2(RCA_ANCHORS[lower].frequency);
+  const highLog = Math.log2(RCA_ANCHORS[lower + 1].frequency);
+  const mix = clamp01((logHz - lowLog) / (highLog - lowLog));
+  return { lower, upper: lower + 1, lowerWeight: 1 - mix, upperWeight: mix };
+}
+
+function buildRcaWave(ctx, imag) {
+  const real = new Float32Array(imag.length);
+  return ctx.createPeriodicWave(real, imag, { disableNormalization: true });
 }
 
 function buildSciFiWave(ctx) {
@@ -98,6 +135,7 @@ export class ThereminVoice {
     this.vibratoActive = false;
     this.filterEnabled = true;
     this.creativeMorph = 0;
+    this.timbre = null; // null = Forma/Brillo propios del preset
     this.controlResponse = {
       pitchGlideSeconds: null,
       volumeResponseSeconds: null,
@@ -199,10 +237,11 @@ export class ThereminVoice {
       return;
     }
 
-    for (const anchor of RCA_ANCHORS) {
+    const anchorCoefficients = normalizedRcaAnchorCoefficients(this._historicalTimbre());
+    for (const [index, anchor] of RCA_ANCHORS.entries()) {
       const oscillator = this.ctx.createOscillator();
       const gain = this.ctx.createGain();
-      oscillator.setPeriodicWave(buildRcaWave(this.ctx, anchor));
+      oscillator.setPeriodicWave(buildRcaWave(this.ctx, anchorCoefficients[index]));
       oscillator.frequency.setValueAtTime(this.targetFreq, now);
       gain.gain.value = 0;
       oscillator.connect(gain).connect(this.mixGain);
@@ -294,10 +333,34 @@ export class ThereminVoice {
     this.started = false;
   }
 
+  _historicalTimbre() {
+    const preset = SOUND_PRESETS[this.presetKey] ?? SOUND_PRESETS[DEFAULT_SOUND_PRESET];
+    return this.timbre ?? preset.timbre ?? SOUND_PRESETS.rca.timbre;
+  }
+
+  // Forma y Brillo de las voces históricas (0–1). Sin argumento, vuelve a los
+  // valores del preset.
+  setTimbre(timbre = null) {
+    this.timbre = timbre && Number.isFinite(timbre.shape) && Number.isFinite(timbre.brightness)
+      ? { shape: clamp01(timbre.shape), brightness: clamp01(timbre.brightness) }
+      : null;
+    if (!this.started) return;
+    const { shape, brightness } = this._historicalTimbre();
+    if (this.workletNode) {
+      this.workletNode.port.postMessage({ type: "timbre", shape, brightness });
+      return;
+    }
+    const anchors = normalizedRcaAnchorCoefficients({ shape, brightness });
+    this.rcaSources.forEach(({ oscillator }, index) => {
+      oscillator.setPeriodicWave(buildRcaWave(this.ctx, anchors[index]));
+    });
+  }
+
   setPreset(presetKey, immediate = false) {
     const preset = SOUND_PRESETS[presetKey] ?? SOUND_PRESETS[DEFAULT_SOUND_PRESET];
     this.presetKey = SOUND_PRESETS[presetKey] ? presetKey : DEFAULT_SOUND_PRESET;
     if (!this.started) return;
+    this.setTimbre(null);
 
     const now = this.ctx.currentTime;
     const timeConstant = immediate ? 0.001 : 0.035;
@@ -313,12 +376,14 @@ export class ThereminVoice {
     );
     }
 
+    // El RCA no tenía filtros formantes: su voz sale ahora del pulso y del
+    // paso bajo «Brillo». Rockmore conserva un realce vocal suave.
     const historical = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
     this.formantLow.gain.setTargetAtTime(
-      preset.voiceProfile === "rockmore" ? 2.5 : (historical ? 1.8 : 0.6), now, 0.04
+      preset.voiceProfile === "rockmore" ? 1.5 : (historical ? 0 : 0.6), now, 0.04
     );
     this.formantHigh.gain.setTargetAtTime(
-      preset.voiceProfile === "rockmore" ? 1.7 : (historical ? 1.1 : 2.1), now, 0.04
+      preset.voiceProfile === "rockmore" ? 1.0 : (historical ? 0 : 2.1), now, 0.04
     );
     this._updateRcaWeights(this.targetFreq, immediate);
     this._updateFilter(this.targetFreq, immediate);
@@ -374,20 +439,12 @@ export class ThereminVoice {
     const active = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
     const now = this.ctx.currentTime;
     const smooth = immediate ? 0.001 : 0.018;
-    const logHz = Math.log2(hz);
-    let lower = 0;
-    while (
-      lower < RCA_ANCHORS.length - 2
-      && logHz > Math.log2(RCA_ANCHORS[lower + 1].frequency)
-    ) lower++;
-    const lowLog = Math.log2(RCA_ANCHORS[lower].frequency);
-    const highLog = Math.log2(RCA_ANCHORS[lower + 1].frequency);
-    const mix = clamp01((logHz - lowLog) / (highLog - lowLog));
+    const { lower, upper, lowerWeight, upperWeight } = rcaCrossfadeWeights(hz);
 
     for (let i = 0; i < this.rcaSources.length; i++) {
       let target = 0;
-      if (active && i === lower) target = Math.cos(mix * Math.PI * 0.5) * (1 - this.creativeMorph);
-      if (active && i === lower + 1) target = Math.sin(mix * Math.PI * 0.5) * (1 - this.creativeMorph);
+      if (active && i === lower) target = lowerWeight * (1 - this.creativeMorph);
+      if (active && i === upper) target = upperWeight * (1 - this.creativeMorph);
       this.rcaSources[i].gain.gain.setTargetAtTime(target, now, smooth);
     }
   }
@@ -400,14 +457,10 @@ export class ThereminVoice {
     if (!this.filterEnabled) cutoff = 20000;
     else if (preset.voiceProfile === "scifi") cutoff = 9200;
     else if (preset.voiceProfile === "experimental") cutoff = 7200;
-    else if (preset.voiceProfile === "rockmore") {
-      const octavesAboveC2 = Math.max(0, Math.log2(hz / 65.41));
-      cutoff = Math.max(2450, 5100 - octavesAboveC2 * 690);
-    }
-    else {
-      const octavesAboveC2 = Math.max(0, Math.log2(hz / 65.41));
-      cutoff = Math.max(2700, 5600 - octavesAboveC2 * 650);
-    }
+    // Voces históricas: el color depende de «Brillo» dentro de la fuente;
+    // este filtro solo suaviza los productos de la saturación.
+    else if (preset.voiceProfile === "rockmore") cutoff = 7000;
+    else cutoff = 9000;
     this.lowpass.frequency.setTargetAtTime(cutoff, now, smooth);
   }
 

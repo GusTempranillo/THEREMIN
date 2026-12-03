@@ -38,15 +38,16 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 - **Modo Clásico**: una sola voz. Mano derecha = tono vertical;
   mano izquierda = volumen según su altura. La dirección no se configura:
   arriba siempre es agudo y abajo siempre es grave.
-- **Escala**: **Mayor** (por defecto) · Libre · Cromática · Pentatónica · menor,
+- **Escala**: **Libre** (por defecto) · Cromática · Pentatónica · Mayor · menor,
   con **tónica** seleccionable (Do por defecto).
 - **Sonido**:
-  - **Ciencia ficción moderna** (por defecto): pulso brillante, vibrato retardado,
+  - **Ciencia ficción moderna**: pulso brillante, vibrato retardado,
     hall y eco espacial.
   - **Theremin clásico de concierto — Rockmore**: perfil vocal,
     cabinet de época, vibrato exclusivamente manual y sala discreta sin eco.
-  - **Clásico — RCA/Rockmore:** banco de ondas interpoladas por registro;
-    grave rico tipo cello, medio vocal y agudo progresivamente sinusoidal.
+  - **Clásico — RCA/Rockmore** (por defecto): banco de ondas interpoladas por registro;
+    pulso tipo RCA con grave rico, medio vocal y agudo más puro; controles
+    **Brillo** y **Forma** como en un Etherwave.
     No añade vibrato automático.
   - **RCA + Cabinet 1929:** la misma voz mediante un modelo de amplificador,
     altavoz electrodinámico y caja. Es una aproximación DSP hasta disponer de
@@ -59,7 +60,7 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 
 El modo Clásico ofrece perfiles de ejecución independientes del timbre:
 
-- **Concierto completo** (por defecto): Do1–Do7, seis octavas medidas en el RCA
+- **Concierto completo:** Do1–Do7, seis octavas medidas en el RCA
   modificado de Clara Rockmore después de su restauración. Incluye los extremos
   medibles; Do2–Do7 sigue siendo el tramo de concierto más estable.
 - **RCA 1929:** Si2–Fa6, aproximadamente 3,5 octavas, 14 ms de inercia de tono
@@ -68,7 +69,7 @@ El modo Clásico ofrece perfiles de ejecución independientes del timbre:
   se deriva de la extensión documentada.
 - **Rockmore estable:** Do2–Do7, cinco octavas utilizables, 10 ms de inercia y
   18 ms de volumen para permitir articulación rápida.
-- **Webcam cómoda:** Do3–Do6, tres octavas y más suavizado.
+- **Webcam cómoda** (por defecto): Do3–Do6, tres octavas y más suavizado.
 - **Personalizado:** frecuencias mínima/máxima y tiempos de respuesta
   configurables. La extensión puede aumentarse o reducirse en pasos
   de media octava mediante deslizador o botones −/+; el límite superior se
@@ -125,11 +126,11 @@ laboratorios. No cargan fuentes, imágenes ni scripts de terceros.
 - **HTML5 + CSS3 + JavaScript Vanilla** con módulos ES. Sin frameworks, sin
   bundler, sin paso de build.
 - **Visión:** [`@mediapipe/tasks-vision`](https://www.npmjs.com/package/@mediapipe/tasks-vision)
-  `0.10.35` (clase `HandLandmarker`), cargado desde CDN (jsDelivr) con la versión
-  fijada. El modelo `hand_landmarker.task` (float16) se descarga de
-  `storage.googleapis.com/mediapipe-models`.
+  `0.10.35` (clase `HandLandmarker`), servido desde el propio sitio
+  (`vendor/mediapipe/`) con la versión fijada. El modelo `hand_landmarker.task`
+  (float16) está en `assets/`.
 - **Audio:** Web Audio API nativa; el grafo DSP se construye a mano (sin Tone.js).
-- **Sin `node_modules`** para desplegar: todo va por CDN.
+- **Sin `node_modules`** para desplegar: todo se sirve como archivos estáticos.
 
 ### Estructura
 
@@ -165,13 +166,13 @@ laboratorios. No cargan fuentes, imágenes ni scripts de terceros.
 THEREMIN3 combina la interfaz y las funciones musicales de THEREMIN2 con el
 motor DSP y la robustez de tracking de la primera versión:
 
-- fallback automático GPU → CPU para MediaPipe;
+- MediaPipe en CPU, la ruta más compatible (GPU con respaldo, planificado);
 - timestamps monotónicos y detección sincronizada con frames de vídeo;
 - interpolación exponencial por `AudioParam`, lineal en octavas/cents, que
   cubre adaptativamente el intervalo de cada frame;
 - asignación por posición en pantalla, independiente de la interpretación de
   handedness de cada cámara;
-- siete wavetables RCA/Rockmore (Do1–Do7) con crossfade por registro;
+- siete wavetables RCA/Rockmore (Do1–Do7) con la misma energía y crossfade lineal por registro;
 - fuente Sci-Fi band-limited y saturación asimétrica sobremuestreada;
 - Cabinet 1929 modelado como etapa de salida independiente;
 - carga opcional de una IR de cabinet medida por el usuario;
@@ -190,6 +191,7 @@ el intercambio de roles cuando las manos se cruzan.
 
 ## Herramientas creativas y pedagógicas
 
+- Afinador siempre visible en cada mano: nota, aguja y desviación en cents (♭/♯/✓).
 - Entrenamiento: desviación en cents, estabilidad y frecuencia de vibrato.
 - Laboratorio XY: morph continuo hacia Órbita prismática y apertura de espacio.
 - Drone: congela la frecuencia conservando la articulación de volumen.
@@ -237,14 +239,14 @@ para `getUserMedia` y Vercel lo proporciona automáticamente.
 ## Privacidad
 
 🔒 **El vídeo se procesa en tu dispositivo y nunca se sube a ningún servidor.**
-La detección de manos corre localmente en el navegador (WASM/GPU). La grabación
+La detección de manos corre localmente en el navegador (WASM). La grabación
 captura **únicamente el audio sintetizado**: nunca se graba ni la webcam ni el
 vídeo.
 
 ## Compatibilidad
 
 - Navegadores modernos con WebGL/WASM y Web Audio (Chrome, Edge, Firefox,
-  Safari recientes). El delegate de MediaPipe usa GPU cuando está disponible.
+  Safari recientes). MediaPipe se ejecuta en CPU.
 - La grabación usa `MediaRecorder`; si el navegador no soporta un códec de audio
   adecuado, el botón de grabar se desactiva con un mensaje.
 - En móvil, si el navegador soporta la **Web Share API** para archivos, aparece

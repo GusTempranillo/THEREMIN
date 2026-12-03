@@ -15,11 +15,13 @@
 
 1. Abrir la URL HTTPS en una ventana privada y conceder cámara.
 2. Verificar GPU o fallback CPU sin errores visibles.
-3. Confirmar el arranque: Clásico, Libre, Rockmore, Cabinet desactivado, perfil Webcam cómoda, reverb en 5 (de 10)
-   y Concierto completo Do1–Do7.
+3. Confirmar el arranque: Dúo, Libre, Clásico — RCA/Rockmore, Cabinet desactivado,
+   perfil Webcam cómoda (Do3–Do6) y reverb según el sonido (RCA ≈ 0).
 4. Mover la derecha lentamente de abajo arriba en Libre: no deben oírse notas,
    mesetas, escalones ni cambios tímbricos discretos a 30 o 60 FPS.
 5. Mover la mano horizontalmente a altura constante: el tono no debe cambiar.
+   Con la mano quieta, el afinador no debe bailar más de ±2 ¢; un vibrato
+   pequeño de muñeca/antebrazo debe oírse claramente.
 6. Calibrar cuatro poses y comprobar que persisten tras recargar; para seis
    octavas debe rechazarse un recorrido vertical excesivamente corto.
 7. Cruzar las manos varias veces sin intercambio de roles y tapar una mano

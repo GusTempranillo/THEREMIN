@@ -17,8 +17,12 @@ export const HAND_MODEL_URL =
 // --- Filtro One Euro (suavizado de entrada: jitter vs latencia) --------------
 // minCutoff bajo => más suavizado en reposo (mata el temblor al sostener nota).
 // beta alto => deja pasar mejor el movimiento rápido (menos latencia al moverse).
+// La posición se mide en fracciones de pantalla: beta debe ser alto para que la
+// velocidad de la mano abra el filtro. Con 1,8/0,32/1,2 el vibrato de 6 Hz salía
+// a −11,5 dB y un semitono tardaba ~236 ms; con 1,0/40/3 sale a −5 dB y ~68 ms,
+// sin más temblor en reposo (docs/investigacion/INFORME.md §3.1–3.2, mejora A1).
 export const ONE_EURO = {
-  position: { minCutoff: 1.8, beta: 0.32, dCutoff: 1.2 }, // posición Y (tono)
+  position: { minCutoff: 1.0, beta: 40, dCutoff: 3 }, // posición Y (tono)
   aperture: { minCutoff: 1.5, beta: 0.010, dCutoff: 1.0 }, // apertura (volumen)
 };
 
@@ -107,8 +111,11 @@ export const SCALE_TUNE = {
 export const SOUND_PRESETS = {
   rca: {
     label: "Clásico — RCA/Rockmore",
-    description: "Grave de cello, medio vocal y agudo casi sinusoidal.",
+    description: "Pulso tipo RCA: grave rico, medio vocal y agudo más puro; Brillo y Forma ajustables.",
     voiceProfile: "rca",
+    // Forma (ciclo del pulso) y Brillo (paso bajo en Hz), de 0 a 1. Valores
+    // ajustados contra el modelo RCA del informe interno (mejora B1).
+    timbre: { shape: 0.37, brightness: 0.55 },
     cabinet: false,
     automaticVibrato: false,
     glideTimeConstant: 0.012,
@@ -120,6 +127,7 @@ export const SOUND_PRESETS = {
     label: "Theremin clásico de concierto — Rockmore",
     description: "Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.",
     voiceProfile: "rockmore",
+    timbre: { shape: 0.4, brightness: 0.45 },
     cabinet: true,
     automaticVibrato: false,
     glideTimeConstant: 0.010,
@@ -134,6 +142,7 @@ export const SOUND_PRESETS = {
     label: "RCA + Cabinet 1929",
     description: "Voz RCA a través de amplificador, altavoz y caja modelados.",
     voiceProfile: "rca",
+    timbre: { shape: 0.37, brightness: 0.55 },
     cabinet: true,
     automaticVibrato: false,
     glideTimeConstant: 0.012,

@@ -150,7 +150,11 @@ export class AudioEngine {
     let useWorklet = false;
     if (this.ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
       try {
-        await this.ctx.audioWorklet.addModule(new URL("./theremin-worklet.js", import.meta.url));
+        // La versión evita que el navegador reutilice un Worklet antiguo en caché:
+        // cambiarla cada vez que se modifique theremin-worklet.js.
+        await this.ctx.audioWorklet.addModule(
+          new URL("./theremin-worklet.js?v=2026-12-03-timbre2", import.meta.url)
+        );
         useWorklet = true;
       } catch (error) {
         console.warn("AudioWorklet no disponible; usando osciladores nativos.", error);
@@ -251,6 +255,12 @@ export class AudioEngine {
     const preset = SOUND_PRESETS[this.currentPreset];
     this.setReverbAmount(Math.min(0.72, preset.reverb + y * 0.42));
     this.setDelayAmount(Math.min(0.34, preset.delay + y * 0.18));
+  }
+
+  // Forma y Brillo de las voces históricas (null = valores del preset).
+  setTimbre(timbre) {
+    this.voices.left?.setTimbre(timbre);
+    this.voices.right?.setTimbre(timbre);
   }
 
   setFilterEnabled(enabled) {
