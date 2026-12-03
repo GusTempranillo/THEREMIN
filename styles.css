@@ -184,6 +184,11 @@ html, body {
 .control-group-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .control-group-utility { min-width: min(100%, 300px); padding-left: 16px; border-left: 1px solid var(--border); }
 .control { display: flex; flex-direction: column; gap: 6px; }
+.reverb-scale { width: 220px; }
+.reverb-scale input { display: block; width: 100%; margin: 0; }
+/* Cada número ocupa 16px y queda centrado bajo su posición del pulgar. */
+.reverb-numbers { display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.7rem; color: var(--muted); }
+.reverb-numbers span { width: 16px; text-align: center; }
 .control > label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 #soundPresetSelect { min-width: 230px; }
 select {

@@ -12,7 +12,7 @@ import { ScaleTuner, freqToMidi, freqToNoteName } from "./scale.js";
 import { AudioEngine } from "./audioEngine.js";
 import { AudioRecorder, blobToWav } from "./recorder.js";
 import { UI } from "./ui.js";
-import { loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js";
+import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js";
 import {
   DEFAULT_PERFORMANCE_PRESET,
   DEFAULT_SOUND_PRESET,
@@ -20,7 +20,8 @@ import {
   SOUND_PRESETS,
 } from "./config.js";
 
-let persistedSettings = loadSettings();
+// La reverb siempre arranca en el valor por defecto (8 de 10), aunque haya otro guardado.
+let persistedSettings = { ...loadSettings(), reverb: DEFAULT_SETTINGS.reverb };
 const state = {
   mode: persistedSettings.mode ?? "duo",
   scale: persistedSettings.scale ?? "free",
@@ -78,7 +79,7 @@ ui.el.scaleSelect.value = state.scale;
 ui.el.tonicSelect.value = String(state.tonicPc);
 ui.el.trainingChk.checked = Boolean(persistedSettings.trainingEnabled);
 ui.el.cabinetChk.checked = Boolean(persistedSettings.cabinetEnabled);
-ui.el.reverbRange.value = String(Math.round(persistedSettings.reverb * 100));
+ui.el.reverbRange.value = String(Math.round(persistedSettings.reverb * 10));
 ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((button) => {
   button.classList.toggle("active", button.dataset.mode === state.mode);
 });
@@ -138,7 +139,7 @@ async function onStart() {
     state.soundPreset = ui.el.soundPresetSelect.value;
     engine.setReverbAmount(persistedSettings.reverb ?? preset.reverb);
     engine.setCabinetEnabled(Boolean(persistedSettings.cabinetEnabled), true);
-    ui.el.reverbRange.value = String(Math.round((persistedSettings.reverb ?? preset.reverb) * 100));
+    ui.el.reverbRange.value = String(Math.round((persistedSettings.reverb ?? preset.reverb) * 10));
 
     // Grabación (solo audio) desde la mezcla maestra.
     recorder = new AudioRecorder(engine.recordDestination.stream);
@@ -473,11 +474,11 @@ function wireControls() {
     ui.el.cabinetChk.checked = Boolean(preset.cabinet);
     persistedSettings.cabinetEnabled = Boolean(preset.cabinet);
     engine.setCabinetEnabled(persistedSettings.cabinetEnabled);
-    ui.el.reverbRange.value = String(Math.round(preset.reverb * 100));
+    ui.el.reverbRange.value = String(Math.round(preset.reverb * 10));
     persistCurrentSettings();
   });
   ui.el.reverbRange.addEventListener("input", (e) => {
-    engine.setReverbAmount(Number(e.target.value) / 100);
+    engine.setReverbAmount(Number(e.target.value) / 10);
     persistCurrentSettings();
   });
 
@@ -661,7 +662,7 @@ function persistCurrentSettings() {
     mode: state.mode,
     scale: state.scale,
     tonicPc: state.tonicPc,
-    reverb: Number(ui.el.reverbRange.value) / 100,
+    reverb: Number(ui.el.reverbRange.value) / 10,
     trainingEnabled: ui.el.trainingChk.checked,
     cameraDeviceId: ui.el.cameraSelect.value || persistedSettings.cameraDeviceId,
     cabinetEnabled: ui.el.cabinetChk.checked,

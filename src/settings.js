@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   mode: "duo",
   scale: "major",
   tonicPc: 0,
-  reverb: 0.12,
+  reverb: 0.8,
   pitch: {
     minHz: 32.70319566,
     maxHz: 2093.004522,
