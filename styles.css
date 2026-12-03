@@ -200,6 +200,7 @@ html, body {
 .control-group-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .control-group-utility { min-width: min(100%, 300px); padding-left: 16px; border-left: 1px solid var(--border); }
 .control { display: flex; flex-direction: column; gap: 6px; }
+.drone-record { margin-top: 6px; font-size: 0.8rem; }
 .tuning-help { display: grid; gap: 6px; }
 .tuning-help label { margin: 0; }
 .tuning-help output { color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }

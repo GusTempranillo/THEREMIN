@@ -181,6 +181,16 @@
         <select id="tonicSelect"></select>
       </div>
 
+      <div class="control">
+        <label for="droneSelect">Referencia</label>
+        <select id="droneSelect" title="Nota de fondo para afinar de oído. Suena por los altavoces, pero no se graba.">
+          <option value="off" selected>Apagada</option>
+          <option value="tonic">Tónica</option>
+          <option value="fifth">Tónica + quinta</option>
+        </select>
+        <label class="chk drone-record"><input id="droneRecordChk" type="checkbox" /> Incluir en la grabación</label>
+      </div>
+
       <div class="control tuning-help" id="tuningHelpControl">
         <label for="tuningHelpRange">Ayuda <output id="tuningHelpValue" for="tuningHelpRange">60 %</output></label>
         <input id="tuningHelpRange" type="range" min="0" max="100" step="5" value="60"

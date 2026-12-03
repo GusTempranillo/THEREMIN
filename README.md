@@ -13,6 +13,8 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
   detener la mano el centro del tono se desliza hacia la nota más cercana; el
   vibrato se conserva y los glissandi nunca se vuelven escalera. 100 % equivale a
   tocar solo notas de la escala.
+- 🎼 **Tono de referencia** opcional (tónica o tónica + quinta) para afinar de
+  oído; se puede incluir o no en la grabación.
 - 🔊 **Cinco perfiles DSP:** RCA, Rockmore de concierto, RCA con Cabinet 1929,
   Ciencia ficción moderna y Órbita prismática.
 - 🎙️ **Grabación SOLO audio** (WebM/Opus + descarga opcional en WAV).

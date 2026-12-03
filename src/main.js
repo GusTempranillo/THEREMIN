@@ -43,6 +43,8 @@ const state = {
   scale: persistedSettings.scale ?? "free",
   tonicPc: persistedSettings.tonicPc ?? 0,
   tuningStrength: SCALE_TUNE.defaultStrength,
+  drone: "off",
+  droneRecording: false,
   soundPreset: SOUND_PRESETS[persistedSettings.soundPreset]
     ? persistedSettings.soundPreset : DEFAULT_SOUND_PRESET,
   performancePreset: PERFORMANCE_PRESETS[persistedSettings.performancePreset]
@@ -158,6 +160,8 @@ async function onStart() {
     state.soundPreset = ui.el.soundPresetSelect.value;
     engine.setReverbAmount(persistedSettings.reverb ?? preset.reverb);
     syncTimbreControls(state.soundPreset);
+    engine.setDroneRecording(state.droneRecording);
+    engine.setDrone(state.drone, state.tonicPc);
     engine.setCabinetEnabled(Boolean(persistedSettings.cabinetEnabled), true);
     ui.el.reverbRange.value = String(Math.round((persistedSettings.reverb ?? preset.reverb) * 10));
 
@@ -492,7 +496,17 @@ function wireControls() {
     ui.el.tuningHelpValue.textContent = `${ui.el.tuningHelpRange.value} %`;
   });
   ui.el.tonicSelect.addEventListener("change", (e) => {
-    state.tonicPc = parseInt(e.target.value, 10); persistCurrentSettings();
+    state.tonicPc = parseInt(e.target.value, 10);
+    engine?.setDrone(state.drone, state.tonicPc);
+    persistCurrentSettings();
+  });
+  ui.el.droneSelect.addEventListener("change", (e) => {
+    state.drone = e.target.value;
+    engine?.setDrone(state.drone, state.tonicPc);
+  });
+  ui.el.droneRecordChk.addEventListener("change", (e) => {
+    state.droneRecording = e.target.checked;
+    engine?.setDroneRecording(state.droneRecording);
   });
   ui.el.soundPresetSelect.addEventListener("change", (e) => {
     state.soundPreset = e.target.value;

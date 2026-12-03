@@ -58,6 +58,8 @@ export class UI {
       reverbRange: document.getElementById("reverbRange"),
       timbreControls: document.getElementById("timbreControls"),
       tuningHelpControl: document.getElementById("tuningHelpControl"),
+      droneSelect: document.getElementById("droneSelect"),
+      droneRecordChk: document.getElementById("droneRecordChk"),
       tuningHelpRange: document.getElementById("tuningHelpRange"),
       tuningHelpValue: document.getElementById("tuningHelpValue"),
       brightnessRange: document.getElementById("brightnessRange"),

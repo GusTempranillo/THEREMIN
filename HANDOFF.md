@@ -102,6 +102,9 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
     imperfectos: error 26 / 13 / 0,5 cents con 0 / 50 / 100 %. Glissando a
     2 st/s con 50 %: 5,8 cents, sin saltos. Vibrato de 6 Hz conservado al 100 %.
     Lo vigila `tests/scale.test.mjs`.
+  - **C8** tono de referencia (`AudioEngine.setDrone`, control «Referencia»):
+    tónica en octava 3 (+ quinta opcional), directo a la salida sin reverb; no
+    se graba salvo que se marque «Incluir en la grabación». `tests/drone.test.mjs`.
   - Pendiente: B4 vibrato humano, A2 + C5 calibración que mide el temblor,
     C2 rejilla de notas.
 

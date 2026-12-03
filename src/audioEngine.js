@@ -8,6 +8,16 @@
 import { ThereminVoice } from "./thereminVoice.js";
 import { DEFAULT_SOUND_PRESET, SOUND_PRESETS } from "./config.js";
 
+// Tono de referencia (informe interno, mejora C8): tónica en la octava 3 y,
+// opcionalmente, su quinta. Tres armónicos suaves para que se oiga también en
+// altavoces de portátil.
+export const DRONE_LEVEL = 0.1;
+export function droneFrequencies(tonicPc) {
+  const pc = ((Math.round(Number(tonicPc)) % 12) + 12) % 12;
+  const root = 440 * Math.pow(2, (48 + pc - 69) / 12);
+  return { root, fifth: root * Math.pow(2, 7 / 12) };
+}
+
 export class AudioEngine {
   constructor() {
     this.ctx = new (window.AudioContext || window.webkitAudioContext)({
@@ -282,6 +292,44 @@ export class AudioEngine {
       this.voices.left?.resetControlResponse();
       this.voices.right?.resetControlResponse();
     }
+  }
+
+  // Tono de referencia: "off", "tonic" o "fifth" (tónica + quinta). Va directo
+  // a la salida, sin reverb. Por defecto no se graba; setDroneRecording(true)
+  // lo incluye en la grabación.
+  setDrone(mode, tonicPc) {
+    if (mode === "off" && !this.drone) return;
+    if (!this.drone) {
+      const wave = this.ctx.createPeriodicWave(
+        new Float32Array([0, 0, 0, 0]), new Float32Array([0, 1, 0.45, 0.18])
+      );
+      this.droneBus = this.ctx.createGain();
+      this.droneBus.connect(this.ctx.destination);
+      this.droneRecordGain = this.ctx.createGain();
+      this.droneRecordGain.gain.value = this.droneRecording ? 1 : 0;
+      this.droneBus.connect(this.droneRecordGain).connect(this.recordDestination);
+      const make = () => {
+        const oscillator = this.ctx.createOscillator();
+        oscillator.setPeriodicWave(wave);
+        const gain = this.ctx.createGain();
+        gain.gain.value = 0;
+        oscillator.connect(gain).connect(this.droneBus);
+        oscillator.start();
+        return { oscillator, gain };
+      };
+      this.drone = { root: make(), fifth: make() };
+    }
+    const now = this.ctx.currentTime;
+    const { root, fifth } = droneFrequencies(tonicPc);
+    this.drone.root.oscillator.frequency.setTargetAtTime(root, now, 0.03);
+    this.drone.fifth.oscillator.frequency.setTargetAtTime(fifth, now, 0.03);
+    this.drone.root.gain.gain.setTargetAtTime(mode === "off" ? 0 : DRONE_LEVEL, now, 0.12);
+    this.drone.fifth.gain.gain.setTargetAtTime(mode === "fifth" ? DRONE_LEVEL * 0.7 : 0, now, 0.12);
+  }
+
+  setDroneRecording(enabled) {
+    this.droneRecording = Boolean(enabled);
+    this.droneRecordGain?.gain.setTargetAtTime(this.droneRecording ? 1 : 0, this.ctx.currentTime, 0.02);
   }
 
   // Compatibilidad con la API anterior: los perfiles gobiernan la fuente.
