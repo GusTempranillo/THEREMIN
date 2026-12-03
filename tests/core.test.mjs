@@ -42,15 +42,15 @@ test("historical performance ranges map their calibrated endpoints", () => {
   }
 });
 
-test("factory defaults open as a duo RCA/Rockmore theremin in major", () => {
+test("factory defaults open as a duo RCA/Rockmore theremin with comfortable webcam range", () => {
   assert.equal(DEFAULT_SOUND_PRESET, "rca");
-  assert.equal(DEFAULT_PERFORMANCE_PRESET, "concertFull");
+  assert.equal(DEFAULT_PERFORMANCE_PRESET, "comfortable");
   assert.equal(DEFAULT_SETTINGS.mode, "duo");
   assert.equal(DEFAULT_SETTINGS.scale, "free");
-  assert.equal(DEFAULT_SETTINGS.cabinetEnabled, true);
+  assert.equal(DEFAULT_SETTINGS.cabinetEnabled, false);
   assert.equal(DEFAULT_SETTINGS.reverb, 0.5);
-  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - 32.70319566) < 1e-8);
-  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.maxHz - 2093.004522) < 1e-6);
+  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - 130.81) < 1e-8);
+  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.maxHz - 1046.5) < 1e-6);
   assert.equal("axis" in DEFAULT_SETTINGS.pitch, false);
 });
 

@@ -7,23 +7,23 @@ const LEGACY_STORAGE_KEYS = ["theremin-web:settings:v4"];
 
 export const DEFAULT_SETTINGS = Object.freeze({
   soundPreset: "rca",
-  performancePreset: "concertFull",
+  performancePreset: "comfortable",
   mode: "duo",
   scale: "free",
   tonicPc: 0,
   reverb: 0.5,
   pitch: {
-    minHz: 32.70319566,
-    maxHz: 2093.004522,
-    glideMs: 10,
-    volumeResponseMs: 18,
+    minHz: 130.81,
+    maxHz: 1046.5,
+    glideMs: 24,
+    volumeResponseMs: 35,
     inputLow: 0,
     inputHigh: 1,
   },
   volumeCalibration: { silent: 0, loud: 1 },
   trainingEnabled: false,
   cameraDeviceId: "",
-  cabinetEnabled: true,
+  cabinetEnabled: false,
 });
 
 function mergeDefaults(saved = {}) {

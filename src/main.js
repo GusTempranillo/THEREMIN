@@ -20,8 +20,21 @@ import {
   SOUND_PRESETS,
 } from "./config.js";
 
-// Reverb (5 de 10) y escala (libre) siempre arrancan en su valor por defecto.
-let persistedSettings = { ...loadSettings(), reverb: DEFAULT_SETTINGS.reverb, scale: DEFAULT_SETTINGS.scale };
+// Reverb, escala, perfil de ejecución y cabinet siempre arrancan en su valor
+// por defecto. La calibración de las manos sí se conserva.
+const savedSettings = loadSettings();
+let persistedSettings = {
+  ...savedSettings,
+  reverb: DEFAULT_SETTINGS.reverb,
+  scale: DEFAULT_SETTINGS.scale,
+  performancePreset: DEFAULT_SETTINGS.performancePreset,
+  cabinetEnabled: DEFAULT_SETTINGS.cabinetEnabled,
+  pitch: {
+    ...DEFAULT_SETTINGS.pitch,
+    inputLow: savedSettings.pitch.inputLow,
+    inputHigh: savedSettings.pitch.inputHigh,
+  },
+};
 const state = {
   mode: persistedSettings.mode ?? "duo",
   scale: persistedSettings.scale ?? "free",

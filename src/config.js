@@ -81,7 +81,7 @@ export const PERFORMANCE_PRESETS = {
   },
 };
 
-export const DEFAULT_PERFORMANCE_PRESET = "concertFull";
+export const DEFAULT_PERFORMANCE_PRESET = "comfortable";
 
 // --- Mapeo de volumen (pinza pulgar–índice) ----------------------------------
 export const VOLUME = {
