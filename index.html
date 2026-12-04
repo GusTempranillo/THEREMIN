@@ -123,7 +123,17 @@
       </div>
     </section>
 
-    <!-- Controles -->
+    <section id="trainingPanel" class="training-panel hidden" aria-live="polite">
+      <strong>Entrenamiento</strong>
+      <span id="trainingCents">0 ¢</span>
+      <span id="trainingStability">estabilidad —</span>
+      <span id="trainingVibrato">vibrato —</span>
+    </section>
+
+    <!-- Paneles plegables: uno abierto a la vez, justo debajo de la imagen (layout.js). -->
+    <div class="panels" id="panels">
+    <details class="fold controls-panel" id="controlsPanel" data-fold="1">
+      <summary>Sonido y notas <span class="performance-summary">modo · sonido · escala · reverb · grabar</span></summary>
     <section class="controls" aria-label="Controles del instrumento">
       <div class="control-group control-group-performance">
         <p class="control-group-title">Interpretación y sonido</p>
@@ -194,8 +204,9 @@
       </div>
       </div>
     </section>
+    </details>
 
-    <details class="performance-config">
+    <details class="fold performance-config" id="configPanel" data-fold="2">
       <summary>Configuración interpretativa <span id="performanceSummary" class="performance-summary"></span></summary>
       <div class="config-grid">
         <div class="control config-wide">
@@ -251,7 +262,8 @@
       </div>
     </details>
 
-    <section class="documentation-launcher" aria-labelledby="documentationTitle">
+    <details class="fold extra documentation-launcher" id="libraryPanel" data-fold="4" hidden>
+      <summary>Biblioteca Theremin Web <span class="performance-summary">manual · historia · especificaciones técnicas</span></summary>
       <div class="documentation-heading">
         <div>
           <p class="documentation-kicker">Biblioteca Theremin Web</p>
@@ -282,18 +294,12 @@
           <span class="sr-only">Se abre en una pestaña nueva.</span>
         </a>
       </nav>
-    </section>
+    </details>
 
-    <section id="trainingPanel" class="training-panel hidden" aria-live="polite">
-      <strong>Entrenamiento</strong>
-      <span id="trainingCents">0 ¢</span>
-      <span id="trainingStability">estabilidad —</span>
-      <span id="trainingVibrato">vibrato —</span>
-    </section>
-
+    <details class="fold extra lab-panel" id="labPanel" data-fold="5" hidden>
+      <summary>Laboratorio creativo <span class="performance-summary">carácter X/Y · congelar nota · grabar y reproducir gestos</span></summary>
     <section class="creative-tools">
       <div>
-        <h3>Laboratorio creativo</h3>
         <p>X transforma la voz hacia Órbita prismática; Y abre espacio y eco.</p>
       </div>
       <div class="xy-controls">
@@ -308,6 +314,8 @@
         <label class="gesture-import">Importar JSON <input id="gestureImportInput" type="file" accept="application/json,.json" /></label>
       </div>
     </section>
+    </details>
+    </div>
 
     <dialog id="calibrationDialog" class="calibration-dialog">
       <h3>Calibración</h3>
@@ -320,6 +328,10 @@
     </dialog>
 
     <footer class="app-footer">
+      <nav class="footer-links" aria-label="Más secciones">
+        <button id="libraryBtn" type="button" aria-controls="libraryPanel" aria-expanded="false">Biblioteca</button>
+        <button id="labBtn" type="button" aria-controls="labPanel" aria-expanded="false">Laboratorio creativo</button>
+      </nav>
       <p>Este instrumento musical es un experimento creado por Gustavo Pérez Tempranillo</p>
     </footer>
   </main>

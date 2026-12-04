@@ -453,3 +453,77 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* --- Paneles plegables y todo a la vista (src/layout.js) ------------------ */
+/* Solo distribución: cabecera en una fila, imagen con altura calculada,
+   un panel abierto a la vez y Biblioteca/Laboratorio desde el pie. */
+.app { max-width: 1400px; padding-top: 12px; padding-bottom: 12px; }
+.topbar { flex-wrap: nowrap; align-items: center; margin-bottom: 12px; min-width: 0; }
+.topbar > * { flex: none; }
+.session-controls { flex-wrap: nowrap; min-width: 0; }
+#cameraSelect { max-width: 220px; min-width: 0; text-overflow: ellipsis; }
+@media (max-width: 1250px) { .topbar .privacy-inline { display: none; } }
+@media (max-width: 899px) {
+  .topbar { flex-wrap: wrap; }
+  .session-controls { margin-left: 0; flex-wrap: wrap; }
+}
+
+@media (min-width: 900px) {
+  /* Imagen y tarjetas con la misma altura, calculada por layout.js. */
+  .stage {
+    display: flex; justify-content: center; align-items: stretch; gap: 14px;
+    height: var(--stage-h, 420px);
+  }
+  .stage .video-wrap { height: 100%; width: auto; aspect-ratio: 16 / 9; flex: 0 0 auto; }
+  .readouts {
+    flex: 0 0 280px; width: 280px; height: 100%;
+    display: grid; grid-template-rows: 1fr 1fr; gap: 10px;
+  }
+  .readout {
+    container-type: size; overflow: hidden; min-height: 0;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 10px 14px;
+  }
+}
+/* Si la tarjeta de la mano es baja, se recoge. */
+@container (max-height: 130px) {
+  .readout .bar-group, .readout .vol-pct { display: none; }
+}
+@container (max-height: 90px) {
+  .readout .freq { display: none; }
+}
+
+.training-panel { margin-top: 10px; }
+
+/* Paneles: uno abierto a la vez, justo debajo de la imagen; los cerrados, en una fila. */
+.panels { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; align-items: flex-start; }
+.panels > .fold {
+  flex: 1 1 0; min-width: 220px; margin: 0;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 10px 14px; font-size: inherit; font-weight: inherit; cursor: auto;
+}
+.panels > .fold[open] { flex-basis: 100%; max-height: var(--panel-max-h, none); overflow: auto; }
+.panels > .fold[hidden] { display: none; }
+.panels > .fold > summary {
+  cursor: pointer; color: var(--text); font-size: 0.94rem; font-weight: 700;
+  min-height: 28px; list-style-position: inside;
+}
+.panels > .fold:not([open]) > summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panels > .fold[open] > summary {
+  margin-bottom: 8px; position: sticky; top: -10px; z-index: 2;
+  background: var(--panel); padding: 4px 0;
+}
+.controls-panel .controls { margin: 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.lab-panel .creative-tools { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+/* Pie: botones de Biblioteca y Laboratorio, y autoría. */
+.app-footer {
+  margin-top: 10px; padding-top: 8px;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 8px 16px; text-align: left;
+}
+.footer-links { display: flex; gap: 8px; }
+.footer-links button {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 9px; padding: 6px 14px; cursor: pointer; font-size: 0.85rem; min-height: 36px;
+}
+.footer-links button:hover, .footer-links button.active { border-color: var(--accent); color: var(--accent); }

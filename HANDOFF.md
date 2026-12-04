@@ -73,6 +73,21 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
   automatización continua, calibración, cruce y enlaces internos de la biblioteca;
   `npm run check` valida `src/` y `docs/docs.js`.
 
+### Paneles plegables (4 de diciembre de 2026)
+
+Tras volver a la versión del 3 de diciembre (los cambios de sonido y detección
+de esa conversación empeoraban el instrumento en el equipo de Gustavo), se
+recuperan uno a uno solo los cambios que no tocan el sonido ni la detección.
+Primero, la distribución: «Sonido y notas» y «Configuración interpretativa»
+son paneles plegables (`details.fold`, uno abierto a la vez) y el abierto pasa
+justo debajo de la imagen. «Biblioteca» y «Laboratorio creativo» están ocultos
+y se abren con los botones del pie. `src/layout.js` calcula la altura de la
+imagen (y de las tarjetas de las manos, que la igualan) para que todo quepa
+sin desplazar la página en pantallas de 900 px o más; si el panel no cabe ni
+con la imagen mínima (220 px), se desplaza por dentro. Al empezar todo está
+plegado; un clic fuera o Escape lo pliega. Tests en `tests/layout.test.mjs`.
+Siguientes pasos acordados: lecciones guiadas y, al final, inglés.
+
 ## Estructura
 
 ```text

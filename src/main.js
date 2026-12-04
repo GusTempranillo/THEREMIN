@@ -12,6 +12,7 @@ import { ScaleTuner, freqToMidi, freqToNoteName } from "./scale.js";
 import { AudioEngine } from "./audioEngine.js";
 import { AudioRecorder, blobToWav } from "./recorder.js";
 import { UI } from "./ui.js";
+import { PanelLayout } from "./layout.js";
 import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js";
 import {
   DEFAULT_PERFORMANCE_PRESET,
@@ -54,6 +55,21 @@ const state = {
 };
 
 const ui = new UI();
+
+// Paneles plegables (uno abierto, justo debajo de la imagen; Biblioteca y
+// Laboratorio desde el pie) y altura de la imagen calculada para no tener que
+// desplazar la página. Solo es distribución: no toca sonido ni detección.
+const panelLayout = new PanelLayout({
+  app: document.getElementById("app"),
+  header: document.querySelector(".topbar"),
+  stage: document.querySelector(".stage"),
+  panels: document.getElementById("panels"),
+  footer: document.querySelector(".app-footer"),
+  extras: [document.getElementById("trainingPanel")],
+});
+panelLayout.attach();
+// El lienzo de las guías sigue el tamaño de la imagen cuando cambia la distribución.
+new ResizeObserver(() => ui.resizeCanvas()).observe(document.querySelector(".video-wrap"));
 
 // Componentes de audio/visión (se crean al pulsar EMPEZAR).
 let engine = null;
@@ -167,6 +183,8 @@ async function onStart() {
     state.started = true;
     startTrackingWatchdog();
     ui.showApp();
+    panelLayout.closeAll();
+    panelLayout.fit();
     ui.setSessionStatus("Cámara y audio listos");
     if (!controlsWired) { wireControls(); controlsWired = true; }
     window.addEventListener("resize", () => ui.resizeCanvas());
