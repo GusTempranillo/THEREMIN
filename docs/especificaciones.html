@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="author" content="Gustavo Pérez Tempranillo" />
   <link rel="canonical" href="https://theremin-web.vercel.app/docs/especificaciones.html" />
-  <link rel="alternate" hreflang="en" href="https://theremin-web.vercel.app/docs/especificaciones-en.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Theremin Web" />
   <meta property="og:locale" content="es_ES" />
@@ -63,7 +62,6 @@
         <a href="historia.html">Historia</a>
         <a href="especificaciones.html" aria-current="page">Especificaciones</a>
       </nav>
-      <a class="docs-lang" href="especificaciones-en.html" hreflang="en" lang="en">🌐 English</a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="docsSidebar" aria-label="Abrir índice">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
@@ -93,7 +91,6 @@
         <a href="#grabacion">Grabación y datos</a>
         <a href="#privacidad">Privacidad y seguridad</a>
         <a href="#compatibilidad">Compatibilidad y fallbacks</a>
-        <a href="#mejoras-2026">Mejoras de diciembre de 2026</a>
         <a href="#limites">Límites conocidos</a>
         <a href="#mapa-codigo">Mapa del código</a>
       </nav>
@@ -161,7 +158,6 @@
               <tr><td><code>thereminVoice.js</code></td><td>Fuente, saturación, formantes, filtro, VCA y vibrato.</td><td>Cámara o persistencia.</td></tr>
               <tr><td><code>audioEngine.js</code></td><td>Mezcla, cabinet, sala, eco, master y bus de grabación.</td><td>Identidad de manos.</td></tr>
               <tr><td><code>recorder.js</code></td><td>MediaRecorder y WAV PCM.</td><td>Vídeo o micrófono.</td></tr>
-              <tr><td><code>i18n.js</code></td><td>Idioma de la interfaz (español como fuente, traducción inglesa).</td><td>Sonido o seguimiento.</td></tr>
             </tbody>
           </table>
         </div>
@@ -173,7 +169,7 @@
         <div class="card-grid">
           <article class="info-card"><h3>Modelo</h3><p>MediaPipe Tasks Vision <code>0.10.35</code>, Hand Landmarker float16, modo VIDEO, máximo dos manos. Umbrales de detección, presencia y tracking: 0,5.</p></article>
           <article class="info-card"><h3>Entrada solicitada</h3><p>Cámara frontal por defecto, 1280×720 ideal, hasta 60 FPS, <code>audio:false</code>. Las restricciones son ideales: el navegador negocia lo disponible.</p></article>
-          <article class="info-card"><h3>Delegación</h3><p>El modelo se ejecuta con el delegado CPU, la ruta más compatible. El uso de GPU con respaldo automático a CPU está planificado; cambia rendimiento, no mapeo musical.</p></article>
+          <article class="info-card"><h3>Delegación</h3><p>Se intenta GPU. Si la creación falla, se reconstruye el modelo con CPU. Esto cambia rendimiento, no mapeo musical.</p></article>
           <article class="info-card"><h3>Bucle</h3><p><code>requestVideoFrameCallback</code> si existe; <code>requestAnimationFrame</code> como fallback. Se evita procesar dos veces el mismo <code>video.currentTime</code>.</p></article>
         </div>
         <h3>Landmarks utilizados</h3>
@@ -202,14 +198,14 @@
             <caption>Parámetros de entrada</caption>
             <thead><tr><th scope="col">Señal</th><th scope="col">minCutoff</th><th scope="col">beta</th><th scope="col">dCutoff</th><th scope="col">Objetivo</th></tr></thead>
             <tbody>
-              <tr><td>Posición</td><td>1,0</td><td>40</td><td>3</td><td>Estabilidad en reposo sin borrar el vibrato manual: la velocidad de la mano abre el filtro.</td></tr>
+              <tr><td>Posición</td><td>1,8</td><td>0,32</td><td>1,2</td><td>Estabilidad en reposo con respuesta al movimiento.</td></tr>
               <tr><td>Apertura</td><td>1,5</td><td>0,010</td><td>1,0</td><td>Dinámica menos nerviosa.</td></tr>
-              <tr><td>Velocidad</td><td>2,5</td><td>0</td><td>1,0</td><td>Diagnóstico (la ayuda de afinación mide su propia velocidad en semitonos/s).</td></tr>
+              <tr><td>Velocidad</td><td>2,5</td><td>0</td><td>1,0</td><td>Decidir atracción a escala.</td></tr>
             </tbody>
           </table>
         </div>
         <h3>Volumen</h3>
-        <p>En Dúo, la pinza normalizada se convierte así: silencio en ratio ≤0,18, máximo desde 1,05 y curva <code>v<sup>1,3</sup></code>. En Clásico, la mano izquierda usa altura calibrada para emular la antena de volumen. La derecha mantiene el tono. Con el sonido Theremin cálido, si no se ve la izquierda, la derecha suena sola a amplitud fija 0,75 y el puño la calla.</p>
+        <p>En Dúo, la pinza normalizada se convierte así: silencio en ratio ≤0,18, máximo desde 1,05 y curva <code>v<sup>1,3</sup></code>. En Clásico, la mano izquierda usa altura calibrada para emular la antena de volumen. La derecha mantiene el tono.</p>
         <p>La VCA no aplica esa amplitud linealmente en los perfiles históricos: usa <code>−48 × (1 − √amplitud)</code> dB para ganar resolución expresiva en el tramo bajo.</p>
       </section>
 
@@ -233,21 +229,21 @@
           <li>El Worklet desvanece cada armónico durante el 18 % previo al límite seguro de Nyquist; evita que aparezca/desaparezca como entero.</li>
         </ul>
         <div class="callout"><strong>Qué garantiza</strong><p>Continuidad de valor en la señal programada y un barrido Libre estrictamente monótono para una entrada monótona. No garantiza pendiente C1 ni elimina irregularidades de una detección visual errática.</p></div>
-        <h3>Escalas y ayuda de afinación (0–100 %)</h3>
+        <h3>Escalas y “afina al parar”</h3>
         <div class="table-wrap">
           <table>
             <caption>Definición de escalas en semitonos desde la tónica</caption>
             <thead><tr><th scope="col">Escala</th><th scope="col">Intervalos</th><th scope="col">Respuesta</th></tr></thead>
             <tbody>
-              <tr><td>Libre</td><td>—</td><td>Identidad exacta (igual que ayuda 0 %).</td></tr>
-              <tr><td>Cromática</td><td>0…11</td><td>Corrige hacia el semitono más próximo al detenerse.</td></tr>
-              <tr><td>Pentatónica mayor</td><td>0, 2, 4, 7, 9</td><td>Corrige hacia cinco grados por octava.</td></tr>
+              <tr><td>Libre</td><td>—</td><td>Identidad exacta; factor de atracción = 0.</td></tr>
+              <tr><td>Cromática</td><td>0…11</td><td>Atrae al semitono más próximo al detenerse.</td></tr>
+              <tr><td>Pentatónica mayor</td><td>0, 2, 4, 7, 9</td><td>Atrae a cinco grados por octava.</td></tr>
               <tr><td>Mayor</td><td>0, 2, 4, 5, 7, 9, 11</td><td>Siete grados relativos a la tónica.</td></tr>
               <tr><td>Menor natural</td><td>0, 2, 3, 5, 7, 8, 10</td><td>Siete grados relativos a la tónica.</td></tr>
             </tbody>
           </table>
         </div>
-        <p>El <strong>centro</strong> del tono es la media de los últimos 1/6 s (en semitonos), que anula un vibrato de 6 Hz con solo ~80 ms de retraso. Cuando el centro se mueve a menos de 1,5 semitonos/s durante 50 ms, la nota se <strong>asienta</strong>: se fija la nota de la escala más cercana y se corrige <em>ayuda × error</em> en unos 80 ms (50 % deja la mitad del error; 100 % lo elimina). El vibrato se suma encima sin tocar. La nota se suelta si el centro supera 4 semitonos/s (suelta en 50 ms) o se acerca a la nota vecina (suelta suave en 250 ms, para que un glissando lento no dé saltos). En movimiento solo actúa una gravedad continua de intensidad ayuda², con rampa entre notas; con 100 % equivale a cuantizar. <strong>Glissando intencionado:</strong> si el centro avanza más de 0,2 semitonos en los últimos 0,4 s (un gesto lento de ≥ 0,5 st/s; uno rápido se detecta en pocos fotogramas) y no ha estado casi quieto (&lt; 0,3 st/s) durante 0,1 s, la ayuda se aparta del todo (constante de 30 ms) y el deslizamiento es idéntico a Libre; al parar vuelve con una constante de 80 ms. Con 100 % no se aparta. El vibrato no la activa: el resto que deja en el centro no llega a 0,14 st. Temperamento igual, La4 = 440 Hz.</p>
+        <p>Velocidad ≥1,6 unidades normalizadas/s produce factor libre; ≤0,25 produce atracción completa. Entre ambos se interpola. El factor usa constante temporal de 45 ms y la frecuencia final se mezcla geométricamente hacia la nota de temperamento igual, La4=440 Hz.</p>
       </section>
 
       <section class="doc-section" id="rangos" data-search-item>
@@ -268,7 +264,6 @@
             <caption>Rangos exactos del modo Clásico</caption>
             <thead><tr><th scope="col">Perfil</th><th scope="col">Mínimo</th><th scope="col">Máximo</th><th scope="col">Octavas</th><th scope="col">Uso</th></tr></thead>
             <tbody>
-              <tr><td>Primeros pasos (predeterminado)</td><td>196 Hz · Sol3</td><td>783,99 Hz · Sol5</td><td>2</td><td>Do4 y Do5 lejos de los bordes; inercia 30 ms, volumen 40 ms.</td></tr>
               <tr><td>Concierto completo</td><td>32,70319566 Hz · Do1</td><td>2093,004522 Hz · Do7</td><td>6</td><td>Extremo medido del instrumento Rockmore restaurado.</td></tr>
               <tr><td>RCA 1929</td><td>123,47 Hz · ≈Si2</td><td>1396,91 Hz · Fa6</td><td>≈3,5</td><td>Especificación histórica aproximada.</td></tr>
               <tr><td>Rockmore estable</td><td>65,41 Hz · Do2</td><td>2093 Hz · Do7</td><td>5</td><td>Registro de concierto prudente.</td></tr>
@@ -301,7 +296,7 @@
         <div class="signal-chain" role="img" aria-label="Grafo de síntesis de una voz">
           <div class="signal-node"><strong>Fuente</strong><small>Worklet o PeriodicWave</small></div>
           <div class="signal-node"><strong>Mix 0,58</strong><small>headroom</small></div>
-          <div class="signal-node"><strong>WaveShaper</strong><small>asimétrico · 2×</small></div>
+          <div class="signal-node"><strong>WaveShaper</strong><small>asimétrico · 4×</small></div>
           <div class="signal-node"><strong>HP 18 Hz</strong><small>bloqueo DC</small></div>
           <div class="signal-node"><strong>Formantes</strong><small>720 / 1450 Hz</small></div>
           <div class="signal-node"><strong>LP dinámico</strong><small>perfil + registro</small></div>
@@ -311,24 +306,25 @@
         <ul>
           <li><code>frequency</code>: a-rate, 16–5000 Hz.</li>
           <li><code>detune</code>: a-rate, −100…+100 cents.</li>
-          <li><code>timbreAmplitude</code>: k-rate, 0…1; en los perfiles históricos, más volumen abre el brillo y añade armónicos (como el VCA del Etherwave).</li>
-          <li>Fuente aditiva monofónica y determinista. Los perfiles históricos son un pulso con ciclo de trabajo <strong>Forma</strong> (12 % nasal – 50 % hueco) filtrado por un paso bajo de 2 polos fijo en Hz, <strong>Brillo</strong> (350 Hz apagado – 12 kHz sin filtrar). Al ser fijo en Hz, el grave queda rico y el agudo se acerca al seno sin tablas por registro.</li>
-          <li>RCA/Rockmore y Sci‑Fi usan hasta 20 armónicos, siempre limitados por la frecuencia de muestreo; los coeficientes se calculan una vez por bloque y los senos con la recurrencia de Chebyshev.</li>
+          <li><code>timbreAmplitude</code>: k-rate, 0…1; modula riqueza en perfiles históricos.</li>
+          <li>Fuente aditiva monofónica y determinista. Los perfiles históricos parten de pulso redondeado con duty/richness dependientes del registro.</li>
+          <li>RCA/Rockmore usan hasta 24 armónicos; Sci‑Fi solicita hasta 32, siempre limitados por frecuencia de muestreo.</li>
           <li>Cambio de perfil con crossfade lineal de 50 ms y fase continua compartida.</li>
           <li>Experimental suma fundamental, parciales 2/3/4/7/11, quinta 1,5× y octava 2,006×.</li>
         </ul>
         <h3>Fallback nativo</h3>
         <p>Si AudioWorklet no está disponible o su módulo no carga, se construyen OscillatorNode y PeriodicWave:</p>
         <ul>
-          <li>Siete ondas históricas ancladas en Do1…Do7, calculadas con la misma fórmula Forma/Brillo que el Worklet.</li>
-          <li>Crossfade lineal entre las dos anclas vecinas en log2(frecuencia); las anclas tienen la misma energía (RMS), así que el nivel no ondula entre registros.</li>
+          <li>Siete ondas históricas ancladas en Do1…Do7, 32 armónicos, con riqueza decreciente y duty creciente.</li>
+          <li>Crossfade equal-power entre las dos anclas vecinas en log2(frecuencia).</li>
           <li>PeriodicWave Sci‑Fi de hasta 40 armónicos y banco experimental con tres osciladores.</li>
           <li>Ambas rutas comparten filtros, saturación, VCA, cabinet y efectos, pero <strong>no son bit-idénticas</strong>.</li>
         </ul>
         <h3>Saturación, formantes y filtro</h3>
-        <p>La tabla de WaveShaper tiene 4096 puntos, drives positivo/negativo 1,55/1,22 y nivel negativo 0,91, con oversampling 2×. Rockmore realza suavemente 720 Hz +1,5 dB y 1450 Hz +1,0 dB; RCA no lleva formantes, como el instrumento original. El filtro de salida solo suaviza la saturación:</p>
+        <p>La tabla de WaveShaper tiene 4096 puntos, drives positivo/negativo 1,55/1,22 y nivel negativo 0,91, con oversampling 4×. Rockmore realza 720 Hz +2,5 dB y 1450 Hz +1,7 dB; RCA +1,8/+1,1 dB. El filtro de salida se cierra al subir:</p>
         <ul>
-          <li>Rockmore: 7000 Hz. RCA: 9000 Hz.</li>
+          <li>Rockmore: <code>max(2450, 5100 − 690 × octavas sobre Do2)</code> Hz.</li>
+          <li>RCA: <code>max(2700, 5600 − 650 × octavas sobre Do2)</code> Hz.</li>
           <li>Sci‑Fi: 9200 Hz. Experimental: 7200 Hz.</li>
         </ul>
         <div class="callout"><strong>Principio acústico</strong><p>Los graves históricos son ricos, asimétricos y comparables a un centro de violonchelo; al subir se pierden armónicos hasta una señal próxima a seno. “Comparable” describe percepción, no emulación de instrumento acústico.</p></div>
@@ -342,11 +338,10 @@
             <caption>Configuración base de cada preset</caption>
             <thead><tr><th scope="col">Preset</th><th scope="col">Perfil</th><th scope="col">Cabinet</th><th scope="col">Vibrato</th><th scope="col">Glide</th><th scope="col">Reverb</th><th scope="col">Eco</th></tr></thead>
             <tbody>
-              <tr><td>Theremin cálido (predeterminado)</td><td>rockmore</td><td>Sí</td><td>5,6 Hz · 16 ¢ (humano)</td><td>20 ms</td><td>20 %</td><td>0</td></tr>
               <tr><td>RCA/Rockmore</td><td>rca</td><td>No</td><td>No</td><td>12 ms</td><td>4 %</td><td>0</td></tr>
               <tr><td>Rockmore concierto</td><td>rockmore</td><td>Sí</td><td>No</td><td>10 ms</td><td>12 %</td><td>0</td></tr>
               <tr><td>RCA + Cabinet 1929</td><td>rca</td><td>Sí</td><td>No</td><td>12 ms</td><td>10 %</td><td>0</td></tr>
-              <tr><td>Ciencia ficción</td><td>scifi</td><td>No</td><td>6 Hz · 34 ¢ (humano)</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
+              <tr><td>Ciencia ficción</td><td>scifi</td><td>No</td><td>5,8 Hz · 34 ¢</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
               <tr><td>Órbita prismática</td><td>experimental</td><td>No</td><td>No</td><td>36 ms</td><td>30 %</td><td>13 %</td></tr>
             </tbody>
           </table>
@@ -354,7 +349,7 @@
         <h3>Envolvente</h3>
         <p>Rockmore define ataque 12 ms y release 24 ms. Los demás usan la constante de ganancia del perfil: RCA 18 ms, Cabinet 22 ms, Sci‑Fi 45 ms, Experimental 30 ms. La configuración interpretativa puede sustituir la respuesta de la voz derecha en Clásico.</p>
         <h3>Vibrato automático</h3>
-        <p>Solo Sci‑Fi y Theremin cálido lo activan (<code>src/vibrato.js</code>). Cada nota empieza sin vibrato; con Sci‑Fi entra a los 400 ms con constante de 240 ms. La base de Sci‑Fi es 6 Hz y 34 ¢ (Theremin cálido: 5,6 Hz y 16 ¢, a los 350 ms), con variaciones lentas e irregulares de ±8 % en velocidad y ±20 % en profundidad; la profundidad crece con el volumen (×0,55 a ×1), acelera un 15 % al soltar la nota y lleva una modulación de amplitud de hasta ±4 %. Si la mano ya hace vibrato (oscilación del tono alrededor de su media de 1/6 s, sin contar cambios de nota), el automático se retira por completo a partir de ±18 ¢. Rockmore, RCA y Experimental dejan el vibrato íntegramente a la mano.</p>
+        <p>Solo Sci‑Fi lo activa: comienza después de 450 ms de sonido audible y entra con constante de 240 ms. Rockmore, RCA y Experimental dejan el vibrato íntegramente a la mano.</p>
         <h3>Laboratorio XY</h3>
         <p>X mezcla de 0 a 1 hacia el perfil Experimental. Y añade hasta 0,42 de reverb y 0,18 de eco sobre la base; límites finales 0,72 y 0,34 respectivamente.</p>
       </section>
@@ -379,7 +374,7 @@
               <tr><td>Cuerpo</td><td>+3,1 dB · 215 Hz · Q 0,82</td><td>Resonancia de caja/grave.</td></tr>
               <tr><td>Voz</td><td>+2 dB · 860 Hz · Q 0,68</td><td>Presencia media.</td></tr>
               <tr><td>Pasa-bajos</td><td>5000 Hz · Q 0,66</td><td>Ancho de banda de altavoz antiguo.</td></tr>
-              <tr><td>Saturación</td><td>WaveShaper asimétrico · 2×</td><td>No linealidad moderada.</td></tr>
+              <tr><td>Saturación</td><td>WaveShaper asimétrico · 4×</td><td>No linealidad moderada.</td></tr>
               <tr><td>Compresión</td><td>−15 dB · 2,2:1 · 18/95 ms</td><td>Comportamiento mecánico aproximado.</td></tr>
             </tbody>
           </table>
@@ -419,7 +414,7 @@
         <h3>Factores dominantes</h3>
         <div class="card-grid">
           <article class="info-card"><h3>Exposición de cámara</h3><p>En poca luz, la cámara puede alargar exposición y bajar FPS antes de que el código intervenga.</p></article>
-          <article class="info-card"><h3>Inferencia</h3><p>Hoy se usa CPU por compatibilidad; GPU suele mejorar la cadencia y está planificada con respaldo a CPU. Resolución, SoC y carga térmica importan.</p></article>
+          <article class="info-card"><h3>Inferencia</h3><p>GPU suele mejorar cadencia; CPU es fallback funcional. Resolución, SoC y carga térmica importan.</p></article>
           <article class="info-card"><h3>Audio</h3><p><code>latencyHint:"interactive"</code> solicita baja latencia, pero el navegador y dispositivo eligen el buffer real.</p></article>
           <article class="info-card"><h3>Transporte</h3><p>Bluetooth puede añadir decenas o cientos de milisegundos fuera del control Web Audio.</p></article>
         </div>
@@ -429,19 +424,18 @@
       <section class="doc-section" id="configuracion" data-search-item>
         <h2>Configuración, calibración y persistencia</h2>
         <h3>Estado de fábrica</h3>
-        <p>Pensado para quien empieza (también es lo que deja «Restablecer ajustes»): modo Clásico · Theremin cálido (voz Rockmore, cabinet, vibrato automático 5,6 Hz / 16 ¢, una mano a volumen 0,75 con puño = silencio) · Mayor · Do · ayuda 50 % · Primeros pasos Sol3–Sol5 · reverb 0,2 · inercia 30 ms · volumen 40 ms · guías 70 % con las notas de la escala · interfaz en español con notación Do Re Mi (en inglés, C D E).</p>
+        <p>Modo Clásico · Rockmore · Libre · Do · Concierto completo Do1–Do7 · reverb 0,12 · Cabinet activo · inercia 10 ms · volumen 18 ms.</p>
         <h3>Persistencia</h3>
-        <p>Los ajustes se guardan en <code>localStorage</code> bajo <code>theremin-web:settings:v5</code> en cuanto cambian, y al volver a abrir la web se restauran tal cual. Existe migración desde v4: conserva datos seguros, descarta calibración horizontal y valida el rango. El progreso de las lecciones va aparte, en <code>theremin-web:lessons:v1</code>, y el idioma de la interfaz en <code>theremin-web:lang:v1</code>; «Restablecer ajustes» no borra ninguno de los dos.</p>
+        <p>Los ajustes se guardan en <code>localStorage</code> bajo <code>theremin-web:settings:v5</code>. Existe migración desde v4: conserva datos seguros, descarta calibración horizontal y valida el rango.</p>
         <div class="table-wrap">
           <table>
             <caption>Qué se conserva al recargar</caption>
             <thead><tr><th scope="col">Se guarda</th><th scope="col">No se guarda</th></tr></thead>
             <tbody>
-              <tr><td>Sonido, Brillo y Forma, perfil, modo, escala, tónica, ayuda</td><td>Nota congelada</td></tr>
-              <tr><td>Reverb, cabinet, referencia (y si se graba), cámara, entrenamiento</td><td>Gestos en memoria</td></tr>
-              <tr><td>Rango, octavas, inercia, volumen, puño, curva, altavoces, antena</td><td>IR externa cargada</td></tr>
-              <tr><td>Guías, líneas, rótulos, notación, descanso, vibrato, experimentales, idioma</td><td>Salida MIDI (pide permiso cada vez)</td></tr>
-              <tr><td>Calibración tono/volumen, sliders XY del laboratorio, estrellas de las lecciones</td><td>Paneles abiertos (siempre empiezan plegados)</td></tr>
+              <tr><td>Sonido, perfil, modo, escala, tónica</td><td>Posición de sliders XY</td></tr>
+              <tr><td>Reverb, cabinet, cámara, entrenamiento</td><td>Estado drone</td></tr>
+              <tr><td>Rango, octavas, inercia, volumen</td><td>Gestos en memoria</td></tr>
+              <tr><td>Calibración tono/volumen</td><td>IR externa cargada</td></tr>
             </tbody>
           </table>
         </div>
@@ -479,7 +473,7 @@
         <h2>Privacidad, red y seguridad</h2>
         <div class="card-grid">
           <article class="info-card"><h3>Sin subida de vídeo</h3><p>No hay llamadas propias fetch/XHR/WebSocket, analítica ni telemetría. Los frames pasan de <code>video</code> al modelo local.</p></article>
-          <article class="info-card"><h3>Descargas de ejecución</h3><p>El módulo, el WASM y el modelo float16 se sirven desde el propio sitio (<code>vendor/</code> y <code>assets/</code>). No hay service worker, así que sin conexión no hay arranque completo.</p></article>
+          <article class="info-card"><h3>Descargas de ejecución</h3><p>El módulo y WASM llegan de jsDelivr; el modelo float16, de Google Storage. Sin esos recursos previamente cacheados no hay arranque offline completo.</p></article>
           <article class="info-card"><h3>Almacenamiento local</h3><p>Preferencias y calibración no están cifradas. No contienen vídeo, pero cualquier script del mismo origen podría leerlas.</p></article>
           <article class="info-card"><h3>Archivos del usuario</h3><p>IR, JSON y grabación permanecen en memoria/local hasta descarga o compartir. No se envían automáticamente.</p></article>
         </div>
@@ -490,7 +484,7 @@
           <li><code>Referrer-Policy: strict-origin-when-cross-origin</code></li>
           <li><code>Cache-Control: public, max-age=0, must-revalidate</code></li>
         </ul>
-        <p>No hay Content Security Policy, Subresource Integrity ni service worker. Añadir CSP requiere autorizar WebAssembly y las necesidades de MediaPipe; los recursos ya se sirven desde el propio dominio.</p>
+        <p>No hay Content Security Policy, Subresource Integrity ni service worker. Añadir CSP requiere autorizar explícitamente jsDelivr, Google Storage, WebAssembly y las necesidades de MediaPipe.</p>
       </section>
 
       <section class="doc-section" id="compatibilidad" data-search-item>
@@ -502,7 +496,7 @@
             <caption>Degradación controlada</caption>
             <thead><tr><th scope="col">Capacidad preferida</th><th scope="col">Fallback</th><th scope="col">Diferencia observable</th></tr></thead>
             <tbody>
-              <tr><td>MediaPipe GPU (planificado)</td><td>CPU (actual)</td><td>Posible reducción de FPS / mayor consumo.</td></tr>
+              <tr><td>MediaPipe GPU</td><td>CPU</td><td>Posible reducción de FPS / mayor consumo.</td></tr>
               <tr><td>requestVideoFrameCallback</td><td>requestAnimationFrame</td><td>Menor sincronía con frames reales; se evita duplicación.</td></tr>
               <tr><td>AudioWorklet</td><td>OscillatorNode + PeriodicWave</td><td>Timbre aproximado, no bit-idéntico.</td></tr>
               <tr><td>cancelAndHoldAtTime</td><td>Reconstrucción de trayectoria</td><td>Misma intención continua en motores antiguos.</td></tr>
@@ -514,34 +508,6 @@
         </div>
         <h3>Navegadores objetivo de QA</h3>
         <p>Chrome y Edge en Windows; Firefox; Safari en macOS e iOS/iPadOS; Chrome en Android. La sintaxis y las pruebas unitarias no sustituyen una sesión HTTPS con cámara/audio real en cada plataforma.</p>
-      </section>
-
-      <section class="doc-section" id="mejoras-2026" data-search-item>
-        <h2>Mejoras de diciembre de 2026: algoritmos y parámetros</h2>
-        <p class="lead">Resumen técnico de las fases 2 y 3 del plan de mejoras. Cada fila tiene tests en <code>tests/</code>.</p>
-        <div class="table-wrap">
-          <table>
-            <caption>Algoritmos nuevos</caption>
-            <thead><tr><th scope="col">Mejora</th><th scope="col">Algoritmo</th><th scope="col">Parámetros</th></tr></thead>
-            <tbody>
-              <tr><td>Voz Heterodina</td><td>Fase de batido de Adler <code>dφ/dt = ω − K·sin φ</code> con <code>ω = √(ω_t² + K²)</code>, solución cerrada <code>tan(φ/2) = (K + Ω·tan(ψ/2))/ω</code>; el pulso histórico se evalúa sobre φ.</td><td>K = 80 Hz; margen bajo Nyquist por regla de Carson; bloqueador de continua a 5 Hz.</td></tr>
-              <tr><td>Glissando intencionado</td><td>Recorrido del centro (media de 1/6 s) en una ventana de 0,4 s; si supera el umbral y no hay parada reciente, la ayuda de afinación se aparta.</td><td>0,2 st en 0,4 s; quietud &lt; 0,3 st/s durante 0,1 s; se aparta en 30 ms y vuelve en 80 ms; nunca con ayuda 100 %. Antes, con Mayor al 50 %, un glissando de 0,7 st/s corría hasta 7× entre notas; ahora va a velocidad constante.</td></tr>
-              <tr><td>Glide logarítmico</td><td>Interpolación de log2(f) muestra a muestra en el Worklet (un polo); sigue avanzando en silencio.</td><td>Constante = transición/3, mínimo 3 ms.</td></tr>
-              <tr><td>Altavoces pequeños</td><td>Excitador de graves (paso bajo 160 Hz → |x| y x³ → paso alto 160 Hz) e inclinación de nivel.</td><td>Excitador pleno &lt; 150 Hz, nulo &gt; 230 Hz; −0,75 dB/oct desde 110 Hz, máx. −3 dB. Do5−Do3: 8–9 → 4–5 dB A.</td></tr>
-              <tr><td>Calibración por temblor</td><td>σ de la palma (sin deriva lineal) en 2 s; simulación del One Euro con ese ruido y fps; se elige el suavizado de menor retardo con ≤ 2 ¢.</td><td>minCutoff 1,4 → 0,35; beta 40 → 30 solo como último recurso.</td></tr>
-              <tr><td>Mano perdida</td><td>Borde (algún landmark a &lt; 4 % del borde) frente a centro.</td><td>Borde: 40 ms + fundido a 100 ms. Centro: 120 ms + coseno a 380 ms.</td></tr>
-              <tr><td>Estela y lecciones</td><td>Afinación juzgada sobre la media de 1/6 s. Las lecciones esperan: cada nota avanza al sostenerla afinada (0,5–2 s según la lección); fuera de ella la barra baja al doble de velocidad. Vibrato: semiamplitud y cruces por cero en 0,6 s tras quitar la deriva.</td><td>Afinado ≤ 10 ¢, cerca ≤ 25 ¢; lecciones ±35 ¢ («un poquito» hasta 100 ¢); vibrato 10–80 ¢ a 3–10 Hz; 3★ si cada nota se encuentra en ≤ 1,5 s de media sin saltar ninguna, 2★ en ≤ 4 s con una saltada como mucho.</td></tr>
-              <tr><td>Puño</td><td>Máximo de (muñeca→punta)/(muñeca→nudillo) en los cuatro dedos, con histéresis.</td><td>Cerrado &lt; 1,05; abierto &gt; 1,25 (MediaPipe: puño 0,80–0,85; mano abierta ≥ 1,8).</td></tr>
-              <tr><td>Antena virtual</td><td>Tono = (1 − d)^p con d = distancia horizontal a la varilla / recorrido.</td><td>Varilla en x = 0,05, recorrido 0,52; p = 2 − linealidad.</td></tr>
-              <tr><td>Predicción</td><td>Doble suavizado de Holt sobre la posición filtrada, un fotograma como máximo.</td><td>α = 0,6, β = 0,4; nunca más que el último paso; 0 al frenar o invertir.</td></tr>
-              <tr><td>Latencia constante</td><td>Instante de sonido = marca del fotograma (convertida con <code>getOutputTimestamp</code>) + p90 de la llegada en 3 s.</td><td>Margen 4 ms; retardo entre 5 y 80 ms.</td></tr>
-              <tr><td>Amplificador de vibrato</td><td>Paso banda de 2.º orden a 6 Hz sobre la altura en semitonos; se suma (g − 1) veces la banda.</td><td>Q = 1,4 (≈ 4–8,5 Hz); g = 1–3; añadido limitado a ±1 semitono.</td></tr>
-              <tr><td>Salida MIDI</td><td>Nota más cercana + pitch bend; nueva nota en legato si se sale del rango de bend.</td><td>Bend ±12 (RPN 0), CC 11 = volumen, canal 1.</td></tr>
-              <tr><td>Avisos de condiciones</td><td>Mediana de fps en 4 s, pérdidas de mano por segundo (sin contar salidas por el borde) y luminancia media del vídeo en 32×18 px cada 2 s.</td><td>fps &lt; 24 (se retira &gt; 26); ≥ 1 pérdida/s; luminancia &lt; 0,22 (se retira &gt; 0,27).</td></tr>
-              <tr><td>Idioma de la interfaz</td><td>Los textos en español son la fuente; un diccionario inglés indexado por el texto español traduce el HTML fijo (texto, <code>title</code>, <code>aria-label</code>) y los textos dinámicos, y los vuelve a traducir al momento al cambiar.</td><td>Un test falla si algún texto visible no tiene traducción o cambian sus <code>{parámetros}</code>.</td></tr>
-            </tbody>
-          </table>
-        </div>
       </section>
 
       <section class="doc-section" id="limites" data-search-item>
@@ -581,24 +547,13 @@
               <tr><td><code>src/handTracking.js</code></td><td>MediaPipe, cámara, landmarks, asociación y FPS.</td></tr>
               <tr><td><code>src/oneEuro.js</code></td><td>Filtro adaptativo de posición, apertura y velocidad.</td></tr>
               <tr><td><code>src/mapping.js</code></td><td>Normalización vertical, ecuación logarítmica y pinza.</td></tr>
-              <tr><td><code>src/scale.js</code></td><td>Temperamento igual, nombres de nota (Do Re Mi / C D E) y atracción dinámica.</td></tr>
+              <tr><td><code>src/scale.js</code></td><td>Temperamento igual, nombres españoles y atracción dinámica.</td></tr>
               <tr><td><code>src/pitchTrajectory.js</code></td><td>Estimación de frame y automatización continua compatible.</td></tr>
               <tr><td><code>src/theremin-worklet.js</code></td><td>Fuente aditiva a-rate, perfiles y antialias gradual.</td></tr>
               <tr><td><code>src/thereminVoice.js</code></td><td>Fallback, filtros, saturación, VCA y vibrato.</td></tr>
               <tr><td><code>src/audioEngine.js</code></td><td>Cabinet, convolver, eco, limitador y salida.</td></tr>
               <tr><td><code>src/settings.js</code></td><td>Esquema v5, migración, validación y calibración.</td></tr>
               <tr><td><code>src/recorder.js</code></td><td>MediaRecorder, Blob y codificador WAV.</td></tr>
-              <tr><td><code>src/overlay.js</code></td><td>Rejilla de notas, estela de tono, mano perdida.</td></tr>
-              <tr><td><code>src/calibration.js</code></td><td>Medida del temblor y elección del suavizado.</td></tr>
-              <tr><td><code>src/conditions.js</code></td><td>Avisos de fps, detección intermitente y luz.</td></tr>
-              <tr><td><code>src/pointerInput.js</code></td><td>Tocar sin cámara: manos sintéticas desde ratón, táctil o teclado.</td></tr>
-              <tr><td><code>src/latency.js</code></td><td>Latencia constante por marca de tiempo.</td></tr>
-              <tr><td><code>src/lessons.js</code></td><td>Lecciones guiadas: avance al sostener la nota, frases de la guía, estrellas y consejos.</td></tr>
-              <tr><td><code>src/coach.js</code></td><td>La guía sobre el vídeo: presentación, práctica, «Escuchar», resultado y lista con estrellas.</td></tr>
-              <tr><td><code>src/expression.js</code></td><td>Amplificador de vibrato y recordatorio de descanso.</td></tr>
-              <tr><td><code>src/midiOut.js</code></td><td>Salida Web MIDI: nota, pitch bend y expresión.</td></tr>
-              <tr><td><code>src/vibrato.js</code></td><td>Vibrato automático humano.</td></tr>
-              <tr><td><code>src/i18n.js</code>, <code>src/i18n-en.js</code></td><td>Idioma de la interfaz: traducción, cambio en vivo y diccionario inglés.</td></tr>
             </tbody>
           </table>
         </div>

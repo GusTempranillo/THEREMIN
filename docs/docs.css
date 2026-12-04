@@ -868,18 +868,3 @@ td code, p code, li code {
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; overflow-wrap: anywhere; }
   details:not([open]) > :not(summary) { display: block; }
 }
-
-/* Cambio de idioma de los documentos (Español / English). */
-.docs-lang {
-  flex: none;
-  padding: 7px 11px;
-  color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.docs-lang:hover, .docs-lang:focus-visible { color: var(--accent); border-color: var(--accent); }
-@media (max-width: 919px) { .docs-lang { margin-left: auto; } }

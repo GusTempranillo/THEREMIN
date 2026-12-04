@@ -5,49 +5,25 @@
 const STORAGE_KEY = "theremin-web:settings:v5";
 const LEGACY_STORAGE_KEYS = ["theremin-web:settings:v4"];
 
-// Valores iniciales (y los de «Restablecer ajustes»): la configuración ideal
-// para quien no ha tocado nunca. Sonido cálido con vibrato suave, una sola
-// mano (Clásico; el puño calla), dos octavas centradas, escala de Do mayor con
-// ayuda de afinación media y las notas de la escala dibujadas sobre el vídeo.
 export const DEFAULT_SETTINGS = Object.freeze({
-  soundPreset: "beginner",
-  performancePreset: "beginner",
-  mode: "classic",
-  scale: "major",
+  soundPreset: "rca",
+  performancePreset: "comfortable",
+  mode: "duo",
+  scale: "free",
   tonicPc: 0,
-  tuningStrength: 0.5,     // ayuda de afinación (0–1)
-  reference: "off",        // nota de referencia: off | tonic | fifth
-  droneRecording: false,   // incluir la referencia en la grabación
-  timbre: null,            // Forma/Brillo propios; null = los del sonido elegido
-  creative: { x: 0, y: 0 },// Laboratorio creativo: carácter y espacio (0–1)
-  reverb: 0.2,
+  reverb: 0.5,
   pitch: {
-    minHz: 196.0,
-    maxHz: 783.99,
-    glideMs: 30,
-    volumeResponseMs: 40,
+    minHz: 130.81,
+    maxHz: 1046.5,
+    glideMs: 24,
+    volumeResponseMs: 35,
     inputLow: 0,
     inputHigh: 1,
   },
   volumeCalibration: { silent: 0, loud: 1 },
   trainingEnabled: false,
   cameraDeviceId: "",
-  cabinetEnabled: true,    // el sonido por defecto lleva altavoz de época
-  guidesOpacity: 0.7,
-  positionSmoothing: null, // { minCutoff, beta, sigma } medido al calibrar (A2)
-  volumeCurve: 0.5,        // A6: 0 = suave (más recorrido en piano), 1 = rápida
-  fistMute: true,          // A6: puño = silencio inmediato
-  smallSpeakers: false,    // B5: excitador de graves y compensación por registro
-  antennaMode: false,      // A5: tono horizontal con antena virtual (Clásico)
-  antennaLinearity: 1,     // A5: 1 = octavas iguales; 0 = curva del theremin real
-  gpuDelegate: false,      // A4: detección por GPU (experimental, al reiniciar)
-  pitchPrediction: false,  // A4: predicción de un fotograma (experimental)
-  constantLatency: false,  // A4: latencia constante por marca de tiempo (experimental)
-  vibratoGain: 1,          // A8: amplificador de vibrato ×1–×3 (1 = apagado)
-  restReminder: true,      // C11: recordatorio de postura y descanso
-  guideLines: "scale",     // líneas de notas: scale | c | chromatic | none
-  noteNaming: "names",     // rótulos de las líneas: names (nombres) | piano (teclado)
-  notation: "latin",       // notación de toda la app: latin (Do Re Mi) | english (C D E)
+  cabinetEnabled: false,
 });
 
 function mergeDefaults(saved = {}) {
@@ -60,7 +36,6 @@ function mergeDefaults(saved = {}) {
       ...DEFAULT_SETTINGS.volumeCalibration,
       ...(saved.volumeCalibration ?? {}),
     },
-    creative: { ...DEFAULT_SETTINGS.creative, ...(saved.creative ?? {}) },
   };
 }
 
@@ -151,28 +126,6 @@ export function migrateLegacySettings(saved = {}) {
   };
   if (customRange) migrated.performancePreset = "custom";
   return mergeDefaults(migrated);
-}
-
-// Progreso de las lecciones (mejores estrellas por lección). Va aparte para
-// que «Restablecer ajustes» no borre lo aprendido.
-const LESSONS_KEY = "theremin-web:lessons:v1";
-
-export function loadLessonProgress() {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(LESSONS_KEY) ?? "{}");
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (_) {
-    return {};
-  }
-}
-
-export function saveLessonProgress(progress) {
-  try {
-    localStorage.setItem(LESSONS_KEY, JSON.stringify(progress ?? {}));
-    return true;
-  } catch (_) {
-    return false;
-  }
 }
 
 export function normalizeCalibrated(value, low, high) {

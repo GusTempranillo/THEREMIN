@@ -16,15 +16,9 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 
 ### Motor de sonido actualizado
 
-- El arranque de fábrica (y «Restablecer ajustes») es la configuración para
-  principiantes: `Clásico` + `Theremin cálido · recomendado` (preset
-  `beginner`: voz Rockmore, cabinet, vibrato automático suave 5,6 Hz / 16 ¢,
-  `oneHandVolume` 0,75 para tocar solo con la derecha; el puño calla y, si
-  aparece la izquierda, manda ella) + `Primeros pasos` (Sol3–Sol5, 30/40 ms) +
-  `Mayor` en Do con ayuda 50 % + reverb 0,2. Los ajustes se guardan al cambiar
-  y se restauran tal cual al volver a abrir (antes reverb, escala, perfil,
-  cabinet y rango volvían siempre al valor de fábrica). El selector conserva
-  Do2–Do7 como rango Rockmore estable.
+- El arranque de fábrica es `Dúo` + `Mayor` + `Ciencia ficción moderna`.
+  El selector conserva
+  Do2–Do7 como rango Rockmore estable de cinco octavas.
 - `Clásico — RCA/Rockmore`: siete `PeriodicWave` (Do1–Do7) band-limited interpoladas por
   registro, saturación asimétrica, formantes suaves y pérdida progresiva de
   armónicos en agudos. No usa vibrato automático.
@@ -45,7 +39,7 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 - Un watchdog independiente silencia y reinicia ambas trayectorias si dejan de
   llegar callbacks de cámara durante 260 ms, evitando una nota bloqueada si se
   congela el vídeo, MediaPipe o el navegador suspende el flujo.
-- El panel `Respuesta y calibración` (antes «Configuración interpretativa») separa timbre de extensión y tacto:
+- El panel `Configuración interpretativa` separa timbre de extensión y tacto:
   Concierto completo (Do1–Do7, 6 oct), RCA 1929 (Si2–Fa6, ≈3,5 oct), Rockmore
   estable (Do2–Do7, 5 oct), Webcam cómoda (Do3–Do6) y personalizado. El tono
   siempre es vertical, arriba agudo; el selector de dirección se eliminó.
@@ -78,119 +72,6 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 - `npm test` cubre rangos, defaults, Libre, verticalidad, migración,
   automatización continua, calibración, cruce y enlaces internos de la biblioteca;
   `npm run check` valida `src/` y `docs/docs.js`.
-
-## Investigación y plan de mejoras (diciembre de 2026)
-
-- El informe interno `docs/investigacion/INFORME.md` (no se publica en la web:
-  `.vercelignore` + redirección en `vercel.json`) mide el instrumento y contiene
-  el **plan de mejoras en §9**. Antes de cambiar audio, tracking o escala, leer
-  ese apartado y seguir sus criterios de aceptación.
-- Fase 0 aplicada:
-  - **A1** filtro One Euro del tono `1,0 / 40 / 3`: el vibrato manual de 6 Hz
-    pasa a −5 dB (antes −11,5) y un semitono llega al 90 % en ~68 ms (antes ~236).
-    Lo vigila `tests/control.test.mjs`.
-  - **B6** motor de respaldo: anclas con igual RMS y crossfade lineal; rizado de
-    nivel 0,06 dB (antes 8,3). Lo vigila `tests/voice.test.mjs`.
-  - **B7** AudioWorklet: coeficientes por bloque + recurrencia de Chebyshev,
-    5–17× más rápido con ≥ 72 dB de relación señal/error frente a la versión anterior.
-  - **B9** la reverb arranca con la del sonido elegido.
-  - **C1** afinador visible en cada mano (`tests/ui.test.mjs`).
-- Fase 1 en curso:
-  - **B1 + B2** timbre histórico: pulso con Forma (ciclo 12–50 %) + paso bajo
-    de 2 polos en Hz (Brillo, 350 Hz–12 kHz), mismo modelo en Worklet y respaldo; sin formantes
-    en RCA; más volumen = más brillo. En Do4: centroide 1,45, H2 −4,4 dB,
-    H3 −12,5 dB (antes 1,22 / −11,2 / −26,5). Lo vigila `tests/voice.test.mjs`.
-  - El Worklet se carga con `?v=` en `audioEngine.js`: cambiar esa versión cada
-    vez que se modifique `theremin-worklet.js` para evitar copias en caché.
-  - **A3 + C4** ayuda de afinación 0–100 % (`scale.js`, control «Ayuda»): centro
-    = media de 1/6 s; al asentarse fija la nota y corrige «ayuda × error»; en
-    movimiento, gravedad continua (ayuda²). Notas sostenidas con aterrizajes
-    imperfectos: error 26 / 13 / 0,5 cents con 0 / 50 / 100 %. Glissando a
-    2 st/s con 50 %: 5,8 cents, sin saltos. Vibrato de 6 Hz conservado al 100 %.
-    Lo vigila `tests/scale.test.mjs`.
-  - **C8** tono de referencia (`AudioEngine.setDrone`, control «Referencia»):
-    tónica en octava 3 (+ quinta opcional), directo a la salida sin reverb; no
-    se graba salvo que se marque «Incluir en la grabación». `tests/drone.test.mjs`.
-  - **B4** vibrato automático humano (`src/vibrato.js`, solo Sci‑Fi): 6 Hz ±8 %,
-    34 ¢ ±20 %, entra a 0,4 s, crece con el volumen, +15 % al soltar, AM ±4 %,
-    y se retira si la mano ya hace vibrato. `tests/vibrato.test.mjs`.
-  - Pendiente: A2 + C5 calibración que mide el temblor, C2 rejilla de notas.
-
-### Fase 2 y 3 implementadas (noche del 3 al 4 de diciembre de 2026)
-
-Todo verificado con `npm test` (70 tests), Chromium sin interfaz (cámara
-simulada y manos sintéticas) y renders de audio reales. Nada en producción.
-
-| Mejora | Dónde | Estado |
-| --- | --- | --- |
-| C2 rejilla, C3 estela 4 s, C6 zona + mano perdida | `overlay.js`, `ui.js`, `main.js` | Hecho; deslizador «Guías» |
-| A2 + C5 calibración que mide el temblor | `calibration.js`, `main.js` | Hecho; guarda `positionSmoothing` |
-| C10 privacidad + avisos de fps/detección/luz | `conditions.js`, `index.html` | Hecho |
-| A6 curva de volumen, puño = silencio, aviso de fuente | `mapping.js`, `main.js` | Hecho |
-| B5 altavoces pequeños | `thereminVoice.js` (`SMALL_SPEAKERS`) | Hecho; Do5−Do3 4–5 dB A |
-| B3 voz Heterodina (Adler, forma cerrada, K = 80 Hz) | `theremin-worklet.js` | Hecho; preset `heterodyne` |
-| B8 glide en log2(f) dentro del Worklet | `theremin-worklet.js`, `thereminVoice.js` | Hecho; sigue avanzando en silencio |
-| A4 GPU opcional, predicción, latencia constante | `handTracking.js`, `mapping.js`, `latency.js` | Hecho; desactivado por defecto |
-| A5 antena virtual (tono horizontal) | `mapping.js`, `ui.js` | Hecho; opcional, solo Clásico |
-| C9 sin cámara, aria-live ≤ 1/s, 44 px, menos movimiento | `pointerInput.js`, `ui.js`, `styles.css` | Hecho |
-| C7 lecciones guiadas | `lessons.js`, `coach.js` | Hecho; 8 lecciones sin metrónomo, guía sobre el vídeo |
-| C11 descanso | `expression.js` | Hecho; cada 12 min de juego |
-| A8 amplificador de vibrato | `expression.js` | Hecho; ×1 = apagado |
-| A9 salida Web MIDI | `midiOut.js` | Hecho; pide permiso al activarla |
-| D1 protocolo de estudio | `docs/investigacion/ESTUDIO_USUARIOS.md` | Documento (sin ejecutar) |
-| D2 regresión acústica | `tests/acoustic.test.mjs` y resto | Hecho |
-
-Distribución (4 de diciembre): cámara, reiniciar y detener van en la cabecera;
-«Sonido, notas y guías», «Respuesta y calibración» y «Lecciones guiadas» son
-paneles plegables (`details.fold`, uno abierto a la vez) y el abierto pasa
-justo debajo de la imagen. `src/layout.js` calcula la altura de la imagen (y de
-las tarjetas, que la igualan) para que todo quepa sin desplazar la página; si
-el panel no cabe ni con la imagen mínima (220 px), se desplaza por dentro.
-«Biblioteca» y «Laboratorio creativo» son paneles ocultos que se abren con los
-botones del pie. Al empezar todo está plegado; un clic fuera de un panel (salvo
-en diálogos, botones del pie o el aviso de descanso) o Escape lo pliega.
-
-Lecciones (4 de diciembre, rediseño): el panel es una lista de 8 tarjetas con
-las estrellas conseguidas. Al elegir una, los paneles se pliegan y la guía
-(`#coach`, `src/coach.js`) aparece sobre el vídeo (en el móvil, como hoja
-inferior): presentación con consejos y «Escuchar» → práctica en la que cada
-nota espera a que se sostenga afinada (±35 ¢ sobre la media de 1/6 s; barra
-con olvido) → estrellas y hasta tres consejos. En el lienzo, flecha amarilla
-desde la mano hacia la línea objetivo y anillo verde de progreso. «Escuchar»
-toca con la voz derecha (`playDemo` en `main.js`; las manos no suenan mientras
-tanto). Durante una lección con escala menor o pentatónica, la ayuda usa la
-mayor de la misma tónica (`tuneScale`). Progreso en
-`theremin-web:lessons:v1`, aparte de los ajustes.
-
-Glissando (4 de diciembre): con escala y ayuda < 100 %, `ScaleTuner` detecta
-un deslizamiento intencionado (el centro de 1/6 s recorre más de 0,2 st en
-0,4 s sin parada reciente) y aparta la ayuda del todo (30 ms); al parar vuelve
-(80 ms). Antes, con Mayor al 50 % (la configuración inicial), un glissando lento
-se «aparcaba» en cada nota y corría hasta 7× hasta la siguiente. Parámetros en
-`SCALE_TUNE` (`glideWindow`, `glideDistance`, `calmSpeed`, `calmTime`,
-`glideFade`, `glideReturn`); tests en `tests/scale.test.mjs`.
-
-Idioma (4 de diciembre): español por defecto; botón «English» en la cabecera y
-en la pantalla de inicio. `src/i18n.js` traduce con un diccionario inglés
-(`src/i18n-en.js`) cuya clave es el texto español exacto: los textos fijos del
-HTML (texto, `title`, `aria-label`) se traducen recorriendo el DOM y se
-restauran al volver al español; los dinámicos usan `t()` (en `main.js`, `tr()`,
-porque allí `t` es el tiempo del fotograma) o `tx(el, …)`, que además los
-vuelve a traducir al cambiar. Al cambiar de idioma cambia la notación (C D E
-en inglés). Se guarda en `theremin-web:lang:v1`; `?lang=en|es` lo fuerza.
-Los documentos tienen versión `-en.html` con las mismas secciones y un botón
-🌐 al otro idioma; `docs.js` adapta sus textos al `lang` de la página.
-**Al añadir o cambiar un texto español hay que añadir su traducción:**
-`tests/i18n.test.mjs` falla si falta alguna o si cambian sus `{parámetros}`, y
-`tests/docs.test.mjs` exige las mismas secciones en ambos idiomas.
-
-Corregido de paso: la «Referencia» y «Congelar nota» compartían `state.drone`
-(activar una apagaba la otra); ahora la referencia usa `state.reference`. Las
-guías de volumen de Clásico se dibujaban en el lado de la mano de tono.
-
-Pendiente de prueba con cámara real: delegado GPU, predicción y latencia
-constante (por eso van desactivados), umbral del puño con distintas manos y
-el temblor medido en tres condiciones de luz (objetivo ≤ 2 ¢).
 
 ## Estructura
 
@@ -225,8 +106,8 @@ THEREMIN3/
 
 1. El usuario pulsa `EMPEZAR`.
 2. `main.js` crea `AudioEngine`, reanuda el `AudioContext`, crea voces y carga `HandTracking`.
-3. `handTracking.js` carga MediaPipe, WASM y el modelo de manos desde el propio sitio (`vendor/`, `assets/`).
-4. El modelo se ejecuta con delegado CPU (GPU con respaldo: mejora A4 del plan).
+3. `handTracking.js` carga MediaPipe, WASM y el modelo de manos desde CDN/Google Storage.
+4. Se intenta GPU y se hace fallback a CPU si falla.
 5. La webcam se procesa mediante `requestVideoFrameCallback` si existe y, si no, con `requestAnimationFrame`.
 6. Las manos mantienen roles por asociación temporal; X sólo sirve para identidad, nunca para el tono.
 7. `HandMapper` aplica One Euro a posición y apertura.
@@ -241,8 +122,8 @@ THEREMIN3/
 ## Funciones actuales
 
 - Modo Dúo: cada mano controla una voz independiente.
-- Modo Clásico por defecto, con una sola mano (sonido Theremin cálido).
-- Extensión inicial: Sol3–Sol5 (Primeros pasos); Rockmore estable: Do2–Do7.
+- Modo Dúo por defecto: cada mano controla su propia voz y volumen.
+- Extensión inicial completa: Do1–Do7; Rockmore estable: Do2–Do7.
 - Rangos: izquierda C2–C4; derecha C4–C6.
 - Escalas: Libre, Cromática, Pentatónica, Mayor y menor.
 - Tónica seleccionable.
@@ -251,7 +132,6 @@ THEREMIN3/
 - Grabación sólo del audio sintetizado, nunca de la webcam.
 - Exportación WebM/Opus y conversión opcional a WAV.
 - Web Share API cuando está disponible.
-- Interfaz y documentación en español (por defecto) o inglés.
 
 ## Decisiones técnicas
 
@@ -265,8 +145,8 @@ escala de la mano.
 Grafo de cada voz RCA:
 
 ```text
-AudioWorklet aditivo (respaldo: 7 × PeriodicWave con igual RMS + crossfade lineal)
-→ mezcla → WaveShaper asimétrico 2x → DC blocker
+7 × PeriodicWave por registro + crossfade equal-power
+→ mezcla → WaveShaper asimétrico 4x → DC blocker
 → formantes → paso bajo dependiente del registro → VCA → bus
 ```
 

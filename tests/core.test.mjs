@@ -4,7 +4,6 @@ import {
   DEFAULT_PERFORMANCE_PRESET,
   DEFAULT_SOUND_PRESET,
   PERFORMANCE_PRESETS,
-  SOUND_PRESETS,
 } from "../src/config.js";
 import { HandMapper } from "../src/mapping.js";
 import { HandTracking } from "../src/handTracking.js";
@@ -43,33 +42,15 @@ test("historical performance ranges map their calibrated endpoints", () => {
   }
 });
 
-test("factory defaults are the beginner setup: warm one-hand theremin, two octaves, C major", () => {
-  assert.equal(DEFAULT_SOUND_PRESET, "beginner");
-  assert.equal(DEFAULT_PERFORMANCE_PRESET, "beginner");
-  assert.equal(DEFAULT_SETTINGS.soundPreset, DEFAULT_SOUND_PRESET);
-  assert.equal(DEFAULT_SETTINGS.performancePreset, DEFAULT_PERFORMANCE_PRESET);
-  assert.equal(DEFAULT_SETTINGS.mode, "classic");
-  assert.equal(DEFAULT_SETTINGS.scale, "major");
-  assert.equal(DEFAULT_SETTINGS.tonicPc, 0);
-  assert.equal(DEFAULT_SETTINGS.tuningStrength, 0.5);
-  assert.equal(DEFAULT_SETTINGS.fistMute, true);
-  const sound = SOUND_PRESETS.beginner;
-  assert.equal(sound.voiceProfile, "rockmore");
-  assert.equal(sound.automaticVibrato, true);
-  assert.ok(sound.oneHandVolume > 0.5 && sound.oneHandVolume < 1, "una mano basta");
-  // Los ajustes guardados coinciden con lo que trae el sonido.
-  assert.equal(DEFAULT_SETTINGS.cabinetEnabled, sound.cabinet);
-  assert.equal(DEFAULT_SETTINGS.reverb, sound.reverb);
-  const perf = PERFORMANCE_PRESETS.beginner;
-  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - perf.minHz) < 1e-8);
-  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.maxHz - perf.maxHz) < 1e-8);
-  assert.equal(DEFAULT_SETTINGS.pitch.glideMs, perf.pitchGlideMs);
-  assert.equal(DEFAULT_SETTINGS.pitch.volumeResponseMs, perf.volumeResponseMs);
-  // Dos octavas con Do4 y Do5 lejos de los bordes de la imagen.
-  const span = Math.log2(perf.maxHz / perf.minHz);
-  assert.ok(Math.abs(span - 2) < 0.01);
-  const pos = (hz) => Math.log2(hz / perf.minHz) / span;
-  assert.ok(pos(261.63) > 0.18 && pos(523.25) < 0.75);
+test("factory defaults open as a duo RCA/Rockmore theremin with comfortable webcam range", () => {
+  assert.equal(DEFAULT_SOUND_PRESET, "rca");
+  assert.equal(DEFAULT_PERFORMANCE_PRESET, "comfortable");
+  assert.equal(DEFAULT_SETTINGS.mode, "duo");
+  assert.equal(DEFAULT_SETTINGS.scale, "free");
+  assert.equal(DEFAULT_SETTINGS.cabinetEnabled, false);
+  assert.equal(DEFAULT_SETTINGS.reverb, 0.5);
+  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - 130.81) < 1e-8);
+  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.maxHz - 1046.5) < 1e-6);
   assert.equal("axis" in DEFAULT_SETTINGS.pitch, false);
 });
 
@@ -102,8 +83,8 @@ test("v4 migration rejects horizontal pitch calibration but preserves safe data"
     pitch: { axis: "x", inputLow: 0.2, inputHigh: 0.8 },
     volumeCalibration: { silent: 0.1, loud: 0.9 },
   });
-  assert.equal(migrated.soundPreset, DEFAULT_SOUND_PRESET);
-  assert.equal(migrated.mode, DEFAULT_SETTINGS.mode);
+  assert.equal(migrated.soundPreset, "rca");
+  assert.equal(migrated.mode, "duo");
   assert.equal(migrated.cameraDeviceId, "camera-2");
   assert.equal(migrated.trainingEnabled, true);
   assert.equal(migrated.pitch.inputLow, 0);

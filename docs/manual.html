@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="author" content="Gustavo Pérez Tempranillo" />
   <link rel="canonical" href="https://theremin-web.vercel.app/docs/manual.html" />
-  <link rel="alternate" hreflang="en" href="https://theremin-web.vercel.app/docs/manual-en.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Theremin Web" />
   <meta property="og:locale" content="es_ES" />
@@ -63,7 +62,6 @@
         <a href="historia.html">Historia</a>
         <a href="especificaciones.html">Especificaciones</a>
       </nav>
-      <a class="docs-lang" href="manual-en.html" hreflang="en" lang="en">🌐 English</a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="docsSidebar" aria-label="Abrir índice">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
@@ -85,7 +83,6 @@
         <a href="#controles">Todos los controles</a>
         <a href="#sonidos-rangos">Sonidos y rangos</a>
         <a href="#calibracion">Calibración</a>
-        <a href="#ayudas">Ayudas y lecciones</a>
         <a href="#interpretacion">Técnica interpretativa</a>
         <a href="#practica">Rutas de práctica</a>
         <a href="#laboratorio">Laboratorio creativo</a>
@@ -125,11 +122,8 @@
       <section class="doc-section" id="primer-sonido" data-search-item>
         <h2>Primer sonido: recorrido esencial</h2>
         <p class="lead">
-          Theremin Web abre preparado para quien no ha tocado nunca: modo Clásico con una sola mano
-          (la derecha da la nota y el puño calla), sonido «Theremin cálido» con vibrato suave,
-          dos octavas centradas en la imagen (Sol3–Sol5), escala de Do mayor con la ayuda de afinación
-          al 50 % y las notas dibujadas sobre el vídeo. Lo que cambies se guarda en el navegador y sigue
-          igual la próxima vez que abras la web.
+          Theremin Web abre preparado para tocar con dos manos: modo Dúo,
+          escala Mayor y sonido Ciencia ficción moderna.
           La aplicación necesita un clic inicial porque el navegador protege cámara y audio.
         </p>
         <ol class="steps">
@@ -237,10 +231,9 @@
           <li><strong>Cámara:</strong> cambia de dispositivo. El motor silencia antes del cambio y vuelve a asociar las manos.</li>
           <li><strong>Reiniciar:</strong> reconstruye sesión, cámara y audio conservando los ajustes guardados.</li>
           <li><strong>Detener:</strong> libera cámara, AudioContext y temporizadores; vuelve a la pantalla inicial.</li>
-          <li><strong>English / Español:</strong> cambia el idioma de toda la interfaz (y la notación que lo acompaña). La elección se recuerda.</li>
           <li><strong>FPS / latencia:</strong> FPS es una media del seguimiento. La latencia mostrada corresponde a la salida Web Audio declarada por el navegador, no a todo el trayecto cámara→sonido.</li>
         </ul>
-        <h3>Sonido, notas y guías</h3>
+        <h3>Panel principal</h3>
         <div class="table-wrap">
           <table>
             <caption>Controles sonoros e interpretativos</caption>
@@ -248,15 +241,14 @@
             <tbody>
               <tr><td>Modo</td><td>Clásico: tono + volumen separados. Dúo: dos voces.</td><td>Clásico para repertorio; Dúo para contrapunto y texturas.</td></tr>
               <tr><td>Sonido</td><td>Fuente, filtros, vibrato automático, cabinet, reverb y eco base.</td><td>Cambia el carácter sin cambiar la afinación.</td></tr>
-              <tr><td>Escala y Ayuda</td><td>Libre, o corrección hacia las notas de la escala cuando la mano se detiene; «Ayuda» gradúa la corrección de 0 a 100 %.</td><td>Libre para theremin auténtico; escala con ayuda 40–70 % para practicar sin perder vibrato ni glissando.</td></tr>
-              <tr><td>Referencia</td><td>Nota de fondo (tónica, o tónica + quinta) para afinar de oído. Por defecto no se graba; «Incluir en la grabación» la añade.</td><td>Tónica + quinta para practicar intervalos; apágala al tocar en público.</td></tr>
+              <tr><td>Escala</td><td>Libre o atracción suave a notas cuando la mano se detiene.</td><td>Libre para theremin auténtico; escalas para apoyo tonal.</td></tr>
               <tr><td>Tónica</td><td>Desplaza Mayor, menor y Pentatónica.</td><td>No afecta a Libre; en Cromática todas las notas siguen presentes.</td></tr>
               <tr><td>Reverb</td><td>Cantidad enviada a la sala sintética.</td><td>12 % para concierto íntimo; más para paisajes, menos para estudio seco.</td></tr>
               <tr><td>Grabación</td><td>Captura solo la mezcla sintetizada.</td><td>Pulsa una vez para iniciar y otra para cerrar el archivo.</td></tr>
             </tbody>
           </table>
         </div>
-        <h3>Respuesta y calibración</h3>
+        <h3>Configuración interpretativa</h3>
         <ul>
           <li><strong>Perfil de ejecución:</strong> combina rango y tiempos de respuesta; al editar un valor pasa a Personalizado.</li>
           <li><strong>Frecuencia mínima/máxima:</strong> límites exactos entre 16 y 5000 Hz, con separación válida.</li>
@@ -265,7 +257,7 @@
           <li><strong>Respuesta del volumen:</strong> 5–150 ms. Menos = ataques rápidos; más = fraseo redondeado.</li>
           <li><strong>Cabinet 1929:</strong> activa la ruta de altavoz histórico modelado.</li>
           <li><strong>Cargar IR real:</strong> decodifica localmente un archivo de respuesta al impulso y lo usa en la rama del cabinet.</li>
-          <li><strong>Restablecer ajustes:</strong> vuelve a la configuración inicial para principiantes (y borra la calibración); no borra el progreso de las lecciones, el idioma ni los archivos que ya hayas descargado.</li>
+          <li><strong>Restablecer ajustes:</strong> borra preferencias v5 y la migración anterior; no borra archivos que ya hayas descargado.</li>
         </ul>
       </section>
 
@@ -273,12 +265,10 @@
         <h2>Sonidos, escalas y extensión</h2>
         <h3>Presets sonoros</h3>
         <div class="card-grid">
-          <article class="info-card"><h3>Theremin cálido · predeterminado</h3><p>La voz Rockmore con altavoz de época, sala discreta (20 %) y un vibrato humano suave (unos 5,6 Hz y 16 cents) que se retira si haces vibrato con la mano. En Clásico basta la mano derecha: suena a volumen cómodo y el puño la calla; si aparece la mano izquierda, ella manda en el volumen.</p></article>
-          <article class="info-card"><h3>Rockmore</h3><p>Centro vocal, grave rico, agudo progresivamente puro, cabinet y sala al 12 %. Sin vibrato automático: el gesto conserva la expresividad.</p></article>
+          <article class="info-card"><h3>Rockmore · predeterminado</h3><p>Centro vocal, grave rico, agudo progresivamente puro, cabinet y sala al 12 %. Sin vibrato automático: el gesto conserva la expresividad.</p></article>
           <article class="info-card"><h3>RCA/Rockmore directo</h3><p>La misma familia histórica sin cabinet por defecto y con ambiente mínimo. Útil para oír el motor antes de la coloración de altavoz.</p></article>
-          <article class="info-card"><h3>Heterodina</h3><p>Modelo físico del batido de dos osciladores débilmente acoplados (ecuación de Adler). En los graves la fase avanza a tirones y el sonido «zumba»; en los agudos se acerca al seno. Admite Brillo y Forma.</p></article>
           <article class="info-card"><h3>RCA + Cabinet 1929</h3><p>Filtros, saturación y compresión modelan el amplificador, altavoz y caja. Es una aproximación, no una medición de un RCA 106 concreto.</p></article>
-          <article class="info-card"><h3>Ciencia ficción moderna</h3><p>Pulso brillante, vibrato automático humano (unos 6 Hz y 34 cents, irregular, que crece con el volumen y se retira si haces vibrato con la mano), hall y eco. Evoca la tradición cinematográfica, no el concierto de Rockmore.</p></article>
+          <article class="info-card"><h3>Ciencia ficción moderna</h3><p>Pulso brillante, vibrato automático retardado de 5,8 Hz / 34 cents, hall y eco. Evoca la tradición cinematográfica, no el concierto de Rockmore.</p></article>
           <article class="info-card"><h3>Órbita prismática</h3><p>Parciales discontinuos, quinta 3:2, octava ligeramente abierta, movimiento lento y eco de 243 ms. Diseñado para descubrir, no para imitar.</p></article>
         </div>
         <h3>Perfiles de ejecución</h3>
@@ -287,7 +277,6 @@
             <caption>Rangos configurados en modo Clásico</caption>
             <thead><tr><th scope="col">Perfil</th><th scope="col">Rango</th><th scope="col">Extensión</th><th scope="col">Tono / volumen</th></tr></thead>
             <tbody>
-              <tr><td>Primeros pasos · predeterminado</td><td>196–783,99 Hz</td><td>Sol3–Sol5 · 2 oct</td><td>30 / 40 ms</td></tr>
               <tr><td>Concierto completo</td><td>32,703–2093,005 Hz</td><td>Do1–Do7 · 6 oct</td><td>10 / 18 ms</td></tr>
               <tr><td>RCA 1929</td><td>123,47–1396,91 Hz</td><td>Si2–Fa6 · ≈3,5 oct</td><td>14 / 55 ms</td></tr>
               <tr><td>Rockmore estable</td><td>65,41–2093 Hz</td><td>Do2–Do7 · 5 oct</td><td>10 / 18 ms</td></tr>
@@ -300,21 +289,20 @@
         <p><strong>Libre</strong> aplica una identidad matemática: la frecuencia mapeada pasa al motor sin redondeo MIDI. Cromática, Pentatónica, Mayor y menor conservan el glissando durante el movimiento y atraen gradualmente hacia una nota compatible cuando la velocidad baja.</p>
         <div class="callout warning">
           <strong>No confundir asistencia con trastes</strong>
-          <p>Una escala no convierte el instrumento en teclado salvo con ayuda 100 %. Por debajo, los glissandi siguen siendo continuos, el vibrato se conserva y la corrección llega al detener la mano. Además, cuando te deslizas a propósito, la ayuda se aparta del todo y el glissando suena exactamente como en Libre, sin escalones; vuelve a afinarte cuando te paras en una nota. Para no tener ninguna corrección, usa Libre o ayuda 0 %.</p>
+          <p>Una escala no convierte el instrumento en teclado. La atracción depende de velocidad y tarda en asentarse; si necesitas un barrido absolutamente continuo, vuelve a Libre.</p>
         </div>
       </section>
 
       <section class="doc-section" id="calibracion" data-search-item>
-        <h2>Calibración guiada</h2>
+        <h2>Calibración de cuatro poses</h2>
         <p class="lead">La calibración adapta el campo de la cámara a tu postura real. No cambia el timbre ni las frecuencias elegidas: define qué zonas visuales representan cada extremo.</p>
         <ol class="steps">
-          <li><strong>Quietud (2 s).</strong> Mantén la derecha quieta a media altura: la app mide tu temblor real (cámara, luz y pulso) y ajusta el suavizado para que una nota sostenida quede en ±2 cents o menos con el menor retardo posible.</li>
           <li><strong>Grave.</strong> Sitúa la mano derecha en el punto bajo que puedas repetir cómodamente y mantenla quieta durante la captura.</li>
           <li><strong>Agudo.</strong> Llévala al punto alto sin elevar el hombro ni salir del encuadre.</li>
           <li><strong>Silencio.</strong> Coloca la izquierda donde quieras cerrar la frase.</li>
           <li><strong>Forte.</strong> Colócala en el máximo cómodo de apertura dinámica.</li>
         </ol>
-        <p>Cada paso muestra un pictograma y da 3 s de cuenta atrás para colocarte. Las poses recogen muestras durante al menos 500 ms (más si la cámara va lenta) y usan la mediana, que resiste valores aislados. Al terminar verás el temblor antes y después del suavizado y, si hace falta, avisos de luz, detección o fps. Para seis octavas, la app exige un recorrido vertical mayor que para tres; una zona demasiado estrecha se rechaza para evitar una afinación impracticable.</p>
+        <p>Cada pose recoge muestras durante aproximadamente 340 ms y usa la mediana, que resiste valores aislados. Para seis octavas, la app exige un recorrido vertical mayor que para tres; una zona demasiado estrecha se rechaza para evitar una afinación impracticable.</p>
         <h3>Calibrar bien</h3>
         <ul>
           <li>Captura posiciones reproducibles, no extremos anatómicos.</li>
@@ -329,48 +317,8 @@
         </details>
         <details>
           <summary>¿Qué ocurre si una mano desaparece?</summary>
-          <p>Depende de dónde se pierda. Si la mano tocaba un borde del encuadre (la has sacado tú), el sonido se funde en unos 100 ms. Si desaparece en el centro (fallo del detector), la nota se mantiene unos 120 ms y se funde con suavidad hasta los 380 ms. Un círculo discontinuo marca dónde se vio por última vez. Si dejan de llegar fotogramas por completo, un watchdog apaga ambas voces tras el umbral de seguridad.</p>
+          <p>Una pérdida breve conserva la trayectoria durante 110 ms. Después se silencia y reinicia el filtro. Si dejan de llegar fotogramas por completo, un watchdog apaga ambas voces tras el umbral de seguridad.</p>
         </details>
-      </section>
-
-      <section class="doc-section" id="ayudas" data-search-item>
-        <h2>Ayudas, lecciones y accesibilidad</h2>
-        <p class="lead">Todas las ayudas se pueden retirar poco a poco: los estudios con theremines virtuales muestran que practicar siempre con guías mejora la precisión mientras están, pero se recuerda mejor lo aprendido si se retiran por etapas.</p>
-        <h3>Guías sobre el vídeo</h3>
-        <ul>
-          <li><strong>Rejilla de notas</strong> con su nombre (con escala) o solo la tónica (en Libre).</li>
-          <li><strong>Estela del tono</strong> de los últimos 4 s: verde y gruesa si estás afinado, ámbar si estás cerca, roja y fina si no. Se juzga la media de cada ciclo de vibrato, así que el vibrato no se marca como error.</li>
-          <li><strong>Zona de juego</strong> calibrada y aviso ámbar cuando la mano roza el borde.</li>
-          <li>Bajo el deslizador, dos selectores: <strong>líneas</strong> (notas de la escala, solo los Do, todas las notas o ninguna) y <strong>rótulos</strong> (nombres de nota o un <strong>teclado de piano</strong> en el borde, como uno real girado: blancas juntas, negras encima y a la izquierda, graves abajo; cada línea cae dentro de su tecla y la que suena se ilumina).</li>
-          <li>El interruptor <strong>Notación</strong>, junto a la tónica, elige <strong>Do Re Mi</strong> o <strong>C D E</strong> para toda la aplicación: tarjetas de cada mano, afinador, tónica, perfiles, lecciones y sobreimpresión. Al cambiar el idioma de la interfaz cambia también la notación (C D E en inglés).</li>
-          <li>El deslizador <strong>Guías</strong> regula todo; a 0 % solo queda el aviso de mano perdida.</li>
-        </ul>
-        <h3>Lecciones guiadas</h3>
-        <p>En el panel «Lecciones guiadas» elige una de las ocho: tu primera nota, sube y baja, Do-Mi-Sol, la escala de Do, saltos limpios, «Estrellita», «Himno de la alegría» y vibrato. Al pulsarla, los paneles se pliegan y la guía aparece sobre la imagen (en el móvil, desde abajo):</p>
-        <ol class="steps">
-          <li><strong>Presentación:</strong> qué vas a aprender y dos o tres consejos. «Escuchar» toca la melodía y la línea verde la sigue.</li>
-          <li><strong>Práctica sin prisa:</strong> no hay metrónomo. La guía dice qué nota buscar y cuál viene después; junto a tu mano, una flecha amarilla indica si subir o bajar y, cuando estás en la nota, un anillo verde se llena mientras la sostienes. Al llenarse, pasa a la siguiente.</li>
-          <li><strong>Frases claras:</strong> «Sube un poquito», «Baja la mano», «¡Ahí! Quieto…», «Abre la mano para que suene»… y consejos que van cambiando. Si una nota se resiste, aparece una pista; «Escuchar nota» la toca y «Saltar nota» sigue adelante.</li>
-          <li><strong>Resultado:</strong> de una a tres estrellas según lo que tardas en encontrar cada nota, y hasta tres consejos concretos (si sueles quedarte alto o bajo, si el sonido se cortaba, la nota que más costó). «Repetir» o «Siguiente».</li>
-        </ol>
-        <p>La afinación se juzga sobre la media de 1/6 s, así el vibrato y el temblor normal no cuentan como desafinar (dentro = ±35 cents). Las mejores estrellas de cada lección se guardan en el navegador y «Restablecer ajustes» no las borra. Durante una lección con escala menor o pentatónica, la ayuda de afinación usa la mayor de la misma tónica para no llevarte a otra nota.</p>
-        <h3>Articulación y volumen</h3>
-        <ul>
-          <li><strong>Puño = silencio:</strong> cerrar el puño de la mano de volumen corta el sonido al instante.</li>
-          <li><strong>Curva del volumen:</strong> suave (más recorrido en piano), lineal o rápida.</li>
-          <li>En Clásico, si no se ve la izquierda y el sonido no es histórico, el volumen pasa a la pinza derecha y un aviso lo indica.</li>
-        </ul>
-        <h3>Antena virtual</h3>
-        <p>Solo en Clásico: el tono depende de la distancia horizontal de la mano derecha a una varilla dibujada junto al borde, como en un theremin físico; así los codos pueden quedarse a la altura de la cintura. «Linealidad» 100 % reparte las octavas por igual; 0 % imita el instrumento real, con las notas apretadas cerca de la antena.</p>
-        <h3>Tocar sin cámara</h3>
-        <p>«Tocar sin cámara» en la pantalla de inicio permite usar ratón, dedo o lápiz (pulsar y arrastrar) o el teclado: ↑/↓ un semitono, Mayús + ↑/↓ una octava, Espacio o Intro para sonar. Con lector de pantalla, la nota se anuncia como mucho una vez por segundo.</p>
-        <h3>Altavoces pequeños, descanso y MIDI</h3>
-        <ul>
-          <li><strong>Altavoces pequeños:</strong> añade armónicos a los graves y suaviza medios y agudos para portátiles y móviles.</li>
-          <li><strong>Descanso:</strong> cada 12 min de juego aparece un recordatorio de postura; se puede desactivar.</li>
-          <li><strong>Salida MIDI:</strong> envía nota, pitch bend (±12 semitonos) y expresión (CC 11) a un sintetizador o DAW.</li>
-          <li><strong>Experimental:</strong> detección por GPU, predicción de un fotograma, latencia constante y amplificador de vibrato. Vienen desactivados.</li>
-        </ul>
       </section>
 
       <section class="doc-section" id="interpretacion" data-search-item>
@@ -441,7 +389,6 @@
 
       <section class="doc-section" id="laboratorio" data-search-item>
         <h2>Laboratorio creativo</h2>
-        <p>Se abre con el botón «Laboratorio creativo» del pie de la aplicación (junto a «Biblioteca»). Al empezar, todos los paneles están plegados; un clic fuera de un panel, o la tecla Escape, lo vuelve a plegar.</p>
         <p class="lead">El laboratorio no sustituye los presets: los deforma de forma continua y permite capturar movimientos como datos.</p>
         <div class="table-wrap">
           <table>
@@ -501,7 +448,7 @@
         </details>
         <details>
           <summary>El tono parece ir a saltos</summary>
-          <p>Confirma escala Libre. Aumenta luz para recuperar FPS, evita Bluetooth y comprueba que no estés oyendo la corrección de una escala (ayuda alta). El motor interpola cada objetivo de cámara; una detección visual muy irregular puede seguir sentirse imprecisa aunque la señal sea continua.</p>
+          <p>Confirma escala Libre. Aumenta luz para recuperar FPS, evita Bluetooth y comprueba que no estés oyendo el “afina al parar” de una escala. El motor interpola cada objetivo de cámara; una detección visual muy irregular puede seguir sentirse imprecisa aunque la señal sea continua.</p>
         </details>
         <details>
           <summary>El tono tiembla cuando intento sostenerlo</summary>
@@ -521,11 +468,11 @@
         </details>
         <details>
           <summary>El rendimiento cae con el tiempo</summary>
-          <p>Cierra pestañas pesadas, reduce resolución desde la configuración del sistema si es posible, evita modo ahorro y reinicia. El seguimiento de manos funciona en CPU; el indicador FPS ayuda a ver si el equipo va justo.</p>
+          <p>Cierra pestañas pesadas, reduce resolución desde la configuración del sistema si es posible, evita modo ahorro y reinicia. El motor intenta GPU y pasa a CPU si la delegación falla; el indicador FPS ayuda a reconocer el cambio.</p>
         </details>
         <details>
           <summary>Quiero volver al estado inicial</summary>
-          <p>“Restablecer ajustes” borra configuración y calibración guardadas y recarga la página con la configuración para principiantes: Clásico con una mano, Theremin cálido, Primeros pasos (Sol3–Sol5) y Do mayor con ayuda al 50 %. El progreso de las lecciones y el idioma se conservan.</p>
+          <p>“Restablecer ajustes” borra configuración y calibración guardadas. Después pulsa Detener y EMPEZAR para reconstruir cámara y audio con Dúo, Mayor y Ciencia ficción moderna.</p>
         </details>
         <p>Para límites, fallbacks y valores exactos, consulta las <a href="especificaciones.html#compatibilidad">especificaciones de compatibilidad</a>.</p>
       </section>
@@ -534,7 +481,7 @@
         <h2>Privacidad, accesibilidad y uso responsable</h2>
         <div class="card-grid">
           <article class="info-card"><h3>Vídeo local</h3><p>La cámara se entrega al modelo dentro del navegador. La app no incorpora backend, analítica, telemetría, XHR, WebSocket ni subida de fotogramas.</p></article>
-          <article class="info-card"><h3>Dependencias de red</h3><p>MediaPipe, su WASM y el modelo de manos se descargan del propio sitio en el primer arranque. Sin conexión no funciona, porque no hay modo offline.</p></article>
+          <article class="info-card"><h3>Dependencias de red</h3><p>En el primer arranque se descargan MediaPipe/WASM desde jsDelivr y el modelo de manos desde Google Storage. Por eso no es completamente offline.</p></article>
           <article class="info-card"><h3>Datos persistentes</h3><p>Ajustes y calibración viven en localStorage sin cifrado. IR, gestos y grabaciones permanecen locales salvo descarga o uso explícito de Compartir.</p></article>
           <article class="info-card"><h3>Acceso físico</h3><p>Adapta rango, calibración y respuesta a tu movilidad. No existe una única postura “correcta”; la técnica debe evitar dolor y fatiga.</p></article>
         </div>

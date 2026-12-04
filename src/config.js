@@ -17,12 +17,8 @@ export const HAND_MODEL_URL =
 // --- Filtro One Euro (suavizado de entrada: jitter vs latencia) --------------
 // minCutoff bajo => más suavizado en reposo (mata el temblor al sostener nota).
 // beta alto => deja pasar mejor el movimiento rápido (menos latencia al moverse).
-// La posición se mide en fracciones de pantalla: beta debe ser alto para que la
-// velocidad de la mano abra el filtro. Con 1,8/0,32/1,2 el vibrato de 6 Hz salía
-// a −11,5 dB y un semitono tardaba ~236 ms; con 1,0/40/3 sale a −5 dB y ~68 ms,
-// sin más temblor en reposo (docs/investigacion/INFORME.md §3.1–3.2, mejora A1).
 export const ONE_EURO = {
-  position: { minCutoff: 1.0, beta: 40, dCutoff: 3 }, // posición Y (tono)
+  position: { minCutoff: 1.8, beta: 0.32, dCutoff: 1.2 }, // posición Y (tono)
   aperture: { minCutoff: 1.5, beta: 0.010, dCutoff: 1.0 }, // apertura (volumen)
 };
 
@@ -43,17 +39,6 @@ export const PITCH_RANGE = {
 // El examen del ejemplar restaurado midió unas seis (algo menos de C1 a algo más
 // de C7), aunque sus extremos eran menos estables; conservamos ambos perfiles.
 export const PERFORMANCE_PRESETS = {
-  // Configuración inicial para quien nunca ha tocado: dos octavas centradas en
-  // la imagen (Do4 y Do5 quedan a un cuarto de cada borde), algo más de inercia
-  // para que el temblor de la mano no se oiga y un volumen que entra suave.
-  beginner: {
-    label: "Primeros pasos · Sol3–Sol5 (2 oct)",
-    minHz: 196.0,
-    maxHz: 783.99,
-    pitchGlideMs: 30,
-    volumeResponseMs: 40,
-    description: "Dos octavas centradas en la imagen y una respuesta tranquila: lo más fácil para empezar.",
-  },
   concertFull: {
     label: "Concierto completo · Do1–Do7 (6 oct)",
     minHz: 32.70319566,
@@ -96,7 +81,7 @@ export const PERFORMANCE_PRESETS = {
   },
 };
 
-export const DEFAULT_PERFORMANCE_PRESET = "beginner";
+export const DEFAULT_PERFORMANCE_PRESET = "comfortable";
 
 // --- Mapeo de volumen (pinza pulgar–índice) ----------------------------------
 export const VOLUME = {
@@ -107,76 +92,23 @@ export const VOLUME = {
   curve: 1.3,        // curva perceptual v^1.3 (más control en volúmenes bajos)
 };
 
-// --- Ayuda de afinación (0–100 %) --------------------------------------------
-// Al asentarse la mano se fija la nota objetivo y se corrige «ayuda × error» del
-// CENTRO del tono; el vibrato se suma después sin tocar. En movimiento solo hay
-// una gravedad continua (ayuda²), sin escaleras salvo con 100 % (informe
-// interno, mejora A3). Velocidades en semitonos/s, independientes del rango.
+// --- Modo escala: "afina al parar" -------------------------------------------
+// La afinación NO es cuantización dura: solo atrae a la nota cuando la mano se
+// detiene. velFull/velFree son el umbral de velocidad (en unidades de yNorm/seg).
 export const SCALE_TUNE = {
-  centerWindow: 1 / 6,   // s: media móvil del centro (anula un vibrato de 6 Hz)
-  settleSpeed: 1.5,      // st/s: por debajo, el centro empieza a asentarse
-  releaseSpeed: 4,       // st/s: por encima, una nota asentada se suelta
-  dwell: 0.05,           // s asentado antes de empezar a corregir
-  hysteresis: 0.12,      // st más allá del punto medio para cambiar de nota
-  correctionTime: 0.08,  // s que tarda en entrar la corrección (≥ 50 ms: no suena a salto)
-  releaseTime: 0.05,     // s que tarda en soltarse en un movimiento rápido
-  slowReleaseTime: 0.25, // s para soltarse en un glissando lento (sin saltos)
-  minRampWidth: 0.05,    // con ayuda 100 % en movimiento, rampa entre notas
-  defaultStrength: 0.6,  // ayuda por defecto al elegir una escala
-  // Glissando intencionado: si el centro avanza más de glideDistance st en los
-  // últimos glideWindow s (≥ 0,5 st/s si es lento; un gesto rápido se detecta
-  // en pocos fotogramas), la ayuda se retira del todo y el deslizamiento queda
-  // como en Libre (salvo con 100 %, que cuantiza). El vibrato oscila sin
-  // avanzar: el resto que deja en el centro no llega a 0,14 st. Al pararse
-  // (centro casi quieto, < calmSpeed st/s durante calmTime s) la ayuda vuelve.
-  glideWindow: 0.4,      // s
-  glideDistance: 0.2,    // st
-  calmSpeed: 0.3,        // st/s
-  calmTime: 0.1,         // s
-  glideFade: 0.03,       // s: constante con la que la ayuda se aparta…
-  glideReturn: 0.08,     // s: …y con la que vuelve (sin saltos al aterrizar)
+  velFree: 1.6,  // por encima => libre (s≈0), glissando auténtico
+  velFull: 0.25, // por debajo => pegado a la nota (s≈1)
+  attractTimeConstant: 0.045, // suavizado del factor s (histéresis, ~80–150 ms efectivos)
 };
 
 // --- Perfiles de sonido -----------------------------------------------------
 // El cabinet es una etapa de salida: "cabinet1929" reutiliza la voz RCA y
 // añade la coloración del amplificador, altavoz y caja históricos modelados.
-// Voces que imitan el theremin físico: usan Forma/Brillo, la ley de volumen
-// en dB del RCA y exigen la mano de volumen en Clásico.
-export const HISTORICAL_PROFILES = ["rca", "rockmore", "heterodyne"];
-export const isHistoricalProfile = (profile) => HISTORICAL_PROFILES.includes(profile);
-
 export const SOUND_PRESETS = {
-  // Sonido por defecto: voz Rockmore cálida, altavoz de época, una sala
-  // discreta y un vibrato humano suave (se retira si la mano ya hace vibrato).
-  // Con «oneHandVolume», en Clásico basta la mano derecha: suena a ese volumen
-  // y el puño la calla; si aparece la mano izquierda, ella manda en el volumen.
-  beginner: {
-    label: "Theremin cálido · recomendado",
-    description: "Voz Rockmore cálida con altavoz de época, vibrato suave y sala discreta. Se toca con una sola mano: el puño calla.",
-    voiceProfile: "rockmore",
-    timbre: { shape: 0.4, brightness: 0.42 },
-    cabinet: true,
-    automaticVibrato: true,
-    vibratoRateHz: 5.6,
-    vibratoDepthCents: 16,
-    vibratoOnsetDelay: 0.35,
-    vibratoOnsetTimeConstant: 0.3,
-    glideTimeConstant: 0.02,
-    gainTimeConstant: 0.03,
-    gainAttackTimeConstant: 0.035,
-    gainReleaseTimeConstant: 0.06,
-    reverb: 0.2,
-    preDelay: 0.017,
-    delay: 0,
-    oneHandVolume: 0.75,
-  },
   rca: {
     label: "Clásico — RCA/Rockmore",
-    description: "Pulso tipo RCA: grave rico, medio vocal y agudo más puro; Brillo y Forma ajustables.",
+    description: "Grave de cello, medio vocal y agudo casi sinusoidal.",
     voiceProfile: "rca",
-    // Forma (ciclo del pulso) y Brillo (paso bajo en Hz), de 0 a 1. Valores
-    // ajustados contra el modelo RCA del informe interno (mejora B1).
-    timbre: { shape: 0.37, brightness: 0.55 },
     cabinet: false,
     automaticVibrato: false,
     glideTimeConstant: 0.012,
@@ -188,7 +120,6 @@ export const SOUND_PRESETS = {
     label: "Theremin clásico de concierto — Rockmore",
     description: "Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.",
     voiceProfile: "rockmore",
-    timbre: { shape: 0.4, brightness: 0.45 },
     cabinet: true,
     automaticVibrato: false,
     glideTimeConstant: 0.010,
@@ -203,7 +134,6 @@ export const SOUND_PRESETS = {
     label: "RCA + Cabinet 1929",
     description: "Voz RCA a través de amplificador, altavoz y caja modelados.",
     voiceProfile: "rca",
-    timbre: { shape: 0.37, brightness: 0.55 },
     cabinet: true,
     automaticVibrato: false,
     glideTimeConstant: 0.012,
@@ -211,29 +141,15 @@ export const SOUND_PRESETS = {
     reverb: 0.10,
     delay: 0,
   },
-  heterodyne: {
-    label: "Heterodina — osciladores acoplados",
-    description: "Modelo físico del batido de dos osciladores acoplados (ecuación de Adler): graves zumbones y agudos puros; Brillo y Forma ajustables.",
-    voiceProfile: "heterodyne",
-    timbre: { shape: 0.42, brightness: 0.5 },
-    cabinet: false,
-    automaticVibrato: false,
-    glideTimeConstant: 0.012,
-    gainTimeConstant: 0.018,
-    reverb: 0.06,
-    delay: 0,
-  },
   scifi: {
     label: "Ciencia ficción moderna",
     description: "Pulso brillante, vibrato retardado, hall y eco espacial.",
     voiceProfile: "scifi",
     cabinet: false,
-    // Vibrato humano (src/vibrato.js): valores base; varían ±8 % / ±20 %,
-    // crecen con el volumen y se retiran si la mano ya hace vibrato.
     automaticVibrato: true,
-    vibratoRateHz: 6.0,
+    vibratoRateHz: 5.8,
     vibratoDepthCents: 34,
-    vibratoOnsetDelay: 0.4,
+    vibratoOnsetDelay: 0.45,
     vibratoOnsetTimeConstant: 0.24,
     glideTimeConstant: 0.065,
     gainTimeConstant: 0.045,
@@ -256,7 +172,7 @@ export const SOUND_PRESETS = {
   },
 };
 
-export const DEFAULT_SOUND_PRESET = "beginner";
+export const DEFAULT_SOUND_PRESET = "rca";
 
 // --- Notas (español) y constantes de afinación -------------------------------
 export const NOTE_NAMES_ES = [
