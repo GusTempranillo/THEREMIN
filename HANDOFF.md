@@ -16,9 +16,15 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 
 ### Motor de sonido actualizado
 
-- El arranque de fábrica es `Dúo` + `Libre` + `Clásico — RCA/Rockmore` +
-  `Webcam cómoda` (Do3–Do6), sin cabinet y con la reverb del sonido elegido
-  (RCA casi seca). El selector conserva Do2–Do7 como rango Rockmore estable.
+- El arranque de fábrica (y «Restablecer ajustes») es la configuración para
+  principiantes: `Clásico` + `Theremin cálido · recomendado` (preset
+  `beginner`: voz Rockmore, cabinet, vibrato automático suave 5,6 Hz / 16 ¢,
+  `oneHandVolume` 0,75 para tocar solo con la derecha; el puño calla y, si
+  aparece la izquierda, manda ella) + `Primeros pasos` (Sol3–Sol5, 30/40 ms) +
+  `Mayor` en Do con ayuda 50 % + reverb 0,2. Los ajustes se guardan al cambiar
+  y se restauran tal cual al volver a abrir (antes reverb, escala, perfil,
+  cabinet y rango volvían siempre al valor de fábrica). El selector conserva
+  Do2–Do7 como rango Rockmore estable.
 - `Clásico — RCA/Rockmore`: siete `PeriodicWave` (Do1–Do7) band-limited interpoladas por
   registro, saturación asimétrica, formantes suaves y pérdida progresiva de
   armónicos en agudos. No usa vibrato automático.
@@ -39,7 +45,7 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 - Un watchdog independiente silencia y reinicia ambas trayectorias si dejan de
   llegar callbacks de cámara durante 260 ms, evitando una nota bloqueada si se
   congela el vídeo, MediaPipe o el navegador suspende el flujo.
-- El panel `Configuración interpretativa` separa timbre de extensión y tacto:
+- El panel `Respuesta y calibración` (antes «Configuración interpretativa») separa timbre de extensión y tacto:
   Concierto completo (Do1–Do7, 6 oct), RCA 1929 (Si2–Fa6, ≈3,5 oct), Rockmore
   estable (Do2–Do7, 5 oct), Webcam cómoda (Do3–Do6) y personalizado. El tono
   siempre es vertical, arriba agudo; el selector de dirección se eliminó.
@@ -110,6 +116,82 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
     y se retira si la mano ya hace vibrato. `tests/vibrato.test.mjs`.
   - Pendiente: A2 + C5 calibración que mide el temblor, C2 rejilla de notas.
 
+### Fase 2 y 3 implementadas (noche del 3 al 4 de diciembre de 2026)
+
+Todo verificado con `npm test` (70 tests), Chromium sin interfaz (cámara
+simulada y manos sintéticas) y renders de audio reales. Nada en producción.
+
+| Mejora | Dónde | Estado |
+| --- | --- | --- |
+| C2 rejilla, C3 estela 4 s, C6 zona + mano perdida | `overlay.js`, `ui.js`, `main.js` | Hecho; deslizador «Guías» |
+| A2 + C5 calibración que mide el temblor | `calibration.js`, `main.js` | Hecho; guarda `positionSmoothing` |
+| C10 privacidad + avisos de fps/detección/luz | `conditions.js`, `index.html` | Hecho |
+| A6 curva de volumen, puño = silencio, aviso de fuente | `mapping.js`, `main.js` | Hecho |
+| B5 altavoces pequeños | `thereminVoice.js` (`SMALL_SPEAKERS`) | Hecho; Do5−Do3 4–5 dB A |
+| B3 voz Heterodina (Adler, forma cerrada, K = 80 Hz) | `theremin-worklet.js` | Hecho; preset `heterodyne` |
+| B8 glide en log2(f) dentro del Worklet | `theremin-worklet.js`, `thereminVoice.js` | Hecho; sigue avanzando en silencio |
+| A4 GPU opcional, predicción, latencia constante | `handTracking.js`, `mapping.js`, `latency.js` | Hecho; desactivado por defecto |
+| A5 antena virtual (tono horizontal) | `mapping.js`, `ui.js` | Hecho; opcional, solo Clásico |
+| C9 sin cámara, aria-live ≤ 1/s, 44 px, menos movimiento | `pointerInput.js`, `ui.js`, `styles.css` | Hecho |
+| C7 lecciones guiadas | `lessons.js`, `coach.js` | Hecho; 8 lecciones sin metrónomo, guía sobre el vídeo |
+| C11 descanso | `expression.js` | Hecho; cada 12 min de juego |
+| A8 amplificador de vibrato | `expression.js` | Hecho; ×1 = apagado |
+| A9 salida Web MIDI | `midiOut.js` | Hecho; pide permiso al activarla |
+| D1 protocolo de estudio | `docs/investigacion/ESTUDIO_USUARIOS.md` | Documento (sin ejecutar) |
+| D2 regresión acústica | `tests/acoustic.test.mjs` y resto | Hecho |
+
+Distribución (4 de diciembre): cámara, reiniciar y detener van en la cabecera;
+«Sonido, notas y guías», «Respuesta y calibración» y «Lecciones guiadas» son
+paneles plegables (`details.fold`, uno abierto a la vez) y el abierto pasa
+justo debajo de la imagen. `src/layout.js` calcula la altura de la imagen (y de
+las tarjetas, que la igualan) para que todo quepa sin desplazar la página; si
+el panel no cabe ni con la imagen mínima (220 px), se desplaza por dentro.
+«Biblioteca» y «Laboratorio creativo» son paneles ocultos que se abren con los
+botones del pie. Al empezar todo está plegado; un clic fuera de un panel (salvo
+en diálogos, botones del pie o el aviso de descanso) o Escape lo pliega.
+
+Lecciones (4 de diciembre, rediseño): el panel es una lista de 8 tarjetas con
+las estrellas conseguidas. Al elegir una, los paneles se pliegan y la guía
+(`#coach`, `src/coach.js`) aparece sobre el vídeo (en el móvil, como hoja
+inferior): presentación con consejos y «Escuchar» → práctica en la que cada
+nota espera a que se sostenga afinada (±35 ¢ sobre la media de 1/6 s; barra
+con olvido) → estrellas y hasta tres consejos. En el lienzo, flecha amarilla
+desde la mano hacia la línea objetivo y anillo verde de progreso. «Escuchar»
+toca con la voz derecha (`playDemo` en `main.js`; las manos no suenan mientras
+tanto). Durante una lección con escala menor o pentatónica, la ayuda usa la
+mayor de la misma tónica (`tuneScale`). Progreso en
+`theremin-web:lessons:v1`, aparte de los ajustes.
+
+Glissando (4 de diciembre): con escala y ayuda < 100 %, `ScaleTuner` detecta
+un deslizamiento intencionado (el centro de 1/6 s recorre más de 0,2 st en
+0,4 s sin parada reciente) y aparta la ayuda del todo (30 ms); al parar vuelve
+(80 ms). Antes, con Mayor al 50 % (la configuración inicial), un glissando lento
+se «aparcaba» en cada nota y corría hasta 7× hasta la siguiente. Parámetros en
+`SCALE_TUNE` (`glideWindow`, `glideDistance`, `calmSpeed`, `calmTime`,
+`glideFade`, `glideReturn`); tests en `tests/scale.test.mjs`.
+
+Idioma (4 de diciembre): español por defecto; botón «English» en la cabecera y
+en la pantalla de inicio. `src/i18n.js` traduce con un diccionario inglés
+(`src/i18n-en.js`) cuya clave es el texto español exacto: los textos fijos del
+HTML (texto, `title`, `aria-label`) se traducen recorriendo el DOM y se
+restauran al volver al español; los dinámicos usan `t()` (en `main.js`, `tr()`,
+porque allí `t` es el tiempo del fotograma) o `tx(el, …)`, que además los
+vuelve a traducir al cambiar. Al cambiar de idioma cambia la notación (C D E
+en inglés). Se guarda en `theremin-web:lang:v1`; `?lang=en|es` lo fuerza.
+Los documentos tienen versión `-en.html` con las mismas secciones y un botón
+🌐 al otro idioma; `docs.js` adapta sus textos al `lang` de la página.
+**Al añadir o cambiar un texto español hay que añadir su traducción:**
+`tests/i18n.test.mjs` falla si falta alguna o si cambian sus `{parámetros}`, y
+`tests/docs.test.mjs` exige las mismas secciones en ambos idiomas.
+
+Corregido de paso: la «Referencia» y «Congelar nota» compartían `state.drone`
+(activar una apagaba la otra); ahora la referencia usa `state.reference`. Las
+guías de volumen de Clásico se dibujaban en el lado de la mano de tono.
+
+Pendiente de prueba con cámara real: delegado GPU, predicción y latencia
+constante (por eso van desactivados), umbral del puño con distintas manos y
+el temblor medido en tres condiciones de luz (objetivo ≤ 2 ¢).
+
 ## Estructura
 
 ```text
@@ -159,8 +241,8 @@ THEREMIN3/
 ## Funciones actuales
 
 - Modo Dúo: cada mano controla una voz independiente.
-- Modo Dúo por defecto: cada mano controla su propia voz y volumen.
-- Extensión inicial completa: Do1–Do7; Rockmore estable: Do2–Do7.
+- Modo Clásico por defecto, con una sola mano (sonido Theremin cálido).
+- Extensión inicial: Sol3–Sol5 (Primeros pasos); Rockmore estable: Do2–Do7.
 - Rangos: izquierda C2–C4; derecha C4–C6.
 - Escalas: Libre, Cromática, Pentatónica, Mayor y menor.
 - Tónica seleccionable.
@@ -169,6 +251,7 @@ THEREMIN3/
 - Grabación sólo del audio sintetizado, nunca de la webcam.
 - Exportación WebM/Opus y conversión opcional a WAV.
 - Web Share API cuando está disponible.
+- Interfaz y documentación en español (por defecto) o inglés.
 
 ## Decisiones técnicas
 

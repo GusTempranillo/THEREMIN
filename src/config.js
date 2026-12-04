@@ -43,6 +43,17 @@ export const PITCH_RANGE = {
 // El examen del ejemplar restaurado midió unas seis (algo menos de C1 a algo más
 // de C7), aunque sus extremos eran menos estables; conservamos ambos perfiles.
 export const PERFORMANCE_PRESETS = {
+  // Configuración inicial para quien nunca ha tocado: dos octavas centradas en
+  // la imagen (Do4 y Do5 quedan a un cuarto de cada borde), algo más de inercia
+  // para que el temblor de la mano no se oiga y un volumen que entra suave.
+  beginner: {
+    label: "Primeros pasos · Sol3–Sol5 (2 oct)",
+    minHz: 196.0,
+    maxHz: 783.99,
+    pitchGlideMs: 30,
+    volumeResponseMs: 40,
+    description: "Dos octavas centradas en la imagen y una respuesta tranquila: lo más fácil para empezar.",
+  },
   concertFull: {
     label: "Concierto completo · Do1–Do7 (6 oct)",
     minHz: 32.70319566,
@@ -85,7 +96,7 @@ export const PERFORMANCE_PRESETS = {
   },
 };
 
-export const DEFAULT_PERFORMANCE_PRESET = "comfortable";
+export const DEFAULT_PERFORMANCE_PRESET = "beginner";
 
 // --- Mapeo de volumen (pinza pulgar–índice) ----------------------------------
 export const VOLUME = {
@@ -112,12 +123,53 @@ export const SCALE_TUNE = {
   slowReleaseTime: 0.25, // s para soltarse en un glissando lento (sin saltos)
   minRampWidth: 0.05,    // con ayuda 100 % en movimiento, rampa entre notas
   defaultStrength: 0.6,  // ayuda por defecto al elegir una escala
+  // Glissando intencionado: si el centro avanza más de glideDistance st en los
+  // últimos glideWindow s (≥ 0,5 st/s si es lento; un gesto rápido se detecta
+  // en pocos fotogramas), la ayuda se retira del todo y el deslizamiento queda
+  // como en Libre (salvo con 100 %, que cuantiza). El vibrato oscila sin
+  // avanzar: el resto que deja en el centro no llega a 0,14 st. Al pararse
+  // (centro casi quieto, < calmSpeed st/s durante calmTime s) la ayuda vuelve.
+  glideWindow: 0.4,      // s
+  glideDistance: 0.2,    // st
+  calmSpeed: 0.3,        // st/s
+  calmTime: 0.1,         // s
+  glideFade: 0.03,       // s: constante con la que la ayuda se aparta…
+  glideReturn: 0.08,     // s: …y con la que vuelve (sin saltos al aterrizar)
 };
 
 // --- Perfiles de sonido -----------------------------------------------------
 // El cabinet es una etapa de salida: "cabinet1929" reutiliza la voz RCA y
 // añade la coloración del amplificador, altavoz y caja históricos modelados.
+// Voces que imitan el theremin físico: usan Forma/Brillo, la ley de volumen
+// en dB del RCA y exigen la mano de volumen en Clásico.
+export const HISTORICAL_PROFILES = ["rca", "rockmore", "heterodyne"];
+export const isHistoricalProfile = (profile) => HISTORICAL_PROFILES.includes(profile);
+
 export const SOUND_PRESETS = {
+  // Sonido por defecto: voz Rockmore cálida, altavoz de época, una sala
+  // discreta y un vibrato humano suave (se retira si la mano ya hace vibrato).
+  // Con «oneHandVolume», en Clásico basta la mano derecha: suena a ese volumen
+  // y el puño la calla; si aparece la mano izquierda, ella manda en el volumen.
+  beginner: {
+    label: "Theremin cálido · recomendado",
+    description: "Voz Rockmore cálida con altavoz de época, vibrato suave y sala discreta. Se toca con una sola mano: el puño calla.",
+    voiceProfile: "rockmore",
+    timbre: { shape: 0.4, brightness: 0.42 },
+    cabinet: true,
+    automaticVibrato: true,
+    vibratoRateHz: 5.6,
+    vibratoDepthCents: 16,
+    vibratoOnsetDelay: 0.35,
+    vibratoOnsetTimeConstant: 0.3,
+    glideTimeConstant: 0.02,
+    gainTimeConstant: 0.03,
+    gainAttackTimeConstant: 0.035,
+    gainReleaseTimeConstant: 0.06,
+    reverb: 0.2,
+    preDelay: 0.017,
+    delay: 0,
+    oneHandVolume: 0.75,
+  },
   rca: {
     label: "Clásico — RCA/Rockmore",
     description: "Pulso tipo RCA: grave rico, medio vocal y agudo más puro; Brillo y Forma ajustables.",
@@ -159,6 +211,18 @@ export const SOUND_PRESETS = {
     reverb: 0.10,
     delay: 0,
   },
+  heterodyne: {
+    label: "Heterodina — osciladores acoplados",
+    description: "Modelo físico del batido de dos osciladores acoplados (ecuación de Adler): graves zumbones y agudos puros; Brillo y Forma ajustables.",
+    voiceProfile: "heterodyne",
+    timbre: { shape: 0.42, brightness: 0.5 },
+    cabinet: false,
+    automaticVibrato: false,
+    glideTimeConstant: 0.012,
+    gainTimeConstant: 0.018,
+    reverb: 0.06,
+    delay: 0,
+  },
   scifi: {
     label: "Ciencia ficción moderna",
     description: "Pulso brillante, vibrato retardado, hall y eco espacial.",
@@ -192,7 +256,7 @@ export const SOUND_PRESETS = {
   },
 };
 
-export const DEFAULT_SOUND_PRESET = "rca";
+export const DEFAULT_SOUND_PRESET = "beginner";
 
 // --- Notas (español) y constantes de afinación -------------------------------
 export const NOTE_NAMES_ES = [

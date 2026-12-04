@@ -163,7 +163,7 @@ export class AudioEngine {
         // La versión evita que el navegador reutilice un Worklet antiguo en caché:
         // cambiarla cada vez que se modifique theremin-worklet.js.
         await this.ctx.audioWorklet.addModule(
-          new URL("./theremin-worklet.js?v=2026-12-03-timbre2", import.meta.url)
+          new URL("./theremin-worklet.js?v=2026-12-04-final", import.meta.url)
         );
         useWorklet = true;
       } catch (error) {
@@ -184,6 +184,14 @@ export class AudioEngine {
     this.voices.right.start();
     this.voices.left.setPreset(this.currentPreset, true);
     this.voices.right.setPreset(this.currentPreset, true);
+    if (this.smallSpeakers) this.setSmallSpeakers(true);
+  }
+
+  // B5: modo «altavoces pequeños» para ambas voces.
+  setSmallSpeakers(enabled) {
+    this.smallSpeakers = Boolean(enabled);
+    this.voices.left?.setSmallSpeakers(this.smallSpeakers);
+    this.voices.right?.setSmallSpeakers(this.smallSpeakers);
   }
 
   getVoice(side) {

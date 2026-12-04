@@ -53,6 +53,30 @@
     reducción de movimiento y JavaScript desactivado. Solo las tablas pueden
     tener scroll horizontal contenido.
 
+## Mejoras de diciembre de 2026 (fases 2 y 3)
+
+19. Guías: deslizador 0/70/100 %. Con escala Mayor se ven las notas con nombre;
+    en Libre solo las Do. La estela de 4 s es verde y gruesa sobre la nota,
+    también con vibrato; roja y fina al desafinar.
+20. Mano perdida: tapar la mano en el centro 0,2 s → apenas baja el volumen;
+    sacarla por un borde → silencio en ~0,1 s y el aviso «fuera del encuadre».
+21. Calibrar: cuenta atrás en cada paso; el primero mide 2 s de temblor y el
+    resumen da los cents antes y después. Repetir con poca luz: debe avisar.
+22. Puño con la mano de volumen → corte inmediato; abrir → vuelve. En Clásico,
+    retirar la izquierda con un sonido no RCA → aparece el aviso de la pinza.
+23. Curva del volumen suave/lineal/rápida: recorrido distinto en piano.
+24. Altavoces pequeños en un portátil: Do2–Do3 se oyen claramente.
+25. Heterodina frente a RCA: graves más zumbones, agudos parecidos.
+26. Antena virtual (Clásico): acercar la mano derecha a la varilla sube el tono;
+    Linealidad 0 % aprieta las notas junto a la antena.
+27. «Tocar sin cámara»: ratón, dedo y teclado (↑ ↓, Mayús, Espacio).
+    Con lector de pantalla, la nota se anuncia como mucho una vez por segundo.
+28. Lecciones 1–7: cuenta atrás, línea objetivo, resultado en %.
+29. Experimental: GPU (al reiniciar), predicción y latencia constante; vigilar
+    que el diagnóstico de latencia no se dispare.
+30. Salida MIDI con un sintetizador o DAW (loopMIDI en Windows): nota, bend y
+    expresión; al parar no deben quedar notas colgadas.
+
 ## Métricas objetivo
 
 - Sin excepciones en consola.

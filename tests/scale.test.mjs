@@ -101,3 +101,64 @@ test("each help level is clearly different on held notes", () => {
   assert.ok(e50 <= 0.6 * e0, `50 %: ${e50.toFixed(1)} frente a ${e0.toFixed(1)} cents`);
   assert.ok(e100 <= 2, `100 %: ${e100.toFixed(1)} cents`);
 });
+
+// Glissando intencionado: la ayuda se aparta y el deslizamiento es uniforme.
+const glide = (speed, strength, scale = "major") => {
+  const tuner = new ScaleTuner();
+  const n = Math.round((12 / speed) * fps), out = [], ins = [];
+  for (let i = 0; i <= n; i++) {
+    const midi = 60 + (12 * i) / n;
+    ins.push(midi);
+    out.push(69 + 12 * Math.log2(tuner.apply(toHz(midi), 0, scale, 0, dt, strength) / 440));
+  }
+  const from = Math.floor(n * 0.15), to = Math.floor(n * 0.85);
+  const speeds = [];
+  let maxDev = 0;
+  for (let i = from; i < to; i++) {
+    speeds.push((out[i + 1] - out[i]) / dt);
+    maxDev = Math.max(maxDev, Math.abs(out[i] - ins[i]) * 100);
+  }
+  return { slowest: Math.min(...speeds) / speed, fastest: Math.max(...speeds) / speed, maxDev };
+};
+
+test("glissandos are as smooth as Free with 50 % help, at any speed", () => {
+  for (const speed of [0.7, 1.5, 3, 6, 12]) {
+    const g = glide(speed, 0.5);
+    assert.ok(g.slowest > 0.8 && g.fastest < 1.2, `${speed} st/s: velocidad ${g.slowest.toFixed(2)}–${g.fastest.toFixed(2)}×`);
+    assert.ok(g.maxDev < 6, `${speed} st/s: se aparta ${g.maxDev.toFixed(1)} cents del gesto`);
+  }
+});
+
+test("100 % help still plays only scale notes while gliding", () => {
+  const g = glide(1.5, 1);
+  assert.ok(g.slowest < 0.2 && g.fastest > 2, "con 100 % sigue siendo una escalera");
+});
+
+test("after a glissando, stopping near a note brings the help back quickly", () => {
+  const tuner = new ScaleTuner();
+  let midi = 60, out = null, landedAt = null, previous = null, maxStep = 0, stopped = false;
+  for (let i = 0; i < 4 * fps; i++) {
+    stopped = midi >= 64.2; // el fotograma anterior ya estaba parado
+    if (midi < 64.2) midi = Math.min(64.2, midi + 3 * dt); // 3 st/s y parada 20 ¢ sobre Mi
+    out = 69 + 12 * Math.log2(tuner.apply(toHz(midi), 0, "major", 0, dt, 0.5) / 440);
+    if (stopped) maxStep = Math.max(maxStep, Math.abs(out - previous) * 100);
+    if (midi >= 64.2 && landedAt == null && Math.abs(out - 64) <= 0.12) landedAt = i;
+    previous = out;
+  }
+  const stoppedAt = Math.ceil((4.2 / 3) * fps);
+  assert.ok(landedAt != null && (landedAt - stoppedAt) * dt <= 0.4, `corrige a los ${((landedAt - stoppedAt) * dt).toFixed(2)} s`);
+  assert.ok(Math.abs(out - 64) * 100 <= 11, `queda a ${(Math.abs(out - 64) * 100).toFixed(1)} cents`);
+  assert.ok(maxStep <= 4, `la vuelta de la ayuda no salta (${maxStep.toFixed(1)} cents por fotograma)`);
+});
+
+test("vibrato on a held note is never mistaken for a glissando", () => {
+  for (const hz of [4.5, 5, 6, 7]) {
+    const tuner = new ScaleTuner();
+    let worst = 0;
+    for (let i = 0; i < 4 * fps; i++) {
+      tuner.apply(toHz(64.25 + 0.35 * Math.sin(2 * Math.PI * hz * i * dt)), 0, "major", 0, dt, 0.5);
+      if (i > fps) worst = Math.max(worst, tuner.glide);
+    }
+    assert.ok(worst < 0.1, `vibrato de ${hz} Hz: ayuda apartada ${worst.toFixed(2)}`);
+  }
+});

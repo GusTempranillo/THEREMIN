@@ -8,8 +8,10 @@ Resumen obligatorio:
 
 - revisar el código real antes de cambiarlo;
 - conservar la separación tracking → mapeo → audio → UI;
-- mantener el delegado de MediaPipe estable (hoy CPU; GPU con respaldo es la
-  mejora A4 del plan), timestamps crecientes y automatización Web Audio;
+- mantener el delegado de MediaPipe estable (CPU por defecto; GPU opcional con
+  respaldo a CPU), timestamps crecientes y automatización Web Audio;
+- al cambiar `theremin-worklet.js`, subir la versión `?v=` en `audioEngine.js`;
+- las ayudas visuales y de afinación deben poder retirarse (§7.2 del informe);
 - antes de tocar audio, tracking o escala, leer el plan de mejoras en
   `docs/investigacion/INFORME.md` §9 y ejecutar `npm test`;
 - no subir secretos, `.claude/`, grabaciones ni configuraciones privadas;

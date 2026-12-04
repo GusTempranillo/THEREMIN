@@ -16,6 +16,7 @@ const MP_BUNDLE = new URL(
 ).href;
 
 import { WASM_BASE_URL, HAND_MODEL_URL } from "./config.js";
+import { t } from "./i18n.js";
 
 // Índices de landmarks que forman la palma (para el centroide estable del tono).
 const PALM_LANDMARKS = [0, 5, 9, 13, 17];
@@ -36,35 +37,54 @@ export class HandTracking {
     this._tracks = { left: null, right: null };
     this.fps = 0;
     this._lastFrameClock = 0;
+    this.delegate = "CPU";
   }
 
   // Crea el HandLandmarker (descarga WASM + modelo). Llamar una sola vez.
-  async init() {
+  // gpu = true prueba el delegado GPU (mejora A4, experimental) con un tiempo
+  // límite y vuelve a CPU si falla o tarda: en algunos equipos la GPU se
+  // queda esperando al crear el contexto.
+  async init({ gpu = false } = {}) {
     const { FilesetResolver, HandLandmarker } = await withTimeout(
       import(MP_BUNDLE),
       10000,
-      "MediaPipe no ha podido cargar su módulo local."
+      t("MediaPipe no ha podido cargar su módulo local.")
     );
     const vision = await withTimeout(
       FilesetResolver.forVisionTasks(WASM_BASE_URL),
       15000,
-      "MediaPipe no ha podido cargar el motor WASM local."
+      t("MediaPipe no ha podido cargar el motor WASM local.")
     );
     const modelAssetBuffer = await loadModelAsset(HAND_MODEL_URL);
-    const options = {
-      // CPU es la ruta más compatible entre navegadores y VPS. La ruta GPU
-      // puede quedarse esperando al crear el contexto en algunos entornos.
-      baseOptions: { modelAssetBuffer, delegate: "CPU" },
+    const options = (delegate) => ({
+      // CPU es la ruta más compatible entre navegadores y VPS.
+      baseOptions: { modelAssetBuffer, delegate },
       numHands: 2,
       runningMode: "VIDEO",
       minHandDetectionConfidence: 0.5,
       minHandPresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
-    };
+    });
+    this.delegate = "CPU";
+    this.gpuFallback = false;
+    if (gpu) {
+      const attempt = HandLandmarker.createFromOptions(vision, options("GPU"));
+      try {
+        this.landmarker = await withTimeout(attempt, 6000, "GPU sin respuesta");
+        this.delegate = "GPU";
+        return;
+      } catch (error) {
+        console.warn("Delegado GPU no disponible; se usa CPU.", error);
+        this.gpuFallback = true;
+        // Si la GPU termina después del tiempo límite, se cierra para no
+        // dejar dos modelos cargados.
+        attempt.then((late) => { try { late.close(); } catch (_) { /* nada */ } }).catch(() => {});
+      }
+    }
     this.landmarker = await withTimeout(
-      HandLandmarker.createFromOptions(vision, options),
+      HandLandmarker.createFromOptions(vision, options("CPU")),
       15000,
-      "MediaPipe no ha podido inicializar el modelo de manos."
+      t("MediaPipe no ha podido inicializar el modelo de manos.")
     );
   }
 
@@ -97,7 +117,7 @@ export class HandTracking {
       .filter((device) => device.kind === "videoinput")
       .map((device, index) => ({
         deviceId: device.deviceId,
-        label: device.label || `Cámara ${index + 1}`,
+        label: device.label || t("Cámara {n}", { n: index + 1 }),
       }));
   }
 
@@ -307,16 +327,16 @@ async function loadModelAsset(url) {
   try {
     const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) {
-      throw new Error(`El modelo de manos no responde (HTTP ${response.status}).`);
+      throw new Error(t("El modelo de manos no responde (HTTP {status}).", { status: response.status }));
     }
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (bytes.byteLength < 1000000) {
-      throw new Error("El archivo del modelo de manos está incompleto.");
+      throw new Error(t("El archivo del modelo de manos está incompleto."));
     }
     return bytes;
   } catch (error) {
     if (error.name === "AbortError") {
-      throw new Error("La descarga local del modelo de manos ha agotado el tiempo.");
+      throw new Error(t("La descarga local del modelo de manos ha agotado el tiempo."));
     }
     throw error;
   } finally {

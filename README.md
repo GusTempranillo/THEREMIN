@@ -11,8 +11,9 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
   frecuencia de audio, sin sample-and-hold ni peldaños en escala Libre.
 - 🎯 **Ayuda de afinación graduable (0–100 %):** con una escala elegida, al
   detener la mano el centro del tono se desliza hacia la nota más cercana; el
-  vibrato se conserva y los glissandi nunca se vuelven escalera. 100 % equivale a
-  tocar solo notas de la escala.
+  vibrato se conserva y los glissandi nunca se vuelven escalera: si te deslizas
+  a propósito, la ayuda se aparta del todo y suena como en Libre. 100 % equivale
+  a tocar solo notas de la escala.
 - 🎼 **Tono de referencia** opcional (tónica o tónica + quinta) para afinar de
   oído; se puede incluir o no en la grabación.
 - 🔊 **Cinco perfiles DSP:** RCA, Rockmore de concierto, RCA con Cabinet 1929,
@@ -27,6 +28,10 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 - 📚 **Biblioteca interactiva integrada:** manual de usuario, historia documentada
   y especificación técnica con buscador, índices internos, cronología, laboratorios
   y enlaces a fuentes.
+- 🌐 **Español e inglés:** todo en español por defecto; el botón **English** de la
+  cabecera (y de la pantalla de inicio) pasa toda la web al inglés —aplicación,
+  guía de lecciones, avisos, rótulos del vídeo y los tres documentos— y
+  **Español** la devuelve. La elección se recuerda; `?lang=en` abre en inglés.
 
 ## Cómo funciona (controles)
 
@@ -38,21 +43,38 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 | Mano **derecha** | Rango **agudo** (C4–C6) |
 | Mano **izquierda** | Rango **grave** (C2–C4) |
 
-- **Modo Dúo** (por defecto): cada mano es una voz independiente (tono + volumen).
-- **Modo Clásico**: una sola voz. Mano derecha = tono vertical;
-  mano izquierda = volumen según su altura. La dirección no se configura:
-  arriba siempre es agudo y abajo siempre es grave.
-- **Escala**: **Libre** (por defecto) · Cromática · Pentatónica · Mayor · menor,
+- **Configuración inicial para principiantes** (también la de «Restablecer
+  ajustes»): Clásico con una sola mano, sonido «Theremin cálido», dos octavas
+  (Sol3–Sol5), Do mayor con ayuda de afinación al 50 % y las notas sobre el
+  vídeo. Todo lo que se cambia se guarda en el navegador y se mantiene al
+  volver a abrir la web.
+- **Modo Dúo**: cada mano es una voz independiente (tono + volumen).
+- **Modo Clásico** (por defecto): una sola voz. Mano derecha = tono vertical;
+  mano izquierda = volumen según su altura (con «Theremin cálido» basta la
+  derecha: suena a volumen cómodo y el puño la calla). Arriba siempre es agudo y abajo
+  grave; opcionalmente, la **antena virtual** pone el tono en horizontal
+  (distancia a una varilla dibujada junto al borde, como el theremin físico).
+- **Puño = silencio**: cerrar el puño de la mano de volumen corta el sonido al
+  instante (staccato). Se puede desactivar.
+- **Sin cámara**: «Tocar sin cámara» permite tocar con ratón, pantalla táctil o
+  teclado (↑/↓ semitono, Mayús + ↑/↓ octava, Espacio para sonar).
+- **Escala**: Libre · Cromática · Pentatónica · **Mayor** (por defecto) · menor,
   con **tónica** seleccionable (Do por defecto).
 - **Sonido**:
+  - **Theremin cálido · recomendado** (por defecto): voz Rockmore con altavoz
+    de época, sala discreta y vibrato humano suave que se retira si la mano ya
+    hace vibrato; se toca con una sola mano.
   - **Ciencia ficción moderna**: pulso brillante, vibrato retardado,
     hall y eco espacial.
   - **Theremin clásico de concierto — Rockmore**: perfil vocal,
     cabinet de época, vibrato exclusivamente manual y sala discreta sin eco.
-  - **Clásico — RCA/Rockmore** (por defecto): banco de ondas interpoladas por registro;
+  - **Clásico — RCA/Rockmore**: banco de ondas interpoladas por registro;
     pulso tipo RCA con grave rico, medio vocal y agudo más puro; controles
     **Brillo** y **Forma** como en un Etherwave.
     No añade vibrato automático.
+  - **Heterodina — osciladores acoplados:** modelo físico del batido de dos
+    osciladores débilmente acoplados (ecuación de Adler, solución cerrada):
+    graves «zumbones» y agudos casi puros, con Brillo y Forma.
   - **RCA + Cabinet 1929:** la misma voz mediante un modelo de amplificador,
     altavoz electrodinámico y caja. Es una aproximación DSP hasta disponer de
     una respuesta al impulso medida de un RCA 106 real.
@@ -60,10 +82,12 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
     octava flotantes, modulación tímbrica lenta y eco musical. Permanece
     afinable y sensible a la dinámica de las manos.
 
-### Configuración interpretativa
+### Respuesta y calibración (perfiles de ejecución)
 
 El modo Clásico ofrece perfiles de ejecución independientes del timbre:
 
+- **Primeros pasos** (por defecto): Sol3–Sol5, dos octavas con Do4 y Do5 lejos
+  de los bordes de la imagen, 30 ms de inercia y 40 ms de volumen.
 - **Concierto completo:** Do1–Do7, seis octavas medidas en el RCA
   modificado de Clara Rockmore después de su restauración. Incluye los extremos
   medibles; Do2–Do7 sigue siendo el tramo de concierto más estable.
@@ -73,7 +97,7 @@ El modo Clásico ofrece perfiles de ejecución independientes del timbre:
   se deriva de la extensión documentada.
 - **Rockmore estable:** Do2–Do7, cinco octavas utilizables, 10 ms de inercia y
   18 ms de volumen para permitir articulación rápida.
-- **Webcam cómoda** (por defecto): Do3–Do6, tres octavas y más suavizado.
+- **Webcam cómoda:** Do3–Do6, tres octavas y más suavizado.
 - **Personalizado:** frecuencias mínima/máxima y tiempos de respuesta
   configurables. La extensión puede aumentarse o reducirse en pasos
   de media octava mediante deslizador o botones −/+; el límite superior se
@@ -85,7 +109,38 @@ continuidad. El control **Inercia** sólo añade portamento expresivo por encima
 del mínimo adaptativo necesario para cubrir la cadencia real de la cámara.
 
 Do1 (32,7 Hz) puede no reproducirse como fundamental en altavoces de portátil o
-móvil; el motor conserva sus armónicos en vez de inventar un refuerzo subgrave.
+móvil. El modo **Altavoces pequeños** (Configuración) añade armónicos a las
+fundamentales por debajo de ~150 Hz (el oído reconstruye la fundamental) y
+atenúa con suavidad medios y agudos: la diferencia de sonoridad ponderada A
+entre Do3 y Do5 baja de 8–9 dB a 4–5 dB.
+
+### Ayudas para aprender (retirables)
+
+- **Afinador** en cada tarjeta (nota, aguja y cents con símbolo ✓/♭/♯).
+- **Ayuda de afinación** 0–100 % con escala (corrige el centro de la nota sin
+  tocar el vibrato).
+- **Guías** sobre el vídeo (deslizador 0–100 %): rejilla con el nombre de las
+  notas de la escala (en Libre, solo la tónica), zona de juego calibrada y
+  **estela del tono** de los últimos 4 s: verde y gruesa si está afinada,
+  ámbar si está cerca, roja y fina si no. Se juzga la media de un ciclo de
+  vibrato, así que el vibrato no se pinta como error. Dos selectores eligen
+  las líneas (notas de la escala, solo los Do, todas o ninguna) y sus rótulos
+  (nombres de nota o un teclado de piano alineado con las notas).
+- **Notación** (interruptor junto a la tónica): **Do Re Mi** o **C D E** en
+  toda la app: tarjetas, afinador, tónica, perfiles, lecciones y vídeo.
+- **Mano perdida**: si la mano sale por un borde, fundido rápido; si el
+  detector la pierde en el centro, la nota se mantiene hasta ~380 ms con
+  fundido suave. Un círculo marca dónde se vio por última vez.
+- **Lecciones guiadas** (progresión de Moog, 8): tu primera nota, sube y baja,
+  Do-Mi-Sol, la escala de Do, saltos limpios, «Estrellita», «Himno de la
+  alegría» y vibrato. La guía aparece sobre el vídeo: qué nota buscar, una
+  flecha junto a la mano (subir o bajar), un anillo que se llena al sostenerla
+  afinada (±35 ¢) y consejos. Sin metrónomo: cada nota espera. «Escuchar» toca
+  la melodía; al final, de una a tres estrellas y consejos concretos. Las
+  estrellas se guardan aparte y «Restablecer ajustes» no las borra.
+- **Recordatorio de descanso** cada 12 min de juego (no de sesión).
+- **Referencia**: tónica (y quinta) de fondo para afinar de oído; opcionalmente
+  se incluye en la grabación.
 Los extremos medibles del instrumento real podían derivar, por eso el panel
 mantiene también el perfil Rockmore estable de cinco octavas.
 
@@ -95,12 +150,16 @@ La webcam requiere un **contexto seguro**. `localhost` cuenta como seguro, así
 que basta con servir la carpeta por HTTP:
 
 ```bash
-# Opción A — Python 3 (incluido en la mayoría de sistemas)
-python -m http.server 8000
+# Recomendado — Node (sin dependencias; envía las cabeceras de caché de Vercel)
+npm run serve
 
-# Opción B — Node
-npx serve .
+# Alternativa — Python 3
+python -m http.server 8000
 ```
+
+> Con `python -m http.server`, el navegador puede seguir usando módulos antiguos
+> después de actualizar los archivos y la app no arranca (los botones no
+> responden). Recarga con **Ctrl+Mayús+R** o usa `npm run serve`.
 
 Luego abre **http://localhost:8000**, pulsa **EMPEZAR** y concede el permiso de
 cámara. Verás el vídeo espejado con el overlay de landmarks y oirás las voces.
@@ -110,7 +169,7 @@ cámara. Verás el vídeo espejado con el overlay de landmarks y oirás las voce
 
 ## Documentación interactiva
 
-Dentro de **Configuración interpretativa** hay tres accesos que se abren en una
+El botón **Biblioteca** del pie abre tres accesos que se abren en una
 pestaña nueva para no interrumpir la sesión de cámara/audio:
 
 - [`docs/manual.html`](docs/manual.html): preparación, controles, calibración,
@@ -120,6 +179,10 @@ pestaña nueva para no interrumpir la sesión de cámara/audio:
 - [`docs/especificaciones.html`](docs/especificaciones.html): arquitectura,
   tracking, ecuaciones, DSP, registros, equivalencias, efectos, privacidad,
   fallbacks y límites conocidos.
+
+Cada documento tiene su versión inglesa (`docs/manual-en.html`,
+`docs/historia-en.html`, `docs/especificaciones-en.html`), enlazada desde el botón
+🌐 de su cabecera; la Biblioteca abre la del idioma activo.
 
 Las tres páginas funcionan sin JavaScript para lectura y enlaces. `docs.js`
 añade búsqueda local, progreso, navegación activa, filtros, pestañas y pequeños
@@ -144,9 +207,9 @@ laboratorios. No cargan fuentes, imágenes ni scripts de terceros.
 ├── styles.css
 ├── README.md
 ├── docs/
-│   ├── manual.html
-│   ├── historia.html
-│   ├── especificaciones.html
+│   ├── manual.html            (+ manual-en.html)
+│   ├── historia.html          (+ historia-en.html)
+│   ├── especificaciones.html  (+ especificaciones-en.html)
 │   ├── docs.css
 │   └── docs.js
 └── src/
@@ -162,6 +225,8 @@ laboratorios. No cargan fuentes, imágenes ni scripts de terceros.
     ├── audioEngine.js   # mezcla, Cabinet 1929, hall, eco y salida
     ├── settings.js      # preferencias y calibración local
     ├── recorder.js      # grabación de audio + export WAV
+    ├── i18n.js          # idioma de la interfaz (t(), cambio en vivo)
+    ├── i18n-en.js       # diccionario inglés (clave = texto español)
     └── ui.js            # overlay, lecturas, barras, controles
 ```
 
@@ -185,6 +250,13 @@ motor DSP y la robustez de tracking de la primera versión:
 
 ## Calibración y sesión
 
+La calibración guiada muestra un pictograma por paso y da 3 s de cuenta
+atrás. Primero mide **2 s con la mano quieta**: con ese temblor (cámara, luz y
+pulso juntos) elige el suavizado que deja la nota sostenida en ≤ 2 ¢ con el
+menor retardo, y avisa si falta luz, si la mano se pierde o si la cámara va a
+menos de 24 fps. Durante la sesión aparecen avisos de pocos fps, detección
+intermitente o poca luz.
+
 El asistente captura durante 340 ms y usa la mediana de cada pose: grave/agudo
 con la mano derecha y silencio/forte con la izquierda. Para rangos amplios
 exige un recorrido vertical suficiente, evitando comprimir seis octavas en unos
@@ -201,6 +273,21 @@ el intercambio de roles cuando las manos se cruzan.
 - Drone: congela la frecuencia conservando la articulación de volumen.
 - Gestos: captura pitch/volumen/preset a 30 Hz, reproduce y exporta JSON.
 - Cabinet: toggle independiente y carga de archivos IR de audio.
+
+## Opciones experimentales y MIDI
+
+En Configuración → Experimental (todas desactivadas por defecto):
+
+- **Detección por GPU**: prueba el delegado GPU con 6 s de límite y vuelve a
+  CPU si no responde (se aplica al reiniciar la sesión).
+- **Predicción de 1 fotograma**: adelanta el tono según la velocidad de la
+  mano, nunca más que el último paso y nada al frenar.
+- **Latencia constante**: cada fotograma suena en su marca de tiempo + un
+  retardo fijo (p90 de llegada): algo más de latencia media, sin altibajos.
+- **Amplificar vibrato ×1–×3**: escala solo la oscilación de 4–8 Hz de la mano.
+
+**Salida MIDI** (panel «Sonido, notas y guías», columna «Grabar y MIDI»): nota más cercana + pitch bend ±12 semitonos +
+expresión (CC 11) hacia cualquier sintetizador o DAW; el navegador pide permiso.
 
 ## Verificación
 

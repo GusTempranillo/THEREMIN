@@ -4,6 +4,23 @@
   const root = document.documentElement;
   const body = document.body;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Textos de la interfaz de los documentos según el idioma de la página.
+  const english = (root.lang || "es").startsWith("en");
+  const L = english ? {
+    linkTo: "Link to", copyLink: "Copy link to this section",
+    noMatches: "No matches. Try another term.",
+    milestones: (n) => `${n} milestones shown`,
+    ready: (done, total) => `${done}/${total} ready`,
+    notes: ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"],
+    latency: (ms) => `≈ ${ms} ms (rough estimate)`,
+  } : {
+    linkTo: "Enlace a", copyLink: "Copiar enlace a esta sección",
+    noMatches: "No hay coincidencias. Prueba con otro término.",
+    milestones: (n) => `${n} hitos visibles`,
+    ready: (done, total) => `${done}/${total} preparado`,
+    notes: ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"],
+    latency: (ms) => `≈ ${ms} ms orientativos`,
+  };
   const normalize = (value) => String(value ?? "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -76,8 +93,8 @@
     const permalink = document.createElement("a");
     permalink.className = "heading-anchor";
     permalink.href = `#${section.id}`;
-    permalink.setAttribute("aria-label", `Enlace a ${heading.textContent.trim()}`);
-    permalink.title = "Copiar enlace a esta sección";
+    permalink.setAttribute("aria-label", `${L.linkTo} ${heading.textContent.trim()}`);
+    permalink.title = L.copyLink;
     permalink.textContent = "#";
     permalink.addEventListener("click", async () => {
       const url = new URL(permalink.href, window.location.href).href;
@@ -123,7 +140,7 @@
     if (!matches.length) {
       const empty = document.createElement("p");
       empty.className = "search-empty";
-      empty.textContent = "No hay coincidencias. Prueba con otro término.";
+      empty.textContent = L.noMatches;
       fragment.append(empty);
     }
     for (const match of matches) {
@@ -172,7 +189,7 @@
         entry.hidden = !visible;
         if (visible) shown++;
       }
-      if (eraStatus) eraStatus.textContent = `${shown} hitos visibles`;
+      if (eraStatus) eraStatus.textContent = L.milestones(shown);
     });
   }
 
@@ -207,13 +224,13 @@
   const updateChecklist = () => {
     if (!checklistOutput) return;
     const done = checklist.filter((item) => item.checked).length;
-    checklistOutput.textContent = `${done}/${checklist.length} preparado`;
+    checklistOutput.textContent = L.ready(done, checklist.length);
     checklistOutput.style.setProperty("--check-progress", checklist.length ? done / checklist.length : 0);
   };
   checklist.forEach((item) => item.addEventListener("change", updateChecklist));
   updateChecklist();
 
-  const noteNames = ["Do", "Do♯", "Re", "Re♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
+  const noteNames = L.notes;
   const frequencyToNote = (frequency) => {
     const midi = Math.round(69 + 12 * Math.log2(frequency / 440));
     const note = noteNames[((midi % 12) + 12) % 12];
@@ -239,7 +256,7 @@
       if (hz < min || hz > max) continue;
       const marker = document.createElement("span");
       marker.style.left = `${(Math.log2(hz / min) / actualOctaves) * 100}%`;
-      marker.textContent = `Do${Math.floor(midi / 12) - 1}`;
+      marker.textContent = `${noteNames[0]}${Math.floor(midi / 12) - 1}`;
       rangeMarkers.append(marker);
     }
   };
@@ -259,7 +276,7 @@
     const captureMedian = 500 / fps;
     const bridge = Math.max(glide, 1150 / fps);
     const estimate = captureMedian + bridge * 0.5 + audio;
-    latencyOutput.textContent = `≈ ${estimate.toFixed(0)} ms orientativos`;
+    latencyOutput.textContent = L.latency(estimate.toFixed(0));
   };
   [fpsInput, glideInput, outputLatencyInput].forEach((input) => input?.addEventListener("input", updateLatency));
   updateLatency();

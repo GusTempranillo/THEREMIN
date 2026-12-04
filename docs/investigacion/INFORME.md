@@ -506,6 +506,38 @@ Cada mejora indica: **qué**, **por qué** (evidencia), **cómo** (a nivel de c�
 | 7 | B5 altavoces pequeños | Graves audibles en portátiles y móviles |
 | 8 | B3 voz heterodina | Rasgo diferencial único |
 
+### 9.1 Estado de implementación (4 de diciembre de 2026)
+
+Todo lo que se puede comprobar sin una persona delante está implementado y cubierto por tests (`npm test`: 70 tests) y por pruebas en Chromium sin interfaz con cámara simulada y manos sintéticas. Las funciones que dependen del hardware real van **desactivadas por defecto** hasta probarlas con cámara.
+
+| ID | Estado | Resultado medido o comprobación |
+|---|---|---|
+| A1 | Hecho | Vibrato de 6 Hz a −5 dB (antes −11,5 dB); salto de semitono al 90 % en ≤ 70 ms |
+| A2 + C5 | Hecho | 2 s de quietud → σ → suavizado con ≤ 2 ¢ previstos; σ inyectada 0,0008, medida 0,0007. **Pendiente:** confirmar ≤ 2 ¢ en tres condiciones de luz reales |
+| A3 / C4 | Hecho | Nota sostenida: error 26/13/0,5 ¢ con ayuda 0/50/100 %; glissando 2 st/s con 50 %: 5,8 ¢ |
+| A4 | Hecho, opcional | GPU con 6 s de límite y vuelta a CPU; predicción ≤ 1 fotograma (llega antes sin pasarse más de un paso); latencia constante p90 + 4 ms. Web Worker no implementado. **Pendiente:** medir con cámara real |
+| A5 | Hecho, opcional | Antena virtual en Clásico; linealidad 0–100 %; semitonos exactos con teclado en ambos ejes |
+| A6 | Hecho | Curva del volumen v^(2…0,5); puño (MediaPipe real: 0,80–0,85 frente a ≥ 1,8 abierta); aviso de volumen por pinza |
+| A8 | Hecho, opcional | Banda de 6 Hz ×2,5 medida ×2,1–2,7; glissando lento sin deriva (< 5 ¢) |
+| A9 | Hecho, opcional | Nota + bend ±12 (RPN 0) + CC 11; legato fuera del bend; nota fuera al callar |
+| B1 + B2 | Hecho | Do4: centroide y H2/H3 dentro de los objetivos; Brillo/Forma audibles |
+| B3 | Hecho | Solución cerrada de Adler (error frente a RK4: 4·10⁻¹³); afinación exacta; K = 80 Hz: centroide (armónicos) en Do2 2,07 frente a 1,85 del RCA; en Do4/Do5 1,52/1,32 frente a 1,60/1,39 (algo más puro); sin aliasing (< −60 dB) |
+| B4 | Hecho | Vibrato humano 6 Hz ±8 %, 34 ¢ ±20 %, entrada a 0,4 s |
+| B5 | Hecho | Do5 − Do3 ponderado A: RCA 8,1 → 3,7 dB; Rockmore 9,4 → 4,8; Sci‑Fi 8,8 → 4,0 (objetivo ≤ 6). A través de un altavoz de portátil simulado (paso alto 200 Hz): Do5 − Do2 de 11,6 a 4,0 dB |
+| B7 | Hecho | Worklet 5–21× más rápido |
+| B8 | Hecho | Glide en log2(f): subida y bajada de octava simétricas (95 % en 65/66 ms; antes 58/73 ms); sigue avanzando en silencio |
+| C1 | Hecho | Afinador con aguja, cents y símbolo |
+| C2, C3, C6 | Hecho | Rejilla, estela de 4 s juzgada sobre la media de 1/6 s, zona de juego; mano perdida: centro 233 ms → 0,92 del volumen; pérdida larga → silencio a 380 ms |
+| C7 | Hecho | 7 lecciones; con vibrato de ±35 ¢ la puntuación es ≥ 90 %; 60 ¢ desafinado → ≤ 5 % |
+| C8 | Hecho | Referencia de tónica (+ quinta), opcional en la grabación |
+| C9 | Hecho | Ratón, táctil y teclado; aria-live ≤ 1/s; controles ≥ 44 px; `prefers-reduced-motion` |
+| C10 | Hecho | Aviso de privacidad antes del permiso; avisos de fps < 24, detección intermitente y poca luz con histéresis |
+| C11 | Hecho | Recordatorio cada 12 min de juego |
+| D1 | Documentado | Protocolo en [ESTUDIO_USUARIOS.md](ESTUDIO_USUARIOS.md); requiere participantes |
+| D2 | Hecho | Tests de regresión: vibrato, saltos, ruido en reposo, espectro RCA, aliasing de todas las voces, nivel entre presets y coste del Worklet |
+
+Hallazgos durante la implementación: la «Referencia» y «Congelar nota» compartían estado (corregido); las guías de volumen de Clásico se dibujaban en el lado equivocado (corregido); el glide en log2(f) dejaba la frecuencia quieta mientras la voz estaba en silencio, lo que habría producido un barrido al volver a sonar (corregido y con test); y con un `beta` alto del One Euro, bajar solo `minCutoff` reduce poco el ruido cuando el temblor supera ~0,0015 de la altura de imagen: por encima, la calibración avisa en vez de apagar el vibrato.
+
 ## 10. Aportaciones de este trabajo
 
 Con honestidad: esto no es un descubrimiento científico de primer orden, pero sí aporta conocimiento **nuevo, verificable y reutilizable** por cualquiera que construya instrumentos con webcam:

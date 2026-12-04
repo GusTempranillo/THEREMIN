@@ -8,7 +8,7 @@
 // no ondula entre registros.
 // =============================================================================
 
-import { DEFAULT_SOUND_PRESET, SOUND_PRESETS } from "./config.js";
+import { DEFAULT_SOUND_PRESET, SOUND_PRESETS, isHistoricalProfile } from "./config.js";
 import {
   continuousPitchTransition,
   scheduleContinuousFrequency,
@@ -21,6 +21,42 @@ const RCA_ANCHORS = [32.703, 65.41, 130.81, 261.63, 523.25, 1046.5, 2093.0]
   .map((frequency) => ({ frequency }));
 
 const clamp01 = (value) => Math.min(1, Math.max(0, value));
+
+// Modo «altavoces pequeños» (B5). Un altavoz de portátil apenas reproduce
+// por debajo de ~150 Hz: se añaden armónicos de los graves (el oído
+// reconstruye la fundamental ausente) y se atenúan con suavidad los
+// registros medios y agudos para igualar la sonoridad.
+export const SMALL_SPEAKERS = {
+  exciterCrossoverHz: 160,  // por debajo se excita, por encima se suma
+  exciterFullHz: 150,       // fundamental con excitador completo...
+  exciterOffHz: 230,        // ...y sin excitador
+  exciterGain: 1.1,
+  tiltFromHz: 110,          // inclinación: 0 dB aquí...
+  tiltDbPerOctave: -0.75,   // ...y −0,75 dB por octava hacia el agudo
+  tiltMaxDb: -3,
+};
+
+export function smallSpeakerTiltDb(hz) {
+  if (!(hz > 0)) return 0;
+  const octaves = Math.log2(hz / SMALL_SPEAKERS.tiltFromHz);
+  return Math.max(SMALL_SPEAKERS.tiltMaxDb, Math.min(0, octaves * SMALL_SPEAKERS.tiltDbPerOctave));
+}
+
+export function smallSpeakerExciterAmount(hz) {
+  if (!(hz > 0)) return 0;
+  const { exciterFullHz: full, exciterOffHz: off } = SMALL_SPEAKERS;
+  return clamp01((off - hz) / (off - full));
+}
+
+// Rectificación de onda completa + cúbica suave: pares (2f, 4f) e impares (3f).
+function exciterCurve(size = 2048) {
+  const curve = new Float32Array(size);
+  for (let i = 0; i < size; i++) {
+    const x = (i / (size - 1)) * 2 - 1;
+    curve[i] = 0.75 * Math.abs(x) + 0.45 * x * x * x;
+  }
+  return curve;
+}
 
 // --- Timbre de las voces históricas (RCA/Rockmore) ---------------------------
 // MISMA fórmula que theremin-worklet.js (el Worklet no puede importarse aquí):
@@ -182,6 +218,25 @@ export class ThereminVoice {
     this.tremoloDepth.gain.value = 0;
     this.humanVibrato = new HumanVibrato({ seed: Math.floor(Math.random() * 4294967295) });
 
+    // B5: rama de excitador de graves (en paralelo, antes del volumen) y
+    // ganancia de compensación por registro (después). Desactivados = neutros.
+    this.smallSpeakers = false;
+    this.registerGain = audioCtx.createGain();
+    this.registerGain.gain.value = 1;
+    this.exciterLowpass = audioCtx.createBiquadFilter();
+    this.exciterLowpass.type = "lowpass";
+    this.exciterLowpass.frequency.value = SMALL_SPEAKERS.exciterCrossoverHz;
+    this.exciterLowpass.Q.value = 0.707;
+    this.exciterShaper = audioCtx.createWaveShaper();
+    this.exciterShaper.curve = exciterCurve();
+    this.exciterShaper.oversample = "2x";
+    this.exciterHighpass = audioCtx.createBiquadFilter();
+    this.exciterHighpass.type = "highpass";
+    this.exciterHighpass.frequency.value = SMALL_SPEAKERS.exciterCrossoverHz;
+    this.exciterHighpass.Q.value = 0.707;
+    this.exciterGain = audioCtx.createGain();
+    this.exciterGain.gain.value = 0;
+
     this.mixGain
       .connect(this.shaper)
       .connect(this.dcBlock)
@@ -190,7 +245,14 @@ export class ThereminVoice {
       .connect(this.lowpass)
       .connect(this.voiceGain)
       .connect(this.tremoloGain)
+      .connect(this.registerGain)
       .connect(destination);
+    this.lowpass
+      .connect(this.exciterLowpass)
+      .connect(this.exciterShaper)
+      .connect(this.exciterHighpass)
+      .connect(this.exciterGain)
+      .connect(this.voiceGain);
 
     this.rcaSources = [];
     this.sciFiSource = null;
@@ -239,6 +301,7 @@ export class ThereminVoice {
       this.workletNode.connect(this.mixGain);
       this.vibratoDepth.connect(this.workletNode.parameters.get("detune"));
       this.workletNode.parameters.get("frequency").setValueAtTime(this.targetFreq, now);
+      this.workletNode.port.postMessage({ type: "glide", frequency: this.targetFreq, immediate: true });
       this.lfo.start(now);
       this.started = true;
       this.setPreset(this.presetKey, true);
@@ -347,6 +410,22 @@ export class ThereminVoice {
     return this.timbre ?? preset.timbre ?? SOUND_PRESETS.rca.timbre;
   }
 
+  // B5: activa o desactiva el modo «altavoces pequeños».
+  setSmallSpeakers(enabled) {
+    this.smallSpeakers = Boolean(enabled);
+    this._updateRegisterCompensation(this.targetFreq, true);
+  }
+
+  _updateRegisterCompensation(hz, immediate = false) {
+    const on = this.smallSpeakers;
+    const exciter = on ? SMALL_SPEAKERS.exciterGain * smallSpeakerExciterAmount(hz) : 0;
+    const gain = on ? Math.pow(10, smallSpeakerTiltDb(hz) / 20) : 1;
+    const now = this.ctx.currentTime;
+    const smooth = immediate ? 0.002 : 0.03;
+    this.exciterGain.gain.setTargetAtTime(exciter, now, smooth);
+    this.registerGain.gain.setTargetAtTime(gain, now, smooth);
+  }
+
   // Forma y Brillo de las voces históricas (0–1). Sin argumento, vuelve a los
   // valores del preset.
   setTimbre(timbre = null) {
@@ -387,7 +466,7 @@ export class ThereminVoice {
 
     // El RCA no tenía filtros formantes: su voz sale ahora del pulso y del
     // paso bajo «Brillo». Rockmore conserva un realce vocal suave.
-    const historical = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
+    const historical = isHistoricalProfile(preset.voiceProfile);
     this.formantLow.gain.setTargetAtTime(
       preset.voiceProfile === "rockmore" ? 1.5 : (historical ? 0 : 0.6), now, 0.04
     );
@@ -399,12 +478,14 @@ export class ThereminVoice {
     this._updateVibrato(true);
   }
 
-  setFrequency(hz, immediate = false, controlIntervalSeconds = null) {
+  // at (opcional, A4): instante del AudioContext en el que debe sonar el
+  // cambio (latencia constante). Si ya pasó, se aplica en cuanto se pueda.
+  setFrequency(hz, immediate = false, controlIntervalSeconds = null, at = null) {
     if (!Number.isFinite(hz) || hz <= 0) return;
     this.targetFreq = hz;
     if (!this.started) return;
     const preset = SOUND_PRESETS[this.presetKey];
-    const now = this.ctx.currentTime;
+    const now = Math.max(this.ctx.currentTime, Number.isFinite(at) ? at : 0);
     const glide = immediate
       ? 0.001
       : (this.controlResponse.pitchGlideSeconds ?? preset.glideTimeConstant);
@@ -415,18 +496,19 @@ export class ThereminVoice {
     const transition = continuousPitchTransition(glide, this.controlIntervalEstimate);
     this._updateHumanVibrato(controlIntervalSeconds ?? this.controlIntervalEstimate, hz);
     if (this.workletNode) {
-      const frequencyParam = this.workletNode.parameters.get("frequency");
-      if (immediate) {
-        frequencyParam.cancelScheduledValues(now);
-        frequencyParam.setValueAtTime(hz, now);
-      } else {
-        // Algunos navegadores no conservan de forma fiable una secuencia de
-        // cancelAndHold + ramp sobre AudioParam de Worklet a cada frame de
-        // cámara. setTarget mantiene la trayectoria desde el valor efectivo
-        // actual y evita que la fuente quede retenida en una frecuencia vieja.
-        frequencyParam.setTargetAtTime(hz, now, Math.max(0.003, transition / 3));
-      }
+      // B8: el glide se calcula dentro del Worklet en log2(f), muestra a
+      // muestra: un salto de octava tarda lo mismo hacia arriba que hacia
+      // abajo y la nota recorre los cents de forma uniforme. Antes se
+      // aproximaba en Hz con setTargetAtTime sobre el AudioParam.
+      this.workletNode.port.postMessage({
+        type: "glide",
+        frequency: hz,
+        timeConstant: immediate ? 0 : Math.max(0.003, transition / 3),
+        immediate,
+        ...(now > this.ctx.currentTime ? { at: now } : {}),
+      });
       this._updateFilter(hz, immediate);
+      if (this.smallSpeakers) this._updateRegisterCompensation(hz, immediate);
       return;
     }
     for (const { oscillator } of this.rcaSources) {
@@ -440,13 +522,15 @@ export class ThereminVoice {
     }
     this._updateRcaWeights(hz, immediate);
     this._updateFilter(hz, immediate);
+    if (this.smallSpeakers) this._updateRegisterCompensation(hz, immediate);
   }
 
   _updateRcaWeights(hz, immediate = false) {
     if (!this.started) return;
     if (this.workletNode) return;
     const preset = SOUND_PRESETS[this.presetKey];
-    const active = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
+    // Sin Worklet, la Heterodina usa las anclas RCA (aproximación).
+    const active = isHistoricalProfile(preset.voiceProfile);
     const now = this.ctx.currentTime;
     const smooth = immediate ? 0.001 : 0.018;
     const { lower, upper, lowerWeight, upperWeight } = rcaCrossfadeWeights(hz);
@@ -474,27 +558,30 @@ export class ThereminVoice {
     this.lowpass.frequency.setTargetAtTime(cutoff, now, smooth);
   }
 
-  setAmplitude(value) {
+  // fast = corte inmediato (puño, A6): ~4 ms al bajar en vez de la respuesta
+  // del perfil.
+  setAmplitude(value, fast = false, at = null) {
     this.targetAmp = clamp01(Number(value) || 0);
     if (!this.started) return;
     const preset = SOUND_PRESETS[this.presetKey];
     if (this.workletNode) {
       this.workletNode.parameters.get("timbreAmplitude")
-        .setTargetAtTime(this.targetAmp, this.ctx.currentTime, 0.025);
+        .setTargetAtTime(this.targetAmp, Math.max(this.ctx.currentTime, Number.isFinite(at) ? at : 0), 0.025);
     }
     let gain;
     if (this.targetAmp < 0.003) gain = 0;
-    else if (preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore") {
+    else if (isHistoricalProfile(preset.voiceProfile)) {
       const decibels = -48 * (1 - Math.sqrt(this.targetAmp));
       gain = Math.pow(10, decibels / 20);
     } else gain = Math.pow(this.targetAmp, 1.12);
 
-    const now = this.ctx.currentTime;
+    const now = Math.max(this.ctx.currentTime, Number.isFinite(at) ? at : 0);
     const gainTarget = gain * this.maxGain;
     const profileResponse = gainTarget >= this.currentGainTarget
       ? (preset.gainAttackTimeConstant ?? preset.gainTimeConstant)
       : (preset.gainReleaseTimeConstant ?? preset.gainTimeConstant);
-    const response = this.controlResponse.volumeResponseSeconds ?? profileResponse;
+    const response = fast && gainTarget < this.currentGainTarget
+      ? 0.004 : (this.controlResponse.volumeResponseSeconds ?? profileResponse);
     this.voiceGain.gain.setTargetAtTime(gainTarget, now, response);
     this.currentGainTarget = gainTarget;
     this._updateVibrato(false);
