@@ -18,8 +18,8 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 - 🌑 Interfaz minimalista en modo oscuro.
 - 🎛️ **Calibración por intérprete**, cámaras intercambiables y preferencias
   persistentes exclusivamente en `localStorage`.
-- 🧪 **Entrenamiento y laboratorio creativo:** cents, estabilidad, vibrato,
-  morph XY, drone y grabación/reproducción de gestos.
+- 🧪 **Entrenamiento y lecciones guiadas:** cents, estabilidad y vibrato; 11
+  lecciones paso a paso (notas, dos manos y glissandi).
 - 📚 **Biblioteca interactiva integrada:** manual de usuario, historia documentada
   y especificación técnica con buscador, índices internos, cronología, laboratorios
   y enlaces a fuentes.
@@ -191,9 +191,7 @@ el intercambio de roles cuando las manos se cruzan.
 ## Herramientas creativas y pedagógicas
 
 - Entrenamiento: desviación en cents, estabilidad y frecuencia de vibrato.
-- Laboratorio XY: morph continuo hacia Órbita prismática y apertura de espacio.
-- Drone: congela la frecuencia conservando la articulación de volumen.
-- Gestos: captura pitch/volumen/preset a 30 Hz, reproduce y exporta JSON.
+- Lecciones guiadas: botón en el pie; la guía va junto a la imagen.
 - Cabinet: toggle independiente y carga de archivos IR de audio.
 
 ## Verificación

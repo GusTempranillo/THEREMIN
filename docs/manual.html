@@ -85,7 +85,6 @@
         <a href="#calibracion">Calibración</a>
         <a href="#interpretacion">Técnica interpretativa</a>
         <a href="#practica">Rutas de práctica</a>
-        <a href="#laboratorio">Laboratorio creativo</a>
         <a href="#grabacion">Grabación y archivos</a>
         <a href="#problemas">Solución de problemas</a>
         <a href="#privacidad">Privacidad y accesibilidad</a>
@@ -114,7 +113,7 @@
         <a href="#primer-sonido"><small>01 · Arranque</small><strong>Sonar en menos de dos minutos</strong></a>
         <a href="#interpretacion"><small>02 · Técnica</small><strong>Glissando, vibrato y articulación</strong></a>
         <a href="#sonidos-rangos"><small>03 · Carácter</small><strong>Elegir timbre, extensión y escala</strong></a>
-        <a href="#laboratorio"><small>04 · Exploración</small><strong>Órbita, XY, drone y gestos</strong></a>
+        <a href="#practica"><small>04 · Práctica</small><strong>Rutas de práctica por perfil</strong></a>
         <a href="#grabacion"><small>05 · Captura</small><strong>Grabar, exportar y compartir</strong></a>
         <a href="#problemas"><small>06 · Ayuda</small><strong>Diagnóstico por síntomas</strong></a>
       </nav>
@@ -375,7 +374,7 @@
           </article>
           <article class="tab-panel" role="tabpanel" data-tab-panel="experimental" hidden>
             <h3>Diseñar comportamiento</h3>
-            <p>Parte de Órbita prismática, prueba 4–5 octavas, aumenta inercia a 30–60 ms y explora XY lentamente. Graba gestos que no puedas repetir a mano y reprodúcelos como material compositivo.</p>
+            <p>Parte de Órbita prismática, prueba 4–5 octavas, aumenta inercia a 30–60 ms y explora glissandi lentos y amplios: el deslizamiento también es material compositivo.</p>
           </article>
         </div>
         <h3>Consejos de repertorio</h3>
@@ -385,38 +384,6 @@
           <li>En graves, reduce vibrato y deja espacio a los armónicos; en agudos, evita exceso de reverb.</li>
           <li>No persigas visualmente cada nota: usa la pantalla para diagnóstico y el oído para interpretar.</li>
         </ul>
-      </section>
-
-      <section class="doc-section" id="laboratorio" data-search-item>
-        <h2>Laboratorio creativo</h2>
-        <p class="lead">El laboratorio no sustituye los presets: los deforma de forma continua y permite capturar movimientos como datos.</p>
-        <div class="table-wrap">
-          <table>
-            <caption>Herramientas creativas</caption>
-            <thead><tr><th scope="col">Herramienta</th><th scope="col">Función</th><th scope="col">Idea musical</th></tr></thead>
-            <tbody>
-              <tr><td>Carácter X</td><td>Funde la voz activa hacia Órbita prismática.</td><td>Cambia de una línea vocal a un espectro hueco dentro de una nota sostenida.</td></tr>
-              <tr><td>Espacio Y</td><td>Añade reverb y eco sobre la base del preset.</td><td>Aleja finales de frase o crea perspectivas sin cambiar la altura.</td></tr>
-              <tr><td>Congelar nota</td><td>Mantiene la última frecuencia de la voz derecha; el volumen sigue siendo articulable.</td><td>Drone para afinación, pedal tonal o capa inmóvil.</td></tr>
-              <tr><td>Grabar gestos</td><td>Registra tiempo, frecuencia, amplitud y preset a un máximo de 30 Hz.</td><td>Captura un movimiento imposible de anotar.</td></tr>
-              <tr><td>Reproducir</td><td>Automatiza la voz derecha con el gesto capturado.</td><td>Interpreta con la otra mano/voz sobre una trayectoria previa.</td></tr>
-              <tr><td>Importar/exportar JSON</td><td>Intercambia hasta 18 000 eventos de gesto.</td><td>Archiva estudios o transforma datos fuera de la app.</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <h3>Tres recetas insólitas</h3>
-        <details open>
-          <summary>Órbita respirante</summary>
-          <p>Experimental · 4 octavas · inercia 45 ms · X 65 % · Y 45 %. Sostén una quinta lenta y articula pulsos irregulares con la izquierda.</p>
-        </details>
-        <details>
-          <summary>Coro espectral de dos manos</summary>
-          <p>Modo Dúo · Rockmore · escala Pentatónica · reverb 28 %. Mantén una mano como pedal y dibuja movimientos contrarios con la otra.</p>
-        </details>
-        <details>
-          <summary>Señal de otro planeta</summary>
-          <p>Sci‑Fi · Libre · 5,5 octavas · inercia 70 ms · Y 70 %. Abre volumen después de alcanzar la nota para que el vibrato automático aparezca con retardo.</p>
-        </details>
       </section>
 
       <section class="doc-section" id="grabacion" data-search-item>
@@ -432,8 +399,6 @@
           <strong>Memoria</strong>
           <p>No existe un límite de duración impuesto por la app: la sesión se conserva en memoria hasta detenerla. Para tomas largas, divide por movimientos y descarga cada una.</p>
         </div>
-        <h3>Gestos JSON frente a audio</h3>
-        <p>El audio conserva el resultado audible. El JSON conserva una trayectoria editable de frecuencia, amplitud, tiempo y preset. No son intercambiables: importa JSON para reinterpretar; importa audio en un editor para mezclar.</p>
       </section>
 
       <section class="doc-section" id="problemas" data-search-item>
@@ -482,7 +447,7 @@
         <div class="card-grid">
           <article class="info-card"><h3>Vídeo local</h3><p>La cámara se entrega al modelo dentro del navegador. La app no incorpora backend, analítica, telemetría, XHR, WebSocket ni subida de fotogramas.</p></article>
           <article class="info-card"><h3>Dependencias de red</h3><p>En el primer arranque se descargan MediaPipe/WASM desde jsDelivr y el modelo de manos desde Google Storage. Por eso no es completamente offline.</p></article>
-          <article class="info-card"><h3>Datos persistentes</h3><p>Ajustes y calibración viven en localStorage sin cifrado. IR, gestos y grabaciones permanecen locales salvo descarga o uso explícito de Compartir.</p></article>
+          <article class="info-card"><h3>Datos persistentes</h3><p>Ajustes y calibración viven en localStorage sin cifrado. IR y grabaciones permanecen locales salvo descarga o uso explícito de Compartir.</p></article>
           <article class="info-card"><h3>Acceso físico</h3><p>Adapta rango, calibración y respuesta a tu movilidad. No existe una única postura “correcta”; la técnica debe evitar dolor y fatiga.</p></article>
         </div>
         <h3>Teclado y lectura</h3>
@@ -504,7 +469,7 @@
               <tr><td>RCA doméstico 1929</td><td>RCA + Cabinet</td><td>RCA 1929</td><td>Libre</td><td>5–12 %</td></tr>
               <tr><td>Aprendizaje</td><td>Rockmore</td><td>Webcam cómoda</td><td>Cromática o Libre</td><td>5–10 %</td></tr>
               <tr><td>Ciencia ficción</td><td>Sci‑Fi</td><td>3–5 octavas</td><td>Libre / menor</td><td>30–50 %</td></tr>
-              <tr><td>Improvisación extraña</td><td>Órbita</td><td>Personalizado</td><td>Pentatónica / Libre</td><td>25–60 % + XY</td></tr>
+              <tr><td>Improvisación extraña</td><td>Órbita</td><td>Personalizado</td><td>Pentatónica / Libre</td><td>25–60 %</td></tr>
             </tbody>
           </table>
         </div>

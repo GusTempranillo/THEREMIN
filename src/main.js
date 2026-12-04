@@ -273,10 +273,6 @@ async function stopApp({ showStart = false } = {}) {
   state.drone = false;
   state.frozenFrequency = null;
   state.latestPerformedFrequency = null;
-  if (controlsWired) {
-    ui.el.droneBtn.classList.remove("active");
-    ui.el.droneBtn.textContent = "Congelar nota";
-  }
   stopTrackingWatchdog();
   resetHandContinuity();
   if (recTimerId) clearInterval(recTimerId);
@@ -742,33 +738,8 @@ function wireControls() {
     }
   });
 
-  const updateCreative = () => engine?.setCreativeMorph(
-    Number(ui.el.creativeX.value) / 100,
-    Number(ui.el.creativeY.value) / 100
-  );
-  ui.el.creativeX.addEventListener("input", updateCreative);
-  ui.el.creativeY.addEventListener("input", updateCreative);
-  ui.el.droneBtn.addEventListener("click", () => {
-    if (!state.drone) {
-      if (!Number.isFinite(state.latestPerformedFrequency)) {
-        ui.setPerformanceStatus("Muestra la mano de tono antes de congelar una nota.", true);
-        return;
-      }
-      state.drone = true;
-      state.frozenFrequency = state.latestPerformedFrequency;
-      ui.setPerformanceStatus(`Nota congelada en ${state.frozenFrequency.toFixed(2)} Hz.`);
-    } else {
-      state.drone = false;
-      state.frozenFrequency = null;
-      ui.setPerformanceStatus("Nota liberada.");
-    }
-    ui.el.droneBtn.classList.toggle("active", state.drone);
-    ui.el.droneBtn.textContent = state.drone ? "Liberar nota" : "Congelar nota";
-  });
-  ui.el.gestureRecBtn.addEventListener("click", toggleGestureRecording);
-  ui.el.gesturePlayBtn.addEventListener("click", playGestureRecording);
-  ui.el.gestureExportBtn.addEventListener("click", exportGestureRecording);
-  ui.el.gestureImportInput.addEventListener("change", importGestureRecording);
+  // (El «Laboratorio creativo» —carácter X/Y, congelar nota y gestos— se quitó
+  // de la página: nadie lo usaba. Sus valores quedan en su estado por defecto.)
 
   // Grabación.
   ui.el.recBtn.addEventListener("click", toggleRecording);
@@ -988,6 +959,8 @@ function updateTraining(frequency, timestamp) {
   });
 }
 
+// Grabación de gestos del antiguo «Laboratorio creativo»: ya no hay botón que
+// la active, así que no hace nada (se deja para no tocar la ruta del sonido).
 function recordGestureFrame(frequency, amplitude, timestamp) {
   if (!state.gestureRecording) return;
   const elapsed = timestamp - state.gestureStart;
@@ -999,78 +972,6 @@ function recordGestureFrame(frequency, amplitude, timestamp) {
     amplitude,
     preset: state.soundPreset,
   });
-}
-
-function toggleGestureRecording() {
-  state.gestureRecording = !state.gestureRecording;
-  if (state.gestureRecording) {
-    state.gestureEvents = [];
-    state.gestureStart = performance.now() / 1000;
-  }
-  ui.el.gestureRecBtn.classList.toggle("active", state.gestureRecording);
-  ui.el.gestureRecBtn.textContent = state.gestureRecording ? "Detener gestos" : "Grabar gestos";
-  ui.el.gesturePlayBtn.disabled = state.gestureRecording || !state.gestureEvents.length;
-  ui.el.gestureExportBtn.disabled = state.gestureRecording || !state.gestureEvents.length;
-}
-
-function playGestureRecording() {
-  if (!engine || !state.gestureEvents.length || state.gesturePlaying) return;
-  state.gesturePlaying = true;
-  engine.silence("left");
-  const voice = engine.getVoice("right");
-  const startedAt = performance.now() / 1000;
-  let index = 0;
-  const tick = () => {
-    if (!state.gesturePlaying) return;
-    const elapsed = performance.now() / 1000 - startedAt;
-    while (index < state.gestureEvents.length && state.gestureEvents[index].t <= elapsed) {
-      const event = state.gestureEvents[index++];
-      if (event.preset !== state.soundPreset) {
-        state.soundPreset = event.preset;
-        engine.setSoundPreset(event.preset);
-      }
-      voice.setFrequency(event.frequency);
-      voice.setAmplitude(event.amplitude);
-    }
-    if (index < state.gestureEvents.length) requestAnimationFrame(tick);
-    else {
-      voice.setAmplitude(0);
-      state.gesturePlaying = false;
-    }
-  };
-  requestAnimationFrame(tick);
-}
-
-function exportGestureRecording() {
-  if (!state.gestureEvents.length) return;
-  const blob = new Blob([JSON.stringify({ version: 1, events: state.gestureEvents }, null, 2)], {
-    type: "application/json",
-  });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "theremin-gestos.json";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function importGestureRecording() {
-  const file = ui.el.gestureImportInput.files?.[0];
-  if (!file) return;
-  try {
-    const parsed = JSON.parse(await file.text());
-    if (!Array.isArray(parsed.events) || parsed.events.length > 18000) {
-      throw new Error("Formato o duración no válidos");
-    }
-    state.gestureEvents = parsed.events.filter((event) =>
-      Number.isFinite(event.t) && Number.isFinite(event.frequency) && Number.isFinite(event.amplitude)
-    );
-    ui.el.gesturePlayBtn.disabled = !state.gestureEvents.length;
-    ui.el.gestureExportBtn.disabled = !state.gestureEvents.length;
-    ui.setPerformanceStatus(`${state.gestureEvents.length} eventos de gesto importados.`);
-  } catch (error) {
-    ui.setPerformanceStatus(`No se pudo importar: ${error.message}`, true);
-  }
 }
 
 // --- Grabación ---------------------------------------------------------------

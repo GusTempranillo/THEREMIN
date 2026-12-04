@@ -60,8 +60,7 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 - Calibración robusta de cuatro poses (mediana de 340 ms y recorrido mínimo
   dependiente de octavas), preferencias v5 con migración desde v4, selector de cámara,
   detener/reiniciar con liberación de recursos y asociación temporal de manos.
-- Entrenamiento de cents/estabilidad/vibrato, laboratorio XY, drone y captura
-  de gestos exportable a JSON.
+- Entrenamiento de cents/estabilidad/vibrato.
 - Configuración incorpora tres enlaces-tarjeta a documentación estática e
   interactiva: `docs/manual.html`, `docs/historia.html` y
   `docs/especificaciones.html`. Comparten búsqueda, índice, progreso, impresión,
@@ -80,8 +79,8 @@ de esa conversación empeoraban el instrumento en el equipo de Gustavo), se
 recuperan uno a uno solo los cambios que no tocan el sonido ni la detección.
 Primero, la distribución: «Sonido y notas» y «Configuración interpretativa»
 son paneles plegables (`details.fold`, uno abierto a la vez) y el abierto pasa
-justo debajo de la imagen. «Biblioteca» y «Laboratorio creativo» están ocultos
-y se abren con los botones del pie. `src/layout.js` calcula la altura de la
+justo debajo de la imagen. «Lecciones guiadas» y «Biblioteca» están ocultos
+y se abren con los botones del pie («Laboratorio creativo» se quitó: ver abajo). `src/layout.js` calcula la altura de la
 imagen (y de las tarjetas de las manos, que la igualan) para que todo quepa
 sin desplazar la página en pantallas de 900 px o más; si el panel no cabe ni
 con la imagen mínima (220 px), se desplaza por dentro. Al empezar todo está
@@ -133,6 +132,13 @@ por mano (`left` y `notes`, cada mano en su registro: `getBaseMidi` devuelve
 `{ left, right }`); la barra solo se llena con las dos afinadas. En el lienzo,
 línea azul para la izquierda y verde para la derecha. «Escuchar» toca las dos
 voces a la vez o la respiración del volumen.
+
+Sin «Laboratorio creativo» (a petición de Gustavo: no se entendía para qué
+servía): se quitaron su panel, su botón del pie, sus controles (carácter X/Y,
+congelar nota, grabar/reproducir/importar/exportar gestos) y sus menciones en
+la documentación. En el motor quedan, sin uso, `setCreativeMorph` (a 0, su
+valor por defecto; nunca se guardó) y `state.drone`/`recordGestureFrame` en la
+ruta del sonido (siempre inactivos): no se tocaron para no cambiar el sonido.
 Siguiente paso acordado: inglés (con las lecciones incluidas).
 
 ## Estructura

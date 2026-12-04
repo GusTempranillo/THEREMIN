@@ -30,7 +30,7 @@
 9. Cambiar entre 1, 3,5, 5, 6 y 7 octavas; comprobar extremos y continuidad.
 10. Probar Cromática, Pentatónica, Mayor y menor con el sonido Rockmore; Libre
     debe volver inmediatamente al tono exacto sin atracción.
-11. Activar entrenamiento, XY, drone y reproducción de gestos.
+11. Activar entrenamiento y abrir una lección guiada (botón del pie).
 12. Cambiar de cámara; detener y reiniciar tres veces.
 13. Grabar 30 s, reproducir WebM, generar WAV y compartir en móvil.
 14. Mantener una sesión de 10 min observando temperatura, CPU y deriva.

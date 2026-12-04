@@ -5,8 +5,8 @@
 // - «Sonido y notas» y «Configuración interpretativa» se pliegan. Solo hay uno
 //   abierto a la vez y el abierto pasa justo debajo de la imagen; los cerrados
 //   quedan en una fila debajo.
-// - «Lecciones guiadas», «Biblioteca» y «Laboratorio creativo» están ocultos y
-//   se abren desde los botones del pie; al plegarse vuelven a ocultarse.
+// - «Lecciones guiadas» y «Biblioteca» están ocultos y se abren desde los
+//   botones del pie; al plegarse vuelven a ocultarse.
 // - Al empezar, todo está plegado. Un clic fuera de los paneles (o Escape)
 //   pliega el que esté abierto.
 // - En pantallas anchas, la altura de la imagen (y de las tarjetas de las
@@ -147,7 +147,7 @@ export class PanelLayout {
     const closed = this.folds.filter((f) => !f.open && !f.hidden);
     const closedRow = closed.length ? Math.max(...closed.map((f) => f.getBoundingClientRect().height)) + LAYOUT.gap : 0;
     const appStyle = getComputedStyle(this.app);
-    // El pie (con los botones de Biblioteca y Laboratorio) también debe verse.
+    // El pie (con los botones de Lecciones y Biblioteca) también debe verse.
     const footer = this.footer
       ? this.footer.getBoundingClientRect().height + parseFloat(getComputedStyle(this.footer).marginTop || 0) : 0;
     const extras = this.extras.reduce((sum, el) => {

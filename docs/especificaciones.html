@@ -350,8 +350,6 @@
         <p>Rockmore define ataque 12 ms y release 24 ms. Los demás usan la constante de ganancia del perfil: RCA 18 ms, Cabinet 22 ms, Sci‑Fi 45 ms, Experimental 30 ms. La configuración interpretativa puede sustituir la respuesta de la voz derecha en Clásico.</p>
         <h3>Vibrato automático</h3>
         <p>Solo Sci‑Fi lo activa: comienza después de 450 ms de sonido audible y entra con constante de 240 ms. Rockmore, RCA y Experimental dejan el vibrato íntegramente a la mano.</p>
-        <h3>Laboratorio XY</h3>
-        <p>X mezcla de 0 a 1 hacia el perfil Experimental. Y añade hasta 0,42 de reverb y 0,18 de eco sobre la base; límites finales 0,72 y 0,34 respectivamente.</p>
       </section>
 
       <section class="doc-section" id="efectos" data-search-item>
@@ -432,10 +430,10 @@
             <caption>Qué se conserva al recargar</caption>
             <thead><tr><th scope="col">Se guarda</th><th scope="col">No se guarda</th></tr></thead>
             <tbody>
-              <tr><td>Sonido, perfil, modo, escala, tónica</td><td>Posición de sliders XY</td></tr>
-              <tr><td>Reverb, cabinet, cámara, entrenamiento</td><td>Estado drone</td></tr>
-              <tr><td>Rango, octavas, inercia, volumen</td><td>Gestos en memoria</td></tr>
-              <tr><td>Calibración tono/volumen</td><td>IR externa cargada</td></tr>
+              <tr><td>Sonido, perfil, modo, escala, tónica</td><td>IR externa cargada</td></tr>
+              <tr><td>Reverb, cabinet, cámara, entrenamiento</td><td>Grabaciones de audio</td></tr>
+              <tr><td>Rango, octavas, inercia, volumen</td><td>Lección en curso</td></tr>
+              <tr><td>Calibración tono/volumen; estrellas de las lecciones</td><td>—</td></tr>
             </tbody>
           </table>
         </div>
@@ -450,7 +448,7 @@
       </section>
 
       <section class="doc-section" id="grabacion" data-search-item>
-        <h2>Grabación, WAV y datos de gestos</h2>
+        <h2>Grabación, WAV y entrenamiento</h2>
         <h3>Audio</h3>
         <ul>
           <li><code>MediaStreamDestination</code> recibe la mezcla después de efectos, limitador y master.</li>
@@ -459,8 +457,6 @@
           <li>La conversión WAV decodifica el Blob y escribe RIFF PCM entero de 16 bits con mismos canales, sample rate y número de frames.</li>
           <li>Web Share es opcional; la descarga local sigue disponible si no existe.</li>
         </ul>
-        <h3>Gestos</h3>
-        <p>El formato JSON versión 1 registra eventos <code>{t, frequency, amplitude, preset}</code>, muestreados como máximo a 30 Hz. La importación limita a 18 000 eventos. La reproducción automatiza la voz derecha con <code>requestAnimationFrame</code>.</p>
         <h3>Entrenamiento</h3>
         <ul>
           <li>Cents respecto al semitono temperado más próximo.</li>
