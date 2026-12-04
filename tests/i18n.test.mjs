@@ -20,7 +20,7 @@ const NEUTRAL = new Set([
   "English", "Español", "Cambiar a español", "Switch to English",
   "AudioWorklet no disponible; usando osciladores nativos.", "No se pudo generar WAV:",
   "El rango de tono debe cumplir 0 < mínimo < máximo.", "MediaRecorder no soportado",
-  "600 15px system-ui, sans-serif",
+  "600 15px system-ui, sans-serif", "700 8.5px system-ui, sans-serif",
 ]);
 // Nombres internos de los perfiles (no se muestran: el desplegable usa sus propios textos).
 const CONFIG_FILES = new Set(["config.js"]);

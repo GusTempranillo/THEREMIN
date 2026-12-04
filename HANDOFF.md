@@ -173,6 +173,15 @@ Documentos: `docs/manual-en.html`, `historia-en.html` y
 sus textos al `lang` de la página. En móvil, los botones de la cabecera ahora
 bajan de fila en vez de salirse de la pantalla.
 
+Teclados en los laterales (recuperados de la versión retirada, solo dibujo):
+`src/keyboard.js` (`pianoKeys(geom)`, `midiToImageY()`) calcula las teclas con
+el rango y la calibración de cada mapper (`mapperGeometry()` en `main.js`), así
+que cada tecla queda a la altura a la que suena su nota. `ui.drawKeyboard()`
+los pinta en el borde exterior (en Dúo, uno por mano; en Clásico, el de la
+derecha) e ilumina la tecla que suena (`ui.playing`, desde `updateReadout`).
+Casilla en Notas, guardada en `theremin-web:keyboards:v1` (activada por
+defecto). Test: `tests/keyboard.test.mjs`.
+
 ## Estructura
 
 ```text

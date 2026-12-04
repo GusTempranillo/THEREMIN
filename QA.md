@@ -43,7 +43,11 @@
 18. Repetir la biblioteca a 320, 375, 768, 1024 y 1440 px, zoom 200 %, teclado,
     reducción de movimiento y JavaScript desactivado. Solo las tablas pueden
     tener scroll horizontal contenido.
-19. Pulsar 🌐 English en el inicio y en la cabecera: toda la página, los avisos,
+19. Con «Teclados en los laterales» (Notas): en Dúo, un teclado a cada lado;
+    en Clásico, solo a la derecha. Cada tecla a la altura de su nota (con la
+    línea de una lección encima) y la que suena, iluminada. Quitarlos y
+    recargar: siguen quitados.
+20. Pulsar 🌐 English en el inicio y en la cabecera: toda la página, los avisos,
     las lecciones (presentación, práctica y resultado) y la calibración deben
     salir en inglés, con notas C D E; 🌐 Español lo devuelve todo. Recargar
     debe conservar el idioma. La Biblioteca debe abrir `docs/*-en.html`, y cada

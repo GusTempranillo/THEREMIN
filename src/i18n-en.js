@@ -347,4 +347,7 @@ export const EN = {
   "{hand}: baja ⬇⬇  (buscas {note})": "{hand}: go down ⬇⬇  (you want {note})",
   "estabilidad ±{n} ¢": "stability ±{n} ¢",
   "vibrato {n} Hz": "vibrato {n} Hz",
+  "Teclados": "Keyboards",
+  "Teclados en los laterales": "Side keyboards",
+  "Un piano junto a cada mano que da notas: se ilumina la tecla que suena.": "A piano next to each hand that plays notes: the key that sounds lights up.",
 };

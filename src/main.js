@@ -185,6 +185,13 @@ ui.el.soundPresetSelect.value = state.soundPreset;
 ui.el.scaleSelect.value = state.scale;
 ui.el.tonicSelect.value = String(state.tonicPc);
 ui.el.trainingChk.checked = Boolean(persistedSettings.trainingEnabled);
+// Teclados en los laterales: a la vista salvo que se hayan quitado (se guarda
+// aparte de los ajustes de sonido).
+const KEYBOARDS_KEY = "theremin-web:keyboards:v1";
+try { ui.el.keyboardsChk.checked = localStorage.getItem(KEYBOARDS_KEY) !== "off"; } catch (_) { /* sin almacenamiento */ }
+ui.el.keyboardsChk.addEventListener("change", () => {
+  try { localStorage.setItem(KEYBOARDS_KEY, ui.el.keyboardsChk.checked ? "on" : "off"); } catch (_) { /* sin almacenamiento */ }
+});
 ui.el.cabinetChk.checked = Boolean(persistedSettings.cabinetEnabled);
 ui.el.reverbRange.value = String(Math.round(persistedSettings.reverb * 10));
 ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((button) => {
@@ -401,6 +408,14 @@ function onHands(hands, frameInfo = {}) {
   // pueda introducir jitter en un dispositivo lento.
   ui.resizeCanvas();
   ui.clearOverlay();
+  // Teclados de piano en los laterales: con el rango y la calibración de cada
+  // mano que da notas (en Clásico, solo la derecha). Solo dibujo.
+  if (ui.el.keyboardsChk?.checked) {
+    if (state.mode === "duo") {
+      ui.drawKeyboard(mapperGeometry(mappers.right), "right");
+      ui.drawKeyboard(mapperGeometry(mappers.left), "left");
+    } else ui.drawKeyboard(mapperGeometry(mappers.classic), "right");
+  }
   ui.drawGuides(state.mode);
   if (hands.left) ui.drawHand("left", hands.left.landmarks, hands.left.palm);
   if (hands.right) ui.drawHand("right", hands.right.landmarks, hands.right.palm);

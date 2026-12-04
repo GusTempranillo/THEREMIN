@@ -5,7 +5,8 @@
 // la lógica de audio/visión. main.js le pasa datos ya calculados.
 // =============================================================================
 
-import { freqToNoteName, midiToFreq, noteNames } from "./scale.js";
+import { freqToMidi, freqToNoteName, midiToFreq, noteNames } from "./scale.js";
+import { pianoKeys } from "./keyboard.js";
 import { frequencyToImageY, midiName } from "./lessons.js";
 import { num, t, tx } from "./i18n.js";
 
@@ -68,6 +69,7 @@ export class UI {
       recCloseBtn: document.getElementById("recCloseBtn"),
       calibrateBtn: document.getElementById("calibrateBtn"),
       trainingChk: document.getElementById("trainingChk"),
+      keyboardsChk: document.getElementById("keyboardsChk"),
       resetSettingsBtn: document.getElementById("resetSettingsBtn"),
       cabinetChk: document.getElementById("cabinetChk"),
       cabinetIrInput: document.getElementById("cabinetIrInput"),
@@ -106,6 +108,7 @@ export class UI {
 
     this._populateTonics();
     this.guideConfig = null;
+    this.playing = { left: null, right: null }; // nota que suena en cada mano (para el teclado)
   }
 
   // Tónicas en la notación elegida (al cambiarla se reescriben sin perder la elegida).
@@ -297,6 +300,55 @@ export class UI {
     ctx.restore();
   }
 
+  // Teclado de piano en el borde exterior del lado de la mano (geom = rango y
+  // calibración de esa mano): blancas a lo ancho de la franja, negras encima
+  // (a la izquierda en pantalla), grave abajo y agudo arriba. Los Do llevan su
+  // nombre y la tecla que suena se ilumina. Solo dibujo.
+  drawKeyboard(geom, side = "right") {
+    const { white, black } = pianoKeys(geom);
+    if (!white.length) return;
+    const ctx = this.cctx, W = this.canvas.width, H = this.canvas.height;
+    const depth = Math.round(Math.min(48, Math.max(36, W * 0.05)));
+    const blackDepth = Math.round(depth * 0.55);
+    // Lienzo en espejo: la derecha de la pantalla son las x pequeñas.
+    const stripMin = side === "left" ? W - depth : 0;
+    const stripMax = stripMin + depth;
+    const freq = this.playing[side];
+    const playing = freq > 0 ? Math.round(freqToMidi(freq)) : null;
+    const rect = (key, d, back) => [back ? stripMax - d : stripMin, key.from * H, d, Math.max(1, (key.to - key.from) * H)];
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    for (const key of white) {
+      const [rx, ry, rw, rh] = rect(key, depth, false);
+      ctx.fillStyle = key.midi === playing ? "#5ee6c5" : "#f5f5f2";
+      ctx.fillRect(rx, ry, rw, rh);
+      ctx.strokeStyle = "rgba(30, 32, 38, 0.7)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
+    }
+    for (const key of black) {
+      const [rx, ry, rw, rh] = rect(key, blackDepth, true);
+      ctx.fillStyle = key.midi === playing ? "#5ee6c5" : "#17191f";
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+    // Nombre de los Do en la parte de la tecla sin negras.
+    ctx.globalAlpha = 1;
+    ctx.font = "700 8.5px system-ui, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#17191f";
+    const front = stripMin + (depth - blackDepth) / 2;
+    for (const key of white) {
+      if (!key.c) continue;
+      ctx.save();
+      ctx.translate(front, ((key.from + key.to) / 2) * H);
+      ctx.scale(-1, 1);
+      ctx.fillText(midiName(key.midi), 0, 0);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // Texto legible sobre el lienzo en espejo.
   _text(text, x, y, align, color) {
     const ctx = this.cctx;
@@ -358,6 +410,8 @@ export class UI {
   // --- Lecturas --------------------------------------------------------------
   updateReadout(side, data) {
     const r = this.readouts[side];
+    // La tecla que suena: con la mano a la vista, dando nota y con volumen.
+    this.playing[side] = data?.active && !data.volOnly && data.volume > 0.02 ? data.frequency : null;
     if (!data || !data.active) {
       r.card.classList.remove("active");
       r.state.textContent = "—";

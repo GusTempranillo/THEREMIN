@@ -63,7 +63,8 @@ en la cabecera de cada uno):
 - **Manos:** Dúo o Clásico con su explicación, calibrar, suavidad del tono y
   rapidez del volumen.
 - **Notas:** escala, tónica, notación (Do Re Mi o C D E), afinador en pantalla,
-  rango de notas y octavas; en «Avanzado», frecuencias exactas.
+  teclados en los laterales (un piano junto a cada mano que da notas, con la
+  tecla que suena iluminada), rango de notas y octavas; en «Avanzado», frecuencias exactas.
 - **Sonido:** timbre, sala (reverb) y altavoz de 1929; en «Avanzado», cargar
   una IR real.
 
