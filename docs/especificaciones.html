@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="author" content="Gustavo Pérez Tempranillo" />
   <link rel="canonical" href="https://theremin-web.vercel.app/docs/especificaciones.html" />
+  <link rel="alternate" hreflang="en" href="https://theremin-web.vercel.app/docs/especificaciones-en.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Theremin Web" />
   <meta property="og:locale" content="es_ES" />
@@ -62,6 +63,7 @@
         <a href="historia.html">Historia</a>
         <a href="especificaciones.html" aria-current="page">Especificaciones</a>
       </nav>
+      <a class="docs-lang" href="especificaciones-en.html" hreflang="en" lang="en">🌐 English</a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="docsSidebar" aria-label="Abrir índice">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
@@ -430,7 +432,7 @@
             <caption>Qué se conserva al recargar</caption>
             <thead><tr><th scope="col">Se guarda</th><th scope="col">No se guarda</th></tr></thead>
             <tbody>
-              <tr><td>Sonido, rango de notas, modo, escala, tónica, notación (<code>theremin-web:notation:v1</code>)</td><td>IR externa cargada</td></tr>
+              <tr><td>Sonido, rango de notas, modo, escala, tónica, notación (<code>theremin-web:notation:v1</code>), idioma (<code>theremin-web:lang:v1</code>)</td><td>IR externa cargada</td></tr>
               <tr><td>Sala, altavoz, cámara, afinador</td><td>Grabaciones de audio</td></tr>
               <tr><td>Rango, octavas, suavidad del tono, rapidez del volumen</td><td>Lección en curso</td></tr>
               <tr><td>Calibración tono/volumen; estrellas de las lecciones</td><td>—</td></tr>
@@ -543,7 +545,8 @@
               <tr><td><code>src/handTracking.js</code></td><td>MediaPipe, cámara, landmarks, asociación y FPS.</td></tr>
               <tr><td><code>src/oneEuro.js</code></td><td>Filtro adaptativo de posición, apertura y velocidad.</td></tr>
               <tr><td><code>src/mapping.js</code></td><td>Normalización vertical, ecuación logarítmica y pinza.</td></tr>
-              <tr><td><code>src/scale.js</code></td><td>Temperamento igual, nombres españoles y atracción dinámica.</td></tr>
+              <tr><td><code>src/scale.js</code></td><td>Temperamento igual, nombres latinos o anglosajones y atracción dinámica.</td></tr>
+              <tr><td><code>src/i18n.js</code>, <code>src/i18n-en.js</code></td><td>Idioma de la interfaz (español o inglés) y diccionario inglés.</td></tr>
               <tr><td><code>src/pitchTrajectory.js</code></td><td>Estimación de frame y automatización continua compatible.</td></tr>
               <tr><td><code>src/theremin-worklet.js</code></td><td>Fuente aditiva a-rate, perfiles y antialias gradual.</td></tr>
               <tr><td><code>src/thereminVoice.js</code></td><td>Fallback, filtros, saturación, VCA y vibrato.</td></tr>

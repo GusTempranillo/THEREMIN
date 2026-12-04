@@ -17,6 +17,8 @@ import { UI } from "./ui.js";
 import { PanelLayout } from "./layout.js";
 import { LessonCoach } from "./coach.js";
 import { lessonBaseMidi, loadLessonProgress, saveLessonProgress } from "./lessons.js";
+// «tr» y no «t»: en este archivo «t» es el tiempo de cada fotograma.
+import { getLanguage, initLanguage, num, onLanguageChange, setLanguage, t as tr } from "./i18n.js";
 import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js";
 import {
   DEFAULT_PERFORMANCE_PRESET,
@@ -73,7 +75,17 @@ const MODE_HINTS = {
 };
 // Notación de las notas (Do Re Mi o C D E), guardada aparte de los ajustes de sonido.
 const NOTATION_KEY = "theremin-web:notation:v1";
-try { setNotation(localStorage.getItem(NOTATION_KEY) ?? "latin"); } catch (_) { /* sin almacenamiento */ }
+// Idioma de la interfaz: español por defecto; inglés con el botón 🌐 (o
+// ?lang=en en la dirección). Traduce ya los textos fijos de la página. Al
+// cambiar de idioma la notación pasa a la habitual (Do Re Mi / C D E); luego
+// se puede elegir la otra en «Notas».
+const languageStart = initLanguage();
+try {
+  const savedNotation = localStorage.getItem(NOTATION_KEY);
+  setNotation(languageStart.changed || !savedNotation
+    ? (languageStart.lang === "en" ? "english" : "latin") : savedNotation);
+  if (languageStart.changed) localStorage.setItem(NOTATION_KEY, getNotation());
+} catch (_) { /* sin almacenamiento */ }
 
 const ui = new UI();
 
@@ -150,6 +162,25 @@ ui.setPerformancePanel(
   state.performancePreset,
   PERFORMANCE_PRESETS[state.performancePreset]
 );
+document.title = tr("Theremin Web — cámara + Web Audio");
+renderLanguageButtons();
+for (const button of [ui.el.langBtn, ui.el.startLangBtn]) {
+  button?.addEventListener("click", () => setLanguage(getLanguage() === "en" ? "es" : "en"));
+}
+onLanguageChange((lang) => {
+  setNotation(lang === "en" ? "english" : "latin");
+  try { localStorage.setItem(NOTATION_KEY, getNotation()); } catch (_) { /* sin almacenamiento */ }
+  ui.refreshNotation();
+  ui.el.tonicSelect.value = String(state.tonicPc);
+  document.title = tr("Theremin Web — cámara + Web Audio");
+  renderLanguageButtons();
+  ui.el.performanceDescription.textContent = tr(PERFORMANCE_PRESETS[state.performancePreset]?.description ?? "");
+  syncOctaveControlFromFrequencies();
+  ui.setPerformanceStatus("");
+  if (calibrationStep >= 0) updateCalibrationDialog();
+  coach.refreshTexts();
+  updateContextualUi();
+});
 ui.el.soundPresetSelect.value = state.soundPreset;
 ui.el.scaleSelect.value = state.scale;
 ui.el.tonicSelect.value = String(state.tonicPc);
@@ -241,34 +272,38 @@ async function onStart() {
     tracking = null;
     await engine?.close();
     engine = null;
-    ui.setStartStatus(
-      startupErrorMessage(err),
-      true
-    );
+    const message = startupErrorMessage(err);
+    ui.setStartStatus(message.text, true, message.params);
     ui.setSessionStatus("No se pudo iniciar la sesión", true);
     ui.el.startBtn.disabled = false;
   }
 }
 
+// Texto en español (y sus parámetros) para mostrarlo traducido.
 function startupErrorMessage(error) {
+  const text = (s, params) => ({ text: s, params });
   switch (error?.name) {
     case "NotAllowedError":
-      return "El navegador ha bloqueado la cámara. Permítela para este sitio y recarga.";
+      return text("El navegador ha bloqueado la cámara. Permítela para este sitio y recarga.");
     case "NotFoundError":
-      return "No se ha encontrado ninguna webcam disponible.";
+      return text("No se ha encontrado ninguna webcam disponible.");
     case "NotReadableError":
-      return "La webcam está ocupada por otra aplicación o no responde.";
+      return text("La webcam está ocupada por otra aplicación o no responde.");
     case "OverconstrainedError":
-      return "La webcam no admite la configuración solicitada.";
+      return text("La webcam no admite la configuración solicitada.");
     case "SecurityError":
-      return "El navegador no permite usar la webcam desde este sitio.";
+      return text("El navegador no permite usar la webcam desde este sitio.");
     case "TimeoutError":
-      return error.message;
-    default:
-      if (error?.message?.startsWith("MediaPipe")) return error.message;
+      return text(error.message);
+    default: {
+      // El aviso de HTTP lleva un número: se traduce con su parámetro.
+      const http = /^El modelo de manos no responde \(HTTP (\d+)\)\.$/.exec(error?.message ?? "");
+      if (http) return text("El modelo de manos no responde (HTTP {status}).", { status: http[1] });
+      if (error?.message?.startsWith("MediaPipe")) return text(error.message);
       return error?.message
-        ? `No se pudo iniciar la cámara: ${error.message}`
-        : "No se pudo iniciar la cámara. Comprueba HTTPS y los permisos del sitio.";
+        ? text("No se pudo iniciar la cámara: {msg}", { msg: tr(error.message) })
+        : text("No se pudo iniciar la cámara. Comprueba HTTPS y los permisos del sitio.");
+    }
   }
 }
 
@@ -316,9 +351,9 @@ async function restartApp() {
 }
 
 async function restartSession() {
-  const shouldResetSettings = window.confirm(
+  const shouldResetSettings = window.confirm(tr(
     "¿También quieres restablecer los ajustes predeterminados?\n\nAceptar: reiniciar y restablecer ajustes.\nCancelar: reiniciar solo la sesión."
-  );
+  ));
   if (shouldResetSettings) {
     resetSettings();
     window.location.reload();
@@ -487,7 +522,7 @@ function processClassic(hands, t, dt) {
       active: true, frequency: 0, volume, yNorm: lm.yNorm, volOnly: true,
     });
     ui.readouts.left.note.textContent = "VOL";
-    ui.readouts.left.freq.textContent = "control de volumen";
+    ui.readouts.left.freq.textContent = tr("control de volumen");
   } else if (leftAvailability === "expired") {
     mappers.left.reset();
     ui.updateReadout("left", { active: false });
@@ -698,14 +733,14 @@ function wireControls() {
     state.performancePreset = key;
     const preset = PERFORMANCE_PRESETS[key];
     if (key !== "custom") ui.setPerformancePanel(key, preset);
-    else ui.el.performanceDescription.textContent = preset.description;
+    else ui.el.performanceDescription.textContent = tr(preset.description);
     applyPerformanceConfig(true);
   });
 
   const applyCustomPerformance = () => {
     state.performancePreset = "custom";
     ui.el.performancePresetSelect.value = "custom";
-    ui.el.performanceDescription.textContent = PERFORMANCE_PRESETS.custom.description;
+    ui.el.performanceDescription.textContent = tr(PERFORMANCE_PRESETS.custom.description);
     applyPerformanceConfig(true);
   };
   const applyFrequencyEdit = () => {
@@ -747,7 +782,7 @@ function wireControls() {
     persistCurrentSettings();
   });
   ui.el.resetSettingsBtn.addEventListener("click", () => {
-    if (!window.confirm("¿Volver a los ajustes iniciales? Se perderán el sonido, el rango y la calibración que tengas guardados.")) return;
+    if (!window.confirm(tr("¿Volver a los ajustes iniciales? Se perderán el sonido, el rango y la calibración que tengas guardados."))) return;
     resetSettings();
     window.location.reload();
   });
@@ -763,12 +798,12 @@ function wireControls() {
     if (!file || !engine) return;
     try {
       const info = await engine.loadCabinetImpulse(await file.arrayBuffer());
-      ui.setPerformanceStatus(`IR cargada: ${info.duration.toFixed(2)} s · ${info.channels} canal(es)`);
+      ui.setPerformanceStatus(tr("IR cargada: {s} s · {n} canal(es)", { s: num(info.duration, 2), n: info.channels }));
       ui.el.cabinetChk.checked = true;
       persistedSettings.cabinetEnabled = true;
       engine.setCabinetEnabled(true);
     } catch (error) {
-      ui.setPerformanceStatus(`No se pudo cargar la IR: ${error.message}`, true);
+      ui.setPerformanceStatus(tr("No se pudo cargar la IR: {msg}", { msg: error.message }), true);
     }
   });
 
@@ -794,7 +829,7 @@ function applyPerformanceConfig(showStatus = true) {
     || minHz < 16 || maxHz > 5000 || maxHz <= minHz * 1.05
   ) {
     ui.setPerformanceStatus(
-      "Rango no válido: mínimo ≥ 16 Hz, máximo ≤ 5000 Hz y máximo mayor que mínimo.",
+      tr("Rango no válido: mínimo ≥ 16 Hz, máximo ≤ 5000 Hz y máximo mayor que mínimo."),
       true
     );
     return false;
@@ -821,9 +856,9 @@ function applyPerformanceConfig(showStatus = true) {
 
   if (showStatus) {
     const octaves = Math.log2(maxHz / minHz);
-    ui.setPerformanceStatus(
-      `${freqToNoteName(minHz)}–${freqToNoteName(maxHz)} · ${octaves.toFixed(2)} octavas · campo vertical continuo`
-    );
+    ui.setPerformanceStatus(tr("{min}–{max} · {n} octavas · campo vertical continuo", {
+      min: freqToNoteName(minHz), max: freqToNoteName(maxHz), n: num(octaves, 2),
+    }));
   } else ui.setPerformanceStatus("");
   if (showStatus) persistCurrentSettings();
   return true;
@@ -839,7 +874,7 @@ function syncOctaveControlFromFrequencies() {
   const octaves = Math.log2(maxHz / minHz);
   const sliderOctaves = Math.min(7, Math.max(1, Math.round(octaves * 2) / 2));
   ui.el.octaveSpanRange.value = String(sliderOctaves);
-  ui.el.octaveSpanValue.textContent = `${octaves.toFixed(1).replace(".", ",")} oct`;
+  ui.el.octaveSpanValue.textContent = `${num(octaves, 1)} oct`;
 }
 
 function persistCurrentSettings() {
@@ -873,15 +908,15 @@ function updateContextualUi() {
   const soundOption = ui.el.soundPresetSelect.options[ui.el.soundPresetSelect.selectedIndex];
   const scaleLabel = ui.el.scaleSelect.options[ui.el.scaleSelect.selectedIndex]?.textContent ?? "Libre";
   const tonic = noteNames()[state.tonicPc] ?? "";
-  const range = duo ? "registros fijos" : `${Number(ui.el.pitchMinHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMinHz.value)) : ""}–${Number(ui.el.pitchMaxHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMaxHz.value)) : ""}`;
+  const range = duo ? tr("registros fijos") : `${Number(ui.el.pitchMinHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMinHz.value)) : ""}–${Number(ui.el.pitchMaxHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMaxHz.value)) : ""}`;
   ui.setSummaries({
-    sound: `${soundOption?.textContent ?? ""} · sala ${ui.el.reverbRange.value}${ui.el.cabinetChk.checked ? " · altavoz 1929" : ""}`,
+    sound: `${soundOption?.textContent ?? ""} · ${tr("sala {n}", { n: ui.el.reverbRange.value })}${ui.el.cabinetChk.checked ? ` · ${tr("altavoz 1929")}` : ""}`,
     notes: `${scaleLabel} · ${tonic} · ${range}`,
-    hands: duo ? "Dúo · pellizco = volumen" : "Clásico · izquierda = volumen",
+    hands: tr(duo ? "Dúo · pellizco = volumen" : "Clásico · izquierda = volumen"),
   });
   if (ui.el.soundHint) ui.el.soundHint.textContent = soundOption?.title ?? "";
-  if (ui.el.scaleHint) ui.el.scaleHint.textContent = SCALE_HINTS[state.scale] ?? "";
-  if (ui.el.modeHint) ui.el.modeHint.textContent = MODE_HINTS[duo ? "duo" : "classic"];
+  if (ui.el.scaleHint) ui.el.scaleHint.textContent = tr(SCALE_HINTS[state.scale] ?? "");
+  if (ui.el.modeHint) ui.el.modeHint.textContent = tr(MODE_HINTS[duo ? "duo" : "classic"]);
   ui.el.notationToggle?.querySelectorAll(".seg-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.notation === getNotation());
   });
@@ -889,6 +924,17 @@ function updateContextualUi() {
     block.classList.toggle("is-off", duo);
     block.querySelectorAll("input, select, button").forEach((el) => { el.disabled = duo; });
   });
+}
+
+// Botón 🌐: muestra el otro idioma (en ese idioma).
+function renderLanguageButtons() {
+  const english = getLanguage() === "en";
+  for (const button of [ui.el.langBtn, ui.el.startLangBtn]) {
+    if (!button) continue;
+    button.textContent = english ? "Español" : "English";
+    button.lang = english ? "es" : "en";
+    button.setAttribute("aria-label", english ? "Cambiar a español" : "Switch to English");
+  }
 }
 
 const CALIBRATION_STEPS = [
@@ -910,7 +956,7 @@ function startCalibration() {
 
 function updateCalibrationDialog() {
   const step = CALIBRATION_STEPS[calibrationStep];
-  ui.el.calibrationInstruction.textContent = step?.text ?? "Calibración completada.";
+  ui.el.calibrationInstruction.textContent = tr(step?.text ?? "Calibración completada.");
   ui.el.calibrationProgress.textContent = `${calibrationStep + 1} / ${CALIBRATION_STEPS.length}`;
 }
 
@@ -920,7 +966,7 @@ async function captureCalibrationStep() {
   const stepIndex = calibrationStep;
   calibrationCaptureBusy = true;
   ui.el.calibrationCaptureBtn.disabled = true;
-  ui.el.calibrationProgress.textContent = "Midiendo posición estable…";
+  ui.el.calibrationProgress.textContent = tr("Midiendo posición estable…");
 
   const samples = [];
   const startedAt = performance.now();
@@ -937,7 +983,7 @@ async function captureCalibrationStep() {
   ui.el.calibrationCaptureBtn.disabled = false;
   if (calibrationStep !== stepIndex || !ui.el.calibrationDialog.open) return;
   if (samples.length < 6) {
-    ui.el.calibrationProgress.textContent = `No se detecta la mano ${step.hand === "right" ? "derecha" : "izquierda"}.`;
+    ui.el.calibrationProgress.textContent = tr(step.hand === "right" ? "No se detecta la mano derecha." : "No se detecta la mano izquierda.");
     return;
   }
   samples.sort((a, b) => a - b);
@@ -955,15 +1001,17 @@ async function captureCalibrationStep() {
   if (Math.abs(calibrationValues.pitchHigh - calibrationValues.pitchLow) < minimumPitchSpan) {
     calibrationStep = 0;
     calibrationValues = {};
-    ui.el.calibrationInstruction.textContent = CALIBRATION_STEPS[0].text;
-    ui.el.calibrationProgress.textContent = `El recorrido de tono es demasiado corto para ${octaves.toFixed(1)} octavas. Usa al menos el ${Math.round(minimumPitchSpan * 100)} % de la altura.`;
+    ui.el.calibrationInstruction.textContent = tr(CALIBRATION_STEPS[0].text);
+    ui.el.calibrationProgress.textContent = tr("El recorrido de tono es demasiado corto para {n} octavas. Usa al menos el {p} % de la altura.", {
+      n: num(octaves, 1), p: Math.round(minimumPitchSpan * 100),
+    });
     return;
   }
   if (Math.abs(calibrationValues.volumeLoud - calibrationValues.volumeSilent) < 0.12) {
     calibrationStep = 0;
     calibrationValues = {};
-    ui.el.calibrationInstruction.textContent = CALIBRATION_STEPS[0].text;
-    ui.el.calibrationProgress.textContent = "Las posiciones de volumen están demasiado próximas. Repite con un recorrido mayor.";
+    ui.el.calibrationInstruction.textContent = tr(CALIBRATION_STEPS[0].text);
+    ui.el.calibrationProgress.textContent = tr("Las posiciones de volumen están demasiado próximas. Repite con un recorrido mayor.");
     return;
   }
   persistedSettings.pitch.inputLow = calibrationValues.pitchLow;

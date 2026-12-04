@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="Gustavo Pérez Tempranillo" />
+  <link rel="canonical" href="https://theremin-web.vercel.app/docs/manual-en.html" />
+  <link rel="alternate" hreflang="es" href="https://theremin-web.vercel.app/docs/manual.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Theremin Web" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:url" content="https://theremin-web.vercel.app/docs/manual-en.html" />
+  <meta property="og:title" content="User manual · Theremin Web" />
+  <meta property="og:description" content="Complete, interactive Theremin Web manual: preparation, settings, performance, experimentation, recording and troubleshooting." />
+  <meta property="og:image" content="https://theremin-web.vercel.app/og-gustavo.jpg" />
+  <meta property="og:image:secure_url" content="https://theremin-web.vercel.app/og-gustavo.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Theremin Web, created by Gustavo Pérez Tempranillo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="User manual · Theremin Web" />
+  <meta name="twitter:description" content="Complete, interactive Theremin Web manual: preparation, settings, performance, experimentation, recording and troubleshooting." />
+  <meta name="twitter:image" content="https://theremin-web.vercel.app/og-gustavo.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "User manual · Theremin Web",
+    "description": "Complete, interactive Theremin Web manual: preparation, settings, performance, experimentation, recording and troubleshooting.",
+    "url": "https://theremin-web.vercel.app/docs/manual-en.html",
+    "inLanguage": "en",
+    "image": "https://theremin-web.vercel.app/og-gustavo.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "Gustavo Pérez Tempranillo"
+    },
+    "isPartOf": {
+      "@type": "WebApplication",
+      "name": "Theremin Web",
+      "url": "https://theremin-web.vercel.app/"
+    }
+  }
+  </script>
+  <meta name="description" content="Complete, interactive Theremin Web manual: preparation, settings, performance, experimentation, recording and troubleshooting." />
+  <meta name="theme-color" content="#071011" />
+  <title>User manual · Theremin Web</title>
+  <link rel="stylesheet" href="docs.css" />
+  <script src="docs.js" defer></script>
+</head>
+<body data-document="manual">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+
+  <header class="docs-header">
+    <div class="docs-header__inner">
+      <a class="docs-brand" href="../index.html?lang=en" aria-label="Back to Theremin Web">
+        <span class="docs-brand__mark" aria-hidden="true">TW</span>
+        <span class="docs-brand__text">Theremin Web · Documentation</span>
+      </a>
+      <nav class="docs-switcher" aria-label="Document collection">
+        <a href="manual-en.html" aria-current="page">Manual</a>
+        <a href="historia-en.html">History</a>
+        <a href="especificaciones-en.html">Specifications</a>
+      </nav>
+      <a class="docs-lang" href="manual.html" hreflang="es" lang="es">🌐 Español</a>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="docsSidebar" aria-label="Open contents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="docs-sidebar" id="docsSidebar" aria-label="Contents and search">
+      <div class="docs-search">
+        <label for="docSearch">Search the manual</label>
+        <input id="docSearch" type="search" data-doc-search placeholder="E.g. calibrate, vibrato…" autocomplete="off" />
+        <div class="search-results" data-search-results role="status" aria-live="polite" hidden></div>
+      </div>
+      <p class="toc-label">On this page</p>
+      <nav class="toc" aria-label="Manual contents">
+        <a href="#primer-sonido">First sound</a>
+        <a href="#preparar-espacio">Preparing the space</a>
+        <a href="#lenguaje-gestual">Gesture language</a>
+        <a href="#controles">All the controls</a>
+        <a href="#sonidos-rangos">Sounds and ranges</a>
+        <a href="#calibracion">Calibration</a>
+        <a href="#interpretacion">Playing technique</a>
+        <a href="#practica">Practice routes</a>
+        <a href="#grabacion">Recording and files</a>
+        <a href="#problemas">Troubleshooting</a>
+        <a href="#privacidad">Privacy and accessibility</a>
+        <a href="#referencia">Quick reference</a>
+      </nav>
+      <div class="sidebar-tools">
+        <button type="button" data-print>Print / PDF</button>
+      </div>
+    </aside>
+
+    <main class="docs-main" id="contenido">
+      <header class="docs-hero">
+        <p class="eyebrow">Document 01 · User manual</p>
+        <h1>From the first gesture to performance</h1>
+        <p class="hero-lede">
+          A practical guide to turning the camera into a continuous musical field: setup,
+          calibration, articulation, tuning, historical presets, experimentation and capture.
+          You don't need to know about synthesis, but it does help to listen carefully and move with intent.
+        </p>
+        <div class="hero-meta" aria-label="Document summary">
+          <span>Guided reading</span><span>Concert tips</span><span>Experimental recipes</span><span>Troubleshooting</span>
+        </div>
+      </header>
+
+      <nav class="chapter-map" aria-label="Manual shortcuts">
+        <a href="#primer-sonido"><small>01 · Start</small><strong>Make a sound in under two minutes</strong></a>
+        <a href="#interpretacion"><small>02 · Technique</small><strong>Glissando, vibrato and articulation</strong></a>
+        <a href="#sonidos-rangos"><small>03 · Character</small><strong>Choosing timbre, range and scale</strong></a>
+        <a href="#practica"><small>04 · Practice</small><strong>Practice routes by profile</strong></a>
+        <a href="#grabacion"><small>05 · Capture</small><strong>Record, export and share</strong></a>
+        <a href="#problemas"><small>06 · Help</small><strong>Diagnosis by symptom</strong></a>
+      </nav>
+
+      <section class="doc-section" id="primer-sonido" data-search-item>
+        <h2>First sound: the essential path</h2>
+        <p class="lead">
+          Theremin Web opens ready to play with two hands: Duo mode,
+          Major scale and the modern Science fiction sound.
+          The app needs an initial click because the browser protects the camera and audio.
+        </p>
+        <ol class="steps">
+          <li><strong>Open the app over HTTPS or on localhost.</strong> Press <em>START</em> and allow camera access. It never asks for the microphone.</li>
+          <li><strong>Come in with your hands out of shot.</strong> Let the FPS indicator settle and check that the right camera is selected.</li>
+          <li><strong>Show your right hand first.</strong> Move it slowly from bottom to top: down is low, up is high. In Free there are no notes or steps between the two extremes.</li>
+          <li><strong>Add your left hand.</strong> Lower it to close the volume and raise it to open it. Separate attack, note and release as if you were handling an invisible bow.</li>
+          <li><strong>Adjust the space, not your body.</strong> If six octaves feel too sensitive, choose “Comfortable webcam” or calibrate a wider area before forcing small movements.</li>
+        </ol>
+        <div class="callout">
+          <strong>Key idea</strong>
+          <p>The right hand decides <em>which frequency</em> sounds; the left hand decides <em>when and with what phrasing</em>. Rehearse both tasks separately before coordinating them.</p>
+        </div>
+        <h3>30-second checklist</h3>
+        <div class="checklist" aria-label="Quick preparation">
+          <label><input type="checkbox" data-practice-check /> <span>Even light from the front; no bright window behind you.</span></label>
+          <label><input type="checkbox" data-practice-check /> <span>Body, forearms and both hands fit fully in the picture.</span></label>
+          <label><input type="checkbox" data-practice-check /> <span>Correct audio output and a moderate physical volume.</span></label>
+          <label><input type="checkbox" data-practice-check /> <span>Free scale and the Full concert profile for classic behaviour.</span></label>
+          <label><input type="checkbox" data-practice-check /> <span>Loose shoulders, neutral wrists and room to move without obstacles.</span></label>
+        </div>
+        <output class="checklist-status" data-checklist-output aria-live="polite">0/5 ready</output>
+      </section>
+
+      <section class="doc-section" id="preparar-espacio" data-search-item>
+        <h2>Preparing the space and the camera</h2>
+        <div class="card-grid">
+          <article class="info-card">
+            <span class="info-card__number" aria-hidden="true">L</span>
+            <h3>Light</h3>
+            <p>Use a broad light source in front of you. Avoid backlight, flicker from cheap lamps and hard shadows on your fingers. Skin doesn't need a green screen, but it does need stable contrast.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__number" aria-hidden="true">C</span>
+            <h3>Framing</h3>
+            <p>Place the camera roughly at chest or shoulder height. Leave room above and below: that vertical travel is your pitch “antenna”.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__number" aria-hidden="true">S</span>
+            <h3>Sound</h3>
+            <p>Wired headphones reduce delay; monitors or speakers with good bass let you hear C1 better. Many laptops cannot reproduce 32.7 Hz with any authority.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-card__number" aria-hidden="true">P</span>
+            <h3>Posture</h3>
+            <p>Stand far enough back not to reach the edges of the picture. Keep your right elbow steady and let the forearm make the large changes; save small movements for tuning and vibrato.</p>
+          </article>
+        </div>
+        <h3>What affects tracking</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Visual conditions and recommended response</caption>
+            <thead><tr><th scope="col">Situation</th><th scope="col">Symptom</th><th scope="col">Fix</th></tr></thead>
+            <tbody>
+              <tr><td>Hands cross or cover each other</td><td>One hand briefly disappears</td><td>Keep them on separate planes and heights; the app keeps their roles, but no camera can see through the other hand.</td></tr>
+              <tr><td>Background very similar to skin</td><td>Unstable landmarks</td><td>Change the angle or add a soft side light.</td></tr>
+              <tr><td>Low light</td><td>Low FPS and blurry motion</td><td>Add real light before raising automatic exposure.</td></tr>
+              <tr><td>Hand next to the edge</td><td>Pitch sticks to the extreme</td><td>Calibrate an inner area and avoid leaving the frame.</td></tr>
+              <tr><td>Bluetooth</td><td>The note arrives late</td><td>Try a cable or the built-in speaker to separate audio latency from visual latency.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warning">
+          <strong>Hearing safety</strong>
+          <p>Start with a low physical volume. An accidental gesture can sweep several octaves; the limiter protects against technical peaks, it does not replace a sensible listening level.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="lenguaje-gestual" data-search-item>
+        <h2>The gesture language</h2>
+        <p>The image is mirrored so it behaves like a mirror, but the engine keeps each role by spatial trajectory. The horizontal axis helps identify the hands; <strong>it does not change the pitch</strong>.</p>
+        <div class="card-grid three">
+          <article class="info-card">
+            <h3>Classic · right</h3>
+            <p>The centre of the palm controls frequency. Up = high; down = low. The relationship is logarithmic: the same visual distance equals the same musical interval.</p>
+          </article>
+          <article class="info-card">
+            <h3>Classic · left</h3>
+            <p>Height controls gain. Bring it to the calibrated silence zone to cut and to the forte zone to open. It is the functional equivalent of the volume antenna.</p>
+          </article>
+          <article class="info-card">
+            <h3>Duo · both hands</h3>
+            <p>Each palm controls a voice and the thumb–index distance sets its volume. Left: C2–C4; right: C4–C6.</p>
+          </article>
+        </div>
+        <h3>Musical gestures</h3>
+        <dl>
+          <dt><strong>Glissando</strong></dt><dd>Continuous vertical movement. In Free it passes through every frequency in between.</dd>
+          <dt><strong>Portamento</strong></dt><dd>A deliberately slow glissando between two notes. “Pitch smoothness” (Hands, in Classic) lengthens the link, but does not create the continuity: the bridge between frames is always active.</dd>
+          <dt><strong>Vibrato</strong></dt><dd>A small, regular vertical oscillation around the tuning centre. Rockmore adds no automatic vibrato.</dd>
+          <dt><strong>Legato</strong></dt><dd>Keep the volume open while the right hand connects pitches.</dd>
+          <dt><strong>Staccato</strong></dt><dd>Close and open quickly with the left hand without moving the right hand off its note.</dd>
+          <dt><strong>Dynamics</strong></dt><dd>Shape each attack and release with the left hand; avoid leaving the volume permanently at maximum.</dd>
+        </dl>
+        <div class="callout">
+          <strong>Difference from a physical antenna</strong>
+          <p>A classic theremin measures capacitance and responds mainly to the hand–antenna distance. Theremin Web measures the palm with a camera and translates its height. The musical grammar —a continuous field, two independent hands and no frets— is preserved; the physical mechanism is not.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="controles" data-search-item>
+        <h2>All the app's controls</h2>
+        <h3>Top bar</h3>
+        <ul>
+          <li><strong>Camera:</strong> switches device. The engine silences before the switch and re-associates the hands.</li>
+          <li><strong>Record:</strong> captures only the synthesised mix. Press once to start and again to finish; the result (player and WAV) appears in a box below the header, which closes with ✕.</li>
+          <li><strong>Restart:</strong> rebuilds the session, camera and audio while keeping your saved settings.</li>
+          <li><strong>Stop:</strong> releases the camera, AudioContext and timers; returns to the start screen.</li>
+          <li><strong>🌐 English / Español:</strong> switches the language of the whole app, the lessons and the Library. Note names switch to C D E (or Do Re Mi); you can change them afterwards in Notes.</li>
+          <li><strong>FPS / latency:</strong> FPS is a tracking average. The latency shown is the Web Audio output latency reported by the browser, not the whole camera→sound path.</li>
+        </ul>
+        <h3>Panels: Hands · Notes · Sound</h3>
+        <p>Below the image there are three folding panels; only one is open at a time and each shows a summary of its settings in its header. Anything that only works in Classic mode is greyed out in Duo, with a notice.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>What each panel contains</caption>
+            <thead><tr><th scope="col">Control</th><th scope="col">What it changes</th><th scope="col">When to use it</th></tr></thead>
+            <tbody>
+              <tr><td>Hands · Mode</td><td>Duo: two voices, pinch = volume. Classic: right = pitch, left = volume.</td><td>Classic for repertoire; Duo for counterpoint and textures.</td></tr>
+              <tr><td>Notes · Scale</td><td>Free, or a gentle pull towards notes when the hand stops.</td><td>Free for authentic theremin; scales for tonal support.</td></tr>
+              <tr><td>Notes · Tonic</td><td>Shifts Major, minor and Pentatonic.</td><td>Has no effect on Free; in Chromatic all notes remain available.</td></tr>
+              <tr><td>Notes · Notation</td><td>Latin (Do Re Mi) or English (C D E) note names across the app and the lessons.</td><td>Depending on how you read music.</td></tr>
+              <tr><td>Notes · Tuner</td><td>Shows cents, stability and vibrato below the image.</td><td>To practise intonation.</td></tr>
+              <tr><td>Sound · Timbre</td><td>Source, filters, automatic vibrato, speaker, reverb and base echo.</td><td>Changes the character without changing the tuning.</td></tr>
+              <tr><td>Sound · Room</td><td>Amount sent to the synthetic room (reverb).</td><td>A little for an intimate concert; more for soundscapes, less for a dry studio.</td></tr>
+              <tr><td>Sound · Speaker</td><td>Turns on the historic 1929 speaker. Under “Advanced” you can load a real IR.</td><td>For an older, darker colour.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Classic mode only</h3>
+        <p>In Duo each hand has its own fixed register (left C2–C4, right C4–C6), so these settings are greyed out.</p>
+        <ul>
+          <li><strong>Note range</strong> (Notes): combines range and response times; editing a value switches to Custom.</li>
+          <li><strong>Octaves</strong> (Notes): from 1 to 7 in half-octave steps; the −/+ buttons keep the low end and recalculate the top.</li>
+          <li><strong>Advanced: exact frequencies</strong> (Notes): limits between 16 and 5000 Hz, with a valid gap.</li>
+          <li><strong>Calibrate</strong> (Hands): four poses to fit the field to your camera.</li>
+          <li><strong>Pitch smoothness</strong> (Hands): 3–100 ms. Raising it makes movement more floating; it does not quantise.</li>
+          <li><strong>Volume speed</strong> (Hands): 5–150 ms. Less = fast attacks; more = rounded phrasing.</li>
+        </ul>
+        <h3>Footer</h3>
+        <ul>
+          <li><strong>Guided lessons</strong> and <strong>Library</strong> open with their buttons.</li>
+          <li><strong>Reset settings:</strong> asks for confirmation; clears saved preferences and calibration, not files you have already downloaded.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="sonidos-rangos" data-search-item>
+        <h2>Sounds, scales and range</h2>
+        <h3>Sound presets</h3>
+        <div class="card-grid">
+          <article class="info-card"><h3>Rockmore · default</h3><p>Vocal centre, rich bass, progressively purer treble, cabinet and a 12 % room. No automatic vibrato: the gesture keeps the expressiveness.</p></article>
+          <article class="info-card"><h3>Direct RCA/Rockmore</h3><p>The same historical family with no cabinet by default and minimal ambience. Useful for hearing the engine before the loudspeaker colouring.</p></article>
+          <article class="info-card"><h3>RCA + Cabinet 1929</h3><p>Filters, saturation and compression model the amplifier, loudspeaker and cabinet. It is an approximation, not a measurement of a specific RCA 106.</p></article>
+          <article class="info-card"><h3>Modern science fiction</h3><p>Bright pulse, delayed automatic vibrato of 5.8 Hz / 34 cents, hall and echo. It evokes the film tradition, not Rockmore’s concert playing.</p></article>
+          <article class="info-card"><h3>Prismatic orbit</h3><p>Discontinuous partials, a 3:2 fifth, a slightly stretched octave, slow movement and a 243 ms echo. Designed for discovery, not imitation.</p></article>
+        </div>
+        <h3>Playing profiles</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Ranges configured in Classic mode</caption>
+            <thead><tr><th scope="col">Profile</th><th scope="col">Range</th><th scope="col">Span</th><th scope="col">Pitch / volume</th></tr></thead>
+            <tbody>
+              <tr><td>Full concert</td><td>32.703–2093.005 Hz</td><td>C1–C7 · 6 oct</td><td>10 / 18 ms</td></tr>
+              <tr><td>RCA 1929</td><td>123.47–1396.91 Hz</td><td>B2–F6 · ≈3.5 oct</td><td>14 / 55 ms</td></tr>
+              <tr><td>Stable Rockmore</td><td>65.41–2093 Hz</td><td>C2–C7 · 5 oct</td><td>10 / 18 ms</td></tr>
+              <tr><td>Comfortable webcam</td><td>130.81–1046.5 Hz</td><td>C3–C6 · 3 oct</td><td>24 / 35 ms</td></tr>
+              <tr><td>Custom</td><td>16–5000 Hz allowed</td><td>1–7 oct on the slider</td><td>3–100 / 5–150 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Free versus scales</h3>
+        <p><strong>Free</strong> applies a mathematical identity: the mapped frequency goes to the engine with no MIDI rounding. Chromatic, Pentatonic, Major and minor keep the glissando while moving and gradually pull towards a matching note as the speed drops.</p>
+        <div class="callout warning">
+          <strong>Don't confuse assistance with frets</strong>
+          <p>A scale does not turn the instrument into a keyboard. The pull depends on speed and takes time to settle; if you need an absolutely continuous sweep, go back to Free.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="calibracion" data-search-item>
+        <h2>Four-pose calibration</h2>
+        <p class="lead">Calibration adapts the camera field to your real posture. It does not change the timbre or the chosen frequencies: it defines which visual zones represent each extreme.</p>
+        <ol class="steps">
+          <li><strong>Low.</strong> Place your right hand at the lowest point you can comfortably repeat and keep it still during the capture.</li>
+          <li><strong>High.</strong> Bring it to the high point without lifting your shoulder or leaving the frame.</li>
+          <li><strong>Silence.</strong> Place your left hand where you want to close the phrase.</li>
+          <li><strong>Forte.</strong> Place it at your comfortable maximum dynamic opening.</li>
+        </ol>
+        <p>Each pose collects samples for about 340 ms and uses the median, which resists outliers. For six octaves the app requires more vertical travel than for three; a zone that is too narrow is rejected to avoid unplayable tuning.</p>
+        <h3>Calibrating well</h3>
+        <ul>
+          <li>Capture repeatable positions, not anatomical extremes.</li>
+          <li>Keep at least six samples visible and avoid moving the camera during the process.</li>
+          <li>You can invert the volume gesture: the silence/forte pair is normalised.</li>
+          <li>If you change camera, framing, distance or range radically, calibrate again.</li>
+          <li>Calibration is stored in the browser; it does not travel between devices or private profiles.</li>
+        </ul>
+        <details>
+          <summary>Why not squeeze six octaves into a few centimetres?</summary>
+          <p>Each semitone would take up very few pixels and the normal detection noise would turn into several cents. A wider field gives spatial resolution, reduces tension and makes controlled vibrato easier.</p>
+        </details>
+        <details>
+          <summary>What happens if a hand disappears?</summary>
+          <p>A brief loss keeps the trajectory for 110 ms. After that the voice is silenced and the filter reset. If frames stop arriving altogether, a watchdog turns off both voices after the safety threshold.</p>
+        </details>
+      </section>
+
+      <section class="doc-section" id="interpretacion" data-search-item>
+        <h2>Playing technique</h2>
+        <h3>Finding notes without physical references</h3>
+        <p>Hear the destination before you move. Move your right hand with decisive speed, brake near the pitch and correct with small movements. In the Free scale your ear is the reference; the Training panel can show cents, stability and vibrato without changing the sound.</p>
+        <div class="card-grid">
+          <article class="info-card">
+            <h3>Clean attack</h3>
+            <ol><li>Close the volume.</li><li>Find the pitch with your right hand.</li><li>Open the left hand without shifting your body.</li></ol>
+          </article>
+          <article class="info-card">
+            <h3>Legato change</h3>
+            <ol><li>Keep the volume open.</li><li>Connect pitches in a vertical arc.</li><li>Brake without locking your wrist.</li></ol>
+          </article>
+          <article class="info-card">
+            <h3>Detached change</h3>
+            <ol><li>Close the volume.</li><li>Reposition the pitch in silence.</li><li>Open with the character of the new attack.</li></ol>
+          </article>
+          <article class="info-card">
+            <h3>Deliberate vibrato</h3>
+            <ol><li>Tune the centre.</li><li>Oscillate a little and evenly.</li><li>Change width and speed to suit the phrase, not out of habit.</li></ol>
+          </article>
+        </div>
+        <h3>Five-minute exercise</h3>
+        <ol class="steps">
+          <li>Hold one frequency for 10 s without vibrato; watch the stability, then repeat without looking.</li>
+          <li>Play one-octave glissandi at a constant speed and listen to whether the sweep sounds even.</li>
+          <li>Alternate two pitches with the volume closed during the move and attack on arrival.</li>
+          <li>Hold a note and draw three vibratos: narrow/slow, narrow/fast, wide/slow.</li>
+          <li>Play a short phrase and record it; evaluate the attack, tuning centre and ending of each note separately.</li>
+        </ol>
+        <div class="callout">
+          <strong>On-screen tuner</strong>
+          <p>Cents are calculated against the nearest equal-tempered semitone. “Stability” is the spread over a recent window and “vibrato” estimates oscillations: they are aids, not a musical judgement.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="practica" data-search-item>
+        <h2>Practice routes by goal</h2>
+        <div data-tab-group>
+          <div class="tab-list" role="tablist" aria-label="Practice goals">
+            <button type="button" role="tab" data-tab="inicio" class="is-active">First day</button>
+            <button type="button" role="tab" data-tab="concierto">Performance</button>
+            <button type="button" role="tab" data-tab="experimental">Experimental</button>
+          </div>
+          <article class="tab-panel" role="tabpanel" data-tab-panel="inicio">
+            <h3>Control before range</h3>
+            <p>Choose Comfortable webcam, Free, Rockmore and 8–12 % reverb. Practise attacks on a single pitch, then small intervals. When three octaves feel predictable, widen half an octave at a time.</p>
+          </article>
+          <article class="tab-panel" role="tabpanel" data-tab-panel="concierto" hidden>
+            <h3>Classical phrasing</h3>
+            <p>Use Stable Rockmore or Full concert, the Free scale, Cabinet on and an 8–16 % room. Calibrate before every important session. Work with an external drone or a tuned reference, but remove them once your spatial memory has settled.</p>
+          </article>
+          <article class="tab-panel" role="tabpanel" data-tab-panel="experimental" hidden>
+            <h3>Designing behaviour</h3>
+            <p>Start from Prismatic orbit, try 4–5 octaves, raise pitch smoothness to 30–60 ms and explore slow, wide glissandi: the slide is compositional material too.</p>
+          </article>
+        </div>
+        <h3>Repertoire tips</h3>
+        <ul>
+          <li>First transcribe singable melodies with moderate leaps; the theremin reveals every transition.</li>
+          <li>Mark breaths with your left hand even though you don't need to breathe.</li>
+          <li>In the bass, reduce vibrato and leave room for the harmonics; in the treble, avoid too much reverb.</li>
+          <li>Don't chase every note visually: use the screen for diagnosis and your ear for performance.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="grabacion" data-search-item>
+        <h2>Recording, downloads and files</h2>
+        <p>The recorder receives the mix after the voices, cabinet, space, limiter and master. It does not record video, the microphone or room sound.</p>
+        <ol class="steps">
+          <li>Press the red round button. The counter confirms that MediaRecorder is receiving audio.</li>
+          <li>Play and press again to stop. The compressed file appears in the player.</li>
+          <li>Download the original or generate a 16-bit PCM WAV. The conversion keeps the sample rate and channels the browser decoded.</li>
+          <li>On compatible devices, “Share” opens the system panel. Nothing leaves the device until that explicit action.</li>
+        </ol>
+        <div class="callout warning">
+          <strong>Memory</strong>
+          <p>The app imposes no length limit: the take is kept in memory until you stop it. For long takes, split them by movement and download each one.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="problemas" data-search-item>
+        <h2>Troubleshooting by symptom</h2>
+        <details open>
+          <summary>The camera doesn't appear or permission was denied</summary>
+          <p>Check that you are using HTTPS or localhost, close other apps that monopolise the camera and reset the site's permission. On iOS, open the page in regular Safari, not inside another app's embedded browser.</p>
+        </details>
+        <details>
+          <summary>The app sees my hands but there is no sound</summary>
+          <p>Press START with a real gesture, check the system audio output and open the volume with your left hand in Classic. If the AudioContext was suspended when you switched tabs, come back and press Restart.</p>
+        </details>
+        <details>
+          <summary>The pitch seems to jump</summary>
+          <p>Make sure the scale is Free. Add light to recover FPS, avoid Bluetooth and check you are not hearing a scale’s “tune when you stop”. The engine interpolates every camera target; very irregular visual detection can still feel imprecise even though the signal is continuous.</p>
+        </details>
+        <details>
+          <summary>The pitch wobbles when I try to hold it</summary>
+          <p>Widen the calibrated travel, reduce the octaves, steady your elbow and shoulder and improve the light. Try Comfortable webcam to separate jitter from technique. The One Euro filter smooths, but it must not erase a deliberate vibrato.</p>
+        </details>
+        <details>
+          <summary>The hands swap roles</summary>
+          <p>Come in with them apart and avoid long crossings or complete occlusions. The temporal association survives normal crossings, but it needs to see each palm again.</p>
+        </details>
+        <details>
+          <summary>I can't hear C1</summary>
+          <p>32.7 Hz is below the useful response of many phones and laptops. Move up to Stable Rockmore or connect speakers/headphones able to reproduce sub-bass; don't raise the volume abruptly.</p>
+        </details>
+        <details>
+          <summary>An IR won't load or sounds strange</summary>
+          <p>Use an unprotected WAV/AIFF of reasonable length. The IR is processed locally and complements the cabinet's existing chain; an already equalised or very long IR can double the colouring and the tail.</p>
+        </details>
+        <details>
+          <summary>Performance drops over time</summary>
+          <p>Close heavy tabs, lower the resolution in your system settings if possible, avoid power-saving mode and restart. The engine tries the GPU and falls back to the CPU if delegation fails; the FPS indicator helps you spot the switch.</p>
+        </details>
+        <details>
+          <summary>I want to go back to the initial state</summary>
+          <p>“Reset settings” (in the footer, with confirmation) clears saved settings and calibration. Then press Stop and START to rebuild camera and audio with Duo, Major and modern Science fiction.</p>
+        </details>
+        <p>For limits, fallbacks and exact values, see the <a href="especificaciones-en.html#compatibilidad">compatibility specifications</a>.</p>
+      </section>
+
+      <section class="doc-section" id="privacidad" data-search-item>
+        <h2>Privacy, accessibility and responsible use</h2>
+        <div class="card-grid">
+          <article class="info-card"><h3>Local video</h3><p>The camera feed goes to the model inside the browser. The app has no backend, analytics, telemetry, XHR, WebSocket or frame uploads.</p></article>
+          <article class="info-card"><h3>Network dependencies</h3><p>On first launch MediaPipe/WASM is downloaded from jsDelivr and the hand model from Google Storage. That is why it is not fully offline.</p></article>
+          <article class="info-card"><h3>Persistent data</h3><p>Settings and calibration live in localStorage, unencrypted. IRs and recordings stay local unless you download them or explicitly use Share.</p></article>
+          <article class="info-card"><h3>Physical access</h3><p>Adapt the range, calibration and response to your mobility. There is no single “correct” posture; technique must avoid pain and fatigue.</p></article>
+        </div>
+        <h3>Keyboard and reading</h3>
+        <p>The documents can be navigated by keyboard and offer a skip-to-content link, visible focus, a semantic table of contents, print mode and reduced motion. In the app, the standard controls support the keyboard, but musical performance requires a camera and hand gestures.</p>
+        <div class="callout danger">
+          <strong>If you feel pain</strong>
+          <p>Stop the session, lower your arms and rest. Reduce the range or change the framing. Accuracy never justifies keeping your shoulders raised or your wrist strained.</p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="referencia" data-search-item>
+        <h2>Quick reference</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Starting setup by goal</caption>
+            <thead><tr><th scope="col">Goal</th><th scope="col">Sound</th><th scope="col">Profile</th><th scope="col">Scale</th><th scope="col">Space</th></tr></thead>
+            <tbody>
+              <tr><td>Concert theremin</td><td>Rockmore</td><td>Full concert or Stable Rockmore</td><td>Free</td><td>8–16 %</td></tr>
+              <tr><td>1929 domestic RCA</td><td>RCA + Cabinet</td><td>RCA 1929</td><td>Free</td><td>5–12 %</td></tr>
+              <tr><td>Learning</td><td>Rockmore</td><td>Comfortable webcam</td><td>Chromatic or Free</td><td>5–10 %</td></tr>
+              <tr><td>Science fiction</td><td>Sci‑Fi</td><td>3–5 octaves</td><td>Free / minor</td><td>30–50 %</td></tr>
+              <tr><td>Strange improvisation</td><td>Orbit</td><td>Custom</td><td>Pentatonic / Free</td><td>25–60 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Golden rule:</strong> if something feels too sensitive, widen the gesture or reduce the octaves before increasing the filtering. If something feels slow, try wired audio and more light before reducing all the inertia.</p>
+        <p>Continue with <a href="historia-en.html">the history of the theremin</a> or read <a href="especificaciones-en.html">the full technical specification</a>.</p>
+      </section>
+
+      <footer class="docs-footer">
+        <p>Manual for Theremin Web 3, by Gustavo Pérez Tempranillo · updated July 2026. The values described come from the current implementation.</p>
+        <nav aria-label="Final navigation"><a href="../index.html?lang=en">Back to the instrument</a><a href="historia-en.html">History</a><a href="especificaciones-en.html">Specifications</a></nav>
+      </footer>
+    </main>
+  </div>
+
+  <button class="back-top" type="button" data-back-top aria-label="Back to top">↑</button>
+</body>
+</html>

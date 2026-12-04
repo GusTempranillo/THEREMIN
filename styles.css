@@ -108,6 +108,18 @@ html, body {
   background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
   border-radius: 9px; padding: 8px 12px; cursor: pointer;
 }
+/* Idioma: botón 🌐 en la cabecera y en la pantalla de inicio. */
+.session-controls .lang-btn, .lang-btn {
+  font-weight: 650; letter-spacing: 0.01em; white-space: nowrap;
+  border-color: rgba(94, 230, 197, 0.55);
+}
+.lang-btn::before { content: "🌐 "; font-weight: 400; }
+.start-lang {
+  position: absolute; top: 16px; right: 16px; min-height: 40px; padding: 8px 14px;
+  background: var(--panel-2); color: var(--text); border: 1px solid rgba(94, 230, 197, 0.55);
+  border-radius: 10px; cursor: pointer; font: inherit; font-size: 0.9rem;
+}
+.start-lang:hover, .start-lang:focus-visible, .session-controls .lang-btn:hover { border-color: var(--accent); color: var(--accent); }
 
 .stage {
   display: grid;
@@ -455,7 +467,8 @@ select {
 @media (max-width: 1250px) { .topbar .privacy-inline { display: none; } }
 @media (max-width: 899px) {
   .topbar { flex-wrap: wrap; }
-  .session-controls { margin-left: 0; flex-wrap: wrap; }
+  /* Los botones bajan a otra fila en vez de salirse de la pantalla. */
+  .topbar > .session-controls { flex: 1 1 100%; margin-left: 0; flex-wrap: wrap; }
 }
 
 @media (min-width: 900px) {

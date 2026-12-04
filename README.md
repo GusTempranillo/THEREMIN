@@ -55,17 +55,17 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
     octava flotantes, modulación tímbrica lenta y eco musical. Permanece
     afinable y sensible a la dinámica de las manos.
 
-### Sonido · Notas · Manos
+### Manos · Notas · Sonido
 
 Bajo la imagen hay tres paneles plegables (uno abierto a la vez, con un resumen
 en la cabecera de cada uno):
 
-- **Sonido:** timbre, sala (reverb) y altavoz de 1929; en «Avanzado», cargar
-  una IR real.
-- **Notas:** escala, tónica, notación (Do Re Mi o C D E), afinador en pantalla,
-  rango de notas y octavas; en «Avanzado», frecuencias exactas.
 - **Manos:** Dúo o Clásico con su explicación, calibrar, suavidad del tono y
   rapidez del volumen.
+- **Notas:** escala, tónica, notación (Do Re Mi o C D E), afinador en pantalla,
+  rango de notas y octavas; en «Avanzado», frecuencias exactas.
+- **Sonido:** timbre, sala (reverb) y altavoz de 1929; en «Avanzado», cargar
+  una IR real.
 
 En Dúo cada mano tiene su registro fijo (izquierda Do2–Do4, derecha Do4–Do6),
 así que lo que solo vale en Clásico aparece en gris con un aviso. **Grabar**
@@ -118,6 +118,19 @@ cámara. Verás el vídeo espejado con el overlay de landmarks y oirás las voce
 
 > ⚠️ Abrir el `index.html` con doble clic (`file://`) **no** funciona: los módulos
 > ES y `getUserMedia` necesitan servirse por `http://localhost` o `https://`.
+
+## Idioma (español / inglés)
+
+El botón **🌐 English** de la cabecera (y de la pantalla de inicio) pasa toda la
+app a inglés, lecciones incluidas; **🌐 Español** la devuelve. También se puede
+abrir directamente en inglés con `?lang=en`. El idioma se guarda en el
+navegador y, al cambiarlo, la notación pasa a C D E (o a Do Re Mi); después se
+puede elegir la otra en **Notas**. La Biblioteca abre los documentos en el
+idioma elegido (`docs/*-en.html`).
+
+Los textos se escriben en español en el HTML y en el código, y
+`src/i18n-en.js` los traduce (`src/i18n.js`: `t()`, `tx()` y `num()`). Si se
+añade un texto visible, hay que añadir su traducción: `npm test` avisa si falta.
 
 ## Documentación interactiva
 

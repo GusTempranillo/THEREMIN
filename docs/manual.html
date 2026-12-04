@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="author" content="Gustavo Pérez Tempranillo" />
   <link rel="canonical" href="https://theremin-web.vercel.app/docs/manual.html" />
+  <link rel="alternate" hreflang="en" href="https://theremin-web.vercel.app/docs/manual-en.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Theremin Web" />
   <meta property="og:locale" content="es_ES" />
@@ -62,6 +63,7 @@
         <a href="historia.html">Historia</a>
         <a href="especificaciones.html">Especificaciones</a>
       </nav>
+      <a class="docs-lang" href="manual-en.html" hreflang="en" lang="en">🌐 English</a>
       <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="docsSidebar" aria-label="Abrir índice">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
       </button>
@@ -231,23 +233,24 @@
           <li><strong>Grabar:</strong> captura solo la mezcla sintetizada. Pulsa una vez para empezar y otra para terminar; el resultado (reproductor y WAV) aparece en un recuadro bajo la cabecera, que se cierra con ✕.</li>
           <li><strong>Reiniciar:</strong> reconstruye sesión, cámara y audio conservando los ajustes guardados.</li>
           <li><strong>Detener:</strong> libera cámara, AudioContext y temporizadores; vuelve a la pantalla inicial.</li>
+          <li><strong>🌐 English / Español:</strong> cambia el idioma de toda la app, las lecciones y la Biblioteca. La notación pasa a C D E (o a Do Re Mi); se puede cambiar después en Notas.</li>
           <li><strong>FPS / latencia:</strong> FPS es una media del seguimiento. La latencia mostrada corresponde a la salida Web Audio declarada por el navegador, no a todo el trayecto cámara→sonido.</li>
         </ul>
-        <h3>Paneles: Sonido · Notas · Manos</h3>
+        <h3>Paneles: Manos · Notas · Sonido</h3>
         <p>Bajo la imagen hay tres paneles plegables; solo uno está abierto a la vez y cada uno muestra un resumen de sus ajustes en la cabecera. Lo que solo funciona en modo Clásico aparece en gris en Dúo, con un aviso.</p>
         <div class="table-wrap">
           <table>
             <caption>Qué hay en cada panel</caption>
             <thead><tr><th scope="col">Control</th><th scope="col">Qué modifica</th><th scope="col">Cuándo usarlo</th></tr></thead>
             <tbody>
-              <tr><td>Sonido · Timbre</td><td>Fuente, filtros, vibrato automático, altavoz, reverb y eco base.</td><td>Cambia el carácter sin cambiar la afinación.</td></tr>
-              <tr><td>Sonido · Sala</td><td>Cantidad enviada a la sala sintética (reverb).</td><td>Poca para concierto íntimo; más para paisajes, menos para estudio seco.</td></tr>
-              <tr><td>Sonido · Altavoz</td><td>Activa el altavoz histórico de 1929. En «Avanzado» se puede cargar una IR real.</td><td>Para un color más antiguo y cerrado.</td></tr>
+              <tr><td>Manos · Modo</td><td>Dúo: dos voces, pellizco = volumen. Clásico: derecha = tono, izquierda = volumen.</td><td>Clásico para repertorio; Dúo para contrapunto y texturas.</td></tr>
               <tr><td>Notas · Escala</td><td>Libre o atracción suave a notas cuando la mano se detiene.</td><td>Libre para theremin auténtico; escalas para apoyo tonal.</td></tr>
               <tr><td>Notas · Tónica</td><td>Desplaza Mayor, menor y Pentatónica.</td><td>No afecta a Libre; en Cromática todas las notas siguen presentes.</td></tr>
               <tr><td>Notas · Notación</td><td>Nombres latinos (Do Re Mi) o anglosajones (C D E) en toda la app y las lecciones.</td><td>Según cómo leas música.</td></tr>
               <tr><td>Notas · Afinador</td><td>Muestra cents, estabilidad y vibrato bajo la imagen.</td><td>Para practicar la afinación.</td></tr>
-              <tr><td>Manos · Modo</td><td>Dúo: dos voces, pellizco = volumen. Clásico: derecha = tono, izquierda = volumen.</td><td>Clásico para repertorio; Dúo para contrapunto y texturas.</td></tr>
+              <tr><td>Sonido · Timbre</td><td>Fuente, filtros, vibrato automático, altavoz, reverb y eco base.</td><td>Cambia el carácter sin cambiar la afinación.</td></tr>
+              <tr><td>Sonido · Sala</td><td>Cantidad enviada a la sala sintética (reverb).</td><td>Poca para concierto íntimo; más para paisajes, menos para estudio seco.</td></tr>
+              <tr><td>Sonido · Altavoz</td><td>Activa el altavoz histórico de 1929. En «Avanzado» se puede cargar una IR real.</td><td>Para un color más antiguo y cerrado.</td></tr>
             </tbody>
           </table>
         </div>

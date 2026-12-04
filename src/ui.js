@@ -7,6 +7,7 @@
 
 import { freqToNoteName, midiToFreq, noteNames } from "./scale.js";
 import { frequencyToImageY, midiName } from "./lessons.js";
+import { num, t, tx } from "./i18n.js";
 
 // Conexiones entre landmarks de la mano (esqueleto) para el overlay.
 const HAND_CONNECTIONS = [
@@ -61,6 +62,8 @@ export class UI {
       scaleHint: document.getElementById("scaleHint"),
       modeHint: document.getElementById("modeHint"),
       notationToggle: document.getElementById("notationToggle"),
+      langBtn: document.getElementById("langBtn"),
+      startLangBtn: document.getElementById("startLangBtn"),
       recHead: document.getElementById("recHead"),
       recCloseBtn: document.getElementById("recCloseBtn"),
       calibrateBtn: document.getElementById("calibrateBtn"),
@@ -137,13 +140,15 @@ export class UI {
     this.resizeCanvas();
   }
 
-  setStartStatus(text, isError = false) {
-    this.el.startStatus.textContent = text;
+  // Los avisos se escriben en español y se muestran traducidos (también si
+  // luego se cambia de idioma).
+  setStartStatus(text, isError = false, params) {
+    tx(this.el.startStatus, text, params);
     this.el.startStatus.classList.toggle("error", isError);
   }
 
-  setSessionStatus(text, isError = false) {
-    this.el.sessionStatus.textContent = text;
+  setSessionStatus(text, isError = false, params) {
+    tx(this.el.sessionStatus, text, params);
     this.el.sessionStatus.classList.toggle("error", isError);
   }
 
@@ -160,12 +165,12 @@ export class UI {
     this.el.pitchMaxHz.value = preset.maxHz.toFixed(2);
     const octaves = Math.log2(preset.maxHz / preset.minHz);
     this.el.octaveSpanRange.value = String(Math.round(octaves * 2) / 2);
-    this.el.octaveSpanValue.textContent = `${octaves.toFixed(1).replace(".", ",")} oct`;
+    this.el.octaveSpanValue.textContent = `${num(octaves, 1)} oct`;
     this.el.pitchGlideRange.value = String(preset.pitchGlideMs);
     this.el.volumeResponseRange.value = String(preset.volumeResponseMs);
     this.el.pitchGlideValue.textContent = `${preset.pitchGlideMs} ms`;
     this.el.volumeResponseValue.textContent = `${preset.volumeResponseMs} ms`;
-    this.el.performanceDescription.textContent = preset.description;
+    this.el.performanceDescription.textContent = t(preset.description);
   }
 
   // Los avisos de los ajustes salen en la sección que esté abierta.
@@ -181,7 +186,9 @@ export class UI {
     cameras.forEach((camera) => {
       const option = document.createElement("option");
       option.value = camera.deviceId;
-      option.textContent = camera.label;
+      // Sin nombre, la cámara se llama «Cámara N» (traducido).
+      const unnamed = /^Cámara (\d+)$/.exec(camera.label);
+      option.textContent = unnamed ? t("Cámara {n}", { n: unnamed[1] }) : camera.label;
       option.selected = camera.deviceId === selectedId;
       this.el.cameraSelect.appendChild(option);
     });
@@ -192,17 +199,17 @@ export class UI {
     if (!enabled) return;
     this.el.trainingCents.textContent = `${cents >= 0 ? "+" : ""}${cents.toFixed(0)} ¢`;
     this.el.trainingStability.textContent = stabilityCents == null
-      ? "estabilidad —"
-      : `estabilidad ±${stabilityCents.toFixed(1)} ¢`;
+      ? t("estabilidad —")
+      : t("estabilidad ±{n} ¢", { n: num(stabilityCents, 1) });
     this.el.trainingVibrato.textContent = vibratoHz == null
-      ? "vibrato —"
-      : `vibrato ${vibratoHz.toFixed(1)} Hz`;
+      ? t("vibrato —")
+      : t("vibrato {n} Hz", { n: num(vibratoHz, 1) });
   }
 
   setDiagnostics(fps, latencySeconds) {
     const latencyMs = Number.isFinite(latencySeconds) && latencySeconds > 0
       ? `${Math.round(latencySeconds * 1000)} ms` : "—";
-    this.el.diagnostics.textContent = `FPS ${fps ? fps.toFixed(0) : "—"} · latencia ${latencyMs}`;
+    this.el.diagnostics.textContent = t("FPS {fps} · latencia {ms}", { fps: fps ? fps.toFixed(0) : "—", ms: latencyMs });
   }
 
   // --- Dibujo del overlay ----------------------------------------------------
@@ -363,7 +370,7 @@ export class UI {
       return;
     }
     r.card.classList.add("active");
-    r.state.textContent = "activa";
+    r.state.textContent = t("activa");
     r.state.classList.add("on");
     r.note.textContent = freqToNoteName(data.frequency);
     r.freq.textContent = `${data.frequency.toFixed(1)} Hz`;
@@ -376,8 +383,8 @@ export class UI {
   setRecording(isRec) {
     this.el.recBtn.classList.toggle("recording", isRec);
     this.el.recIcon.textContent = isRec ? "■" : "●";
-    this.el.recLabel.textContent = isRec ? "Detener" : "Grabar";
-    this.el.recStatus.textContent = isRec ? "Grabando…" : "";
+    tx(this.el.recLabel, isRec ? "Detener" : "Grabar");
+    tx(this.el.recStatus, isRec ? "Grabando…" : "");
     // El contador solo se ve mientras se graba.
     this.el.recHead?.classList.toggle("active", isRec);
   }
@@ -389,16 +396,16 @@ export class UI {
   }
 
   setRecError(msg) {
-    this.el.recStatus.textContent = msg;
+    tx(this.el.recStatus, msg);
     this.el.recStatus.classList.add("error");
     this.el.recBtn.disabled = true;
-    this.el.recBtn.title = msg; // el botón está en la cabecera: el motivo, al pasar el ratón
+    this.el.recBtn.title = t(msg); // el botón está en la cabecera: el motivo, al pasar el ratón
   }
 
   showRecResult({ webmUrl, wavUrl, durationSeconds }) {
     this.el.recResult.classList.remove("hidden");
     this.el.recPlayer.src = webmUrl;
-    this.el.recStatus.textContent = `Grabación lista · ${this.formatDuration(durationSeconds)}`;
+    tx(this.el.recStatus, "Grabación lista · {d}", { d: this.formatDuration(durationSeconds) });
     if (wavUrl) {
       this.el.dlWav.href = wavUrl;
       this.el.dlWav.classList.remove("hidden");

@@ -139,7 +139,7 @@ la documentación. En el motor quedan, sin uso, `setCreativeMorph` (a 0, su
 valor por defecto; nunca se guardó) y `state.drone`/`recordGestureFrame` en la
 ruta del sonido (siempre inactivos): no se tocaron para no cambiar el sonido.
 
-Paneles reorganizados en «Sonido · Notas · Manos» (antes «Sonido y notas» y
+Paneles reorganizados en «Manos · Notas · Sonido» (en ese orden) (antes «Sonido y notas» y
 «Configuración interpretativa», que no se entendían). Sonido: timbre, sala,
 altavoz; Avanzado: IR. Notas: escala, tónica, notación, afinador; rango de
 notas, octavas y Avanzado (Hz) en un bloque `.classic-only`. Manos: modo con su
@@ -157,7 +157,21 @@ guardada en `theremin-web:notation:v1`. `noteText()` en `lessons.js` cambia las
 marcas `{Do}` de los textos de las lecciones; al cambiarla se rehacen las
 opciones de tónica y los textos del coach (`refreshTexts()`).
 
-Siguiente paso acordado: inglés (con las lecciones incluidas).
+Inglés (botón 🌐 en la cabecera y en el inicio, o `?lang=en`): se recuperó el
+sistema de la versión retirada, que no toca ni el sonido ni la detección.
+`src/i18n.js` (`t()`, `tx()`, `num()`, `setLanguage()`, guardado en
+`theremin-web:lang:v1`) y `src/i18n-en.js` (diccionario: clave = texto en
+español). `translateDocument()` traduce los textos fijos del HTML y sus
+atributos; el código traduce al escribir (`tr()` en `main.js`, `t()`/`tx()` en
+`ui.js`). En las lecciones, `fmt()` y `noteText()` traducen la plantilla (y los
+parámetros de texto: modo, mano, escala) antes de poner las notas; al cambiar
+de idioma, `coach.refreshTexts()` lo repinta. Cambiar de idioma también pone la
+notación habitual (C D E en inglés). `tests/i18n.test.mjs` falla si un texto
+visible o un literal pasado a `t()`/`tr()`/`tx()`/`fmt()` no tiene traducción.
+Documentos: `docs/manual-en.html`, `historia-en.html` y
+`especificaciones-en.html`, con un enlace 🌐 al otro idioma; `docs.js` adapta
+sus textos al `lang` de la página. En móvil, los botones de la cabecera ahora
+bajan de fila en vez de salirse de la pantalla.
 
 ## Estructura
 

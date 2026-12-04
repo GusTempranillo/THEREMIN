@@ -43,6 +43,11 @@
 18. Repetir la biblioteca a 320, 375, 768, 1024 y 1440 px, zoom 200 %, teclado,
     reducción de movimiento y JavaScript desactivado. Solo las tablas pueden
     tener scroll horizontal contenido.
+19. Pulsar 🌐 English en el inicio y en la cabecera: toda la página, los avisos,
+    las lecciones (presentación, práctica y resultado) y la calibración deben
+    salir en inglés, con notas C D E; 🌐 Español lo devuelve todo. Recargar
+    debe conservar el idioma. La Biblioteca debe abrir `docs/*-en.html`, y cada
+    documento debe enlazar a su versión en el otro idioma.
 
 ## Métricas objetivo
 

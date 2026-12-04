@@ -13,6 +13,7 @@ import {
   GENERAL_TIPS, LESSONS, LESSON_SCALES, coachMessage, createLesson, fmt, glideSeconds, lessonAdvice,
   lessonById, midiName, noteText, pick,
 } from "./lessons.js";
+import { t } from "./i18n.js";
 
 const TIP_SECONDS = 9;
 const byId = (id) => document.getElementById(id);
@@ -251,12 +252,13 @@ export class LessonCoach {
     }));
   }
 
-  // Al cambiar la notación: lista, cabecera y lo que se esté mostrando.
+  // Al cambiar la notación o el idioma: lista, cabecera y lo que se esté mostrando.
   refreshTexts() {
     this.renderList();
     if (!this.active) return;
     this._renderHeader();
     this._keys = {};
+    this.tipClock = TIP_SECONDS; // el consejo, también en el idioma nuevo
     if (this.phase === "live") this._renderLive(false);
     else if (this.phase === "done" && this.lastResult) this._renderDone(this.lastResult);
   }
@@ -382,7 +384,7 @@ export class LessonCoach {
     const k = `${text}|${cls}`;
     if (!el || this._keys[key] === k) return;
     this._keys[key] = k;
-    el.textContent = text;
+    el.textContent = noteText(text); // traducido (y con la notación elegida)
     if (cls != null) el.dataset.tone = cls;
   }
 
@@ -457,13 +459,13 @@ export class LessonCoach {
     e.stars.textContent = starsText(result.stars);
     e.stars.setAttribute("aria-label", fmt("{n} de 3 estrellas", { n: result.stars }));
     const total = this.lesson.targets.length;
-    e.summary.textContent = `${["", "¡Conseguido!", "¡Muy bien!", "¡Perfecto!"][result.stars]} `
+    e.summary.textContent = `${t(["", "¡Conseguido!", "¡Muy bien!", "¡Perfecto!"][result.stars])} `
       + fmt("{played} de {total} notas en {s} s.", {
         played: total - result.skipped, total, s: Math.round(result.seconds),
       });
     e.advice.replaceChildren(...lessonAdvice(this.def, result, this.getContext().mode).map((text) => {
       const li = document.createElement("li");
-      li.textContent = text;
+      li.textContent = noteText(text);
       return li;
     }));
     const next = LESSONS[LESSONS.indexOf(this.def) + 1];

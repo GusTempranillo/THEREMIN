@@ -15,6 +15,8 @@
 // =============================================================================
 
 import { freqToMidi, freqToNoteName, getNotation, midiToFreq } from "./scale.js";
+// «tr» y no «t»: en este archivo «t» es a veces un tiempo.
+import { getLanguage, num, t as tr } from "./i18n.js";
 
 export const LESSON_RULES = {
   toleranceCents: 35,     // «¡ahí!»: dentro de la nota
@@ -37,14 +39,16 @@ export const LESSON_RULES = {
 
 // Rellena {parámetros} de un texto.
 export function fmt(text, params = {}) {
-  return String(text).replace(/\{(\w+)\}/g, (m, key) => (key in params ? String(params[key]) : m));
+  // Se traduce la plantilla y también los parámetros de texto (modo, mano,
+  // escala…); los nombres de nota y los números no tienen traducción.
+  return tr(text).replace(/\{(\w+)\}/g, (m, key) => (key in params ? tr(String(params[key])) : m));
 }
 
 // Los nombres de nota de los textos van como {Do}, {Re}…: se escriben en la
 // notación elegida (Do Re Mi o C D E).
 const LATIN_TO_EN = { Do: "C", Re: "D", Mi: "E", Fa: "F", Sol: "G", La: "A", Si: "B" };
 export function noteText(text) {
-  return String(text).replace(/\{(Do|Re|Mi|Fa|Sol|La|Si)\}/g, (m, n) => (getNotation() === "english" ? LATIN_TO_EN[n] : n));
+  return tr(String(text)).replace(/\{(Do|Re|Mi|Fa|Sol|La|Si)\}/g, (m, n) => (getNotation() === "english" ? LATIN_TO_EN[n] : n));
 }
 
 // Elige la versión del modo (Dúo o Clásico) de un texto.
@@ -503,7 +507,7 @@ export function glideSeconds(glide) {
   return (glide.min + glide.max) / 2;
 }
 export function glideRangeText(glide) {
-  const n = (v) => String(v).replace(".", ",");
+  const n = (v) => (getLanguage() === "es" ? String(v).replace(".", ",") : String(v));
   return `${n(glide.min)}–${n(glide.max)}`;
 }
 
@@ -869,7 +873,7 @@ export function coachMessage(snap, ctx = {}) {
         return { text: fmt("Vuelve a {note} para empezar el glissando", { note: from }), tone: "wait" };
       case "retry": {
         const why = snap.reason?.why;
-        const t = snap.reason?.seconds != null ? String(Math.round(snap.reason.seconds * 10) / 10).replace(".", ",") : "";
+        const t = snap.reason?.seconds != null ? num(Math.round(snap.reason.seconds * 10) / 10, 1).replace(/[.,]0$/, "") : "";
         const text = {
           fast: fmt("Demasiado rápido ({t} s): tómate {s} s.", { t, s }),
           slow: fmt("Demasiado lento ({t} s): {s} s, sin pararte.", { t, s }),

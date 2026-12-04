@@ -55,6 +55,7 @@
 <body>
   <!-- Pantalla de arranque (gesto del usuario => desbloquea audio + cámara) -->
   <div id="startScreen" class="start-screen">
+    <button id="startLangBtn" class="lang-btn start-lang" type="button" lang="en" data-i18n-skip>English</button>
     <div class="start-card">
       <h1>Theremin <span class="accent">Web</span></h1>
       <p class="tagline">Toca con las manos en el aire. La cámara ve; el navegador suena.</p>
@@ -97,6 +98,7 @@
         </div>
         <button id="restartBtn" type="button">Reiniciar sesión</button>
         <button id="stopBtn" type="button">Detener</button>
+        <button id="langBtn" class="lang-btn" type="button" lang="en" data-i18n-skip>English</button>
       </div>
     </header>
 
@@ -193,38 +195,38 @@
 
     <!-- Paneles plegables: uno abierto a la vez, justo debajo de la imagen (layout.js). -->
     <div class="panels" id="panels">
-    <details class="fold sound-panel" id="soundPanel" data-fold="1">
-      <summary>🔊 Sonido <span id="soundSummary" class="performance-summary"></span></summary>
+    <details class="fold hands-panel" id="handsPanel" data-fold="1">
+      <summary>✋ Manos <span id="handsSummary" class="performance-summary"></span></summary>
       <div class="fold-grid">
         <div class="control">
-          <label for="soundPresetSelect">Timbre</label>
-          <select id="soundPresetSelect">
-            <option value="rca" title="Grave de cello, medio vocal y agudo casi sinusoidal.">RCA/Rockmore clásico</option>
-            <option value="rockmore" title="Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.">Rockmore de concierto</option>
-            <option value="cabinet1929" title="Voz RCA a través de amplificador, altavoz y caja modelados.">RCA con altavoz de 1929</option>
-            <option value="scifi" selected title="Pulso brillante, vibrato retardado, hall y eco espacial.">Ciencia ficción</option>
-            <option value="experimental" title="Voz hueca con quinta, octava flotante, movimiento tímbrico lento y eco musical.">Órbita prismática (experimental)</option>
-          </select>
-          <p id="soundHint" class="hint"></p>
-        </div>
-        <div class="control">
-          <label for="reverbRange">Sala (reverb)</label>
-          <div class="reverb-scale">
-          <input id="reverbRange" type="range" min="0" max="10" step="1" value="5" />
-          <div class="reverb-numbers" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          <label>Modo</label>
+          <div class="seg" id="modeToggle" role="group" aria-label="Modo">
+            <button class="seg-btn active" data-mode="duo" type="button">Dúo</button>
+            <button class="seg-btn" data-mode="classic" type="button">Clásico</button>
           </div>
-          <p class="hint">0: seco, como en una habitación pequeña; 10: una catedral.</p>
-        </div>
-        <div class="control">
-          <label>Altavoz</label>
-          <label class="chk"><input id="cabinetChk" type="checkbox" /> Altavoz de 1929</label>
-          <p class="hint">Suena a través de un altavoz y una caja de madera de época.</p>
+          <p id="modeHint" class="hint"></p>
         </div>
       </div>
-      <details class="advanced">
-        <summary>Avanzado</summary>
-        <label class="ir-upload">Cargar la respuesta de un altavoz real (archivo IR) <input id="cabinetIrInput" type="file" accept="audio/*" /></label>
-      </details>
+      <div class="classic-only">
+        <p class="duo-note">En Dúo cada mano controla su voz con su propio registro y su pellizco: la calibración, la suavidad y la rapidez se aplican en modo Clásico.</p>
+        <div class="fold-grid">
+          <div class="control">
+            <label>Calibración</label>
+            <button id="calibrateBtn" class="primary-btn" type="button">Calibrar manos</button>
+            <p class="hint">Ajusta las alturas a tu postura: 4 posiciones.</p>
+          </div>
+          <div class="control config-slider">
+            <label for="pitchGlideRange">Suavidad del tono <output id="pitchGlideValue">10 ms</output></label>
+            <input id="pitchGlideRange" type="range" min="3" max="100" step="1" value="10" />
+            <p class="hint">Más: la nota tarda más en seguir a la mano.</p>
+          </div>
+          <div class="control config-slider">
+            <label for="volumeResponseRange">Rapidez del volumen <output id="volumeResponseValue">18 ms</output></label>
+            <input id="volumeResponseRange" type="range" min="5" max="150" step="1" value="18" />
+            <p class="hint">Menos: el volumen responde antes a la mano izquierda.</p>
+          </div>
+        </div>
+      </div>
       <p class="config-status fold-status" aria-live="polite"></p>
     </details>
 
@@ -302,38 +304,38 @@
       <p id="performanceStatus" class="config-status fold-status" aria-live="polite"></p>
     </details>
 
-    <details class="fold hands-panel" id="handsPanel" data-fold="3">
-      <summary>✋ Manos <span id="handsSummary" class="performance-summary"></span></summary>
+    <details class="fold sound-panel" id="soundPanel" data-fold="3">
+      <summary>🔊 Sonido <span id="soundSummary" class="performance-summary"></span></summary>
       <div class="fold-grid">
         <div class="control">
-          <label>Modo</label>
-          <div class="seg" id="modeToggle" role="group" aria-label="Modo">
-            <button class="seg-btn active" data-mode="duo" type="button">Dúo</button>
-            <button class="seg-btn" data-mode="classic" type="button">Clásico</button>
+          <label for="soundPresetSelect">Timbre</label>
+          <select id="soundPresetSelect">
+            <option value="rca" title="Grave de cello, medio vocal y agudo casi sinusoidal.">RCA/Rockmore clásico</option>
+            <option value="rockmore" title="Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.">Rockmore de concierto</option>
+            <option value="cabinet1929" title="Voz RCA a través de amplificador, altavoz y caja modelados.">RCA con altavoz de 1929</option>
+            <option value="scifi" selected title="Pulso brillante, vibrato retardado, hall y eco espacial.">Ciencia ficción</option>
+            <option value="experimental" title="Voz hueca con quinta, octava flotante, movimiento tímbrico lento y eco musical.">Órbita prismática (experimental)</option>
+          </select>
+          <p id="soundHint" class="hint"></p>
+        </div>
+        <div class="control">
+          <label for="reverbRange">Sala (reverb)</label>
+          <div class="reverb-scale">
+          <input id="reverbRange" type="range" min="0" max="10" step="1" value="5" />
+          <div class="reverb-numbers" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
           </div>
-          <p id="modeHint" class="hint"></p>
+          <p class="hint">0: seco, como en una habitación pequeña; 10: una catedral.</p>
+        </div>
+        <div class="control">
+          <label>Altavoz</label>
+          <label class="chk"><input id="cabinetChk" type="checkbox" /> Altavoz de 1929</label>
+          <p class="hint">Suena a través de un altavoz y una caja de madera de época.</p>
         </div>
       </div>
-      <div class="classic-only">
-        <p class="duo-note">En Dúo cada mano controla su voz con su propio registro y su pellizco: la calibración, la suavidad y la rapidez se aplican en modo Clásico.</p>
-        <div class="fold-grid">
-          <div class="control">
-            <label>Calibración</label>
-            <button id="calibrateBtn" class="primary-btn" type="button">Calibrar manos</button>
-            <p class="hint">Ajusta las alturas a tu postura: 4 posiciones.</p>
-          </div>
-          <div class="control config-slider">
-            <label for="pitchGlideRange">Suavidad del tono <output id="pitchGlideValue">10 ms</output></label>
-            <input id="pitchGlideRange" type="range" min="3" max="100" step="1" value="10" />
-            <p class="hint">Más: la nota tarda más en seguir a la mano.</p>
-          </div>
-          <div class="control config-slider">
-            <label for="volumeResponseRange">Rapidez del volumen <output id="volumeResponseValue">18 ms</output></label>
-            <input id="volumeResponseRange" type="range" min="5" max="150" step="1" value="18" />
-            <p class="hint">Menos: el volumen responde antes a la mano izquierda.</p>
-          </div>
-        </div>
-      </div>
+      <details class="advanced">
+        <summary>Avanzado</summary>
+        <label class="ir-upload">Cargar la respuesta de un altavoz real (archivo IR) <input id="cabinetIrInput" type="file" accept="audio/*" /></label>
+      </details>
       <p class="config-status fold-status" aria-live="polite"></p>
     </details>
 
@@ -354,21 +356,21 @@
         <p>Tres documentos visuales con buscador, índice interno y enlaces comentados.</p>
       </div>
       <nav class="documentation-grid" aria-label="Documentación de Theremin Web">
-        <a id="userManualLink" class="documentation-card" href="docs/manual.html" target="_blank" rel="noopener noreferrer">
+        <a id="userManualLink" class="documentation-card" href="docs/manual.html" data-href-en="docs/manual-en.html" target="_blank" rel="noopener noreferrer">
           <span class="documentation-card__index" aria-hidden="true">01</span>
           <span class="documentation-card__title">Manual de usuario</span>
           <span class="documentation-card__description">Configuración, técnica, práctica, experimentación, grabación y ayuda.</span>
           <span class="documentation-card__cta">Abrir manual <span aria-hidden="true">↗</span></span>
           <span class="sr-only">Se abre en una pestaña nueva.</span>
         </a>
-        <a id="thereminHistoryLink" class="documentation-card" href="docs/historia.html" target="_blank" rel="noopener noreferrer">
+        <a id="thereminHistoryLink" class="documentation-card" href="docs/historia.html" data-href-en="docs/historia-en.html" target="_blank" rel="noopener noreferrer">
           <span class="documentation-card__index" aria-hidden="true">02</span>
           <span class="documentation-card__title">Historia del theremin</span>
           <span class="documentation-card__description">Termen, RCA, Rockmore, cine, Moog, era digital y salto a la web.</span>
           <span class="documentation-card__cta">Explorar historia <span aria-hidden="true">↗</span></span>
           <span class="sr-only">Se abre en una pestaña nueva.</span>
         </a>
-        <a id="technicalSpecsLink" class="documentation-card" href="docs/especificaciones.html" target="_blank" rel="noopener noreferrer">
+        <a id="technicalSpecsLink" class="documentation-card" href="docs/especificaciones.html" data-href-en="docs/especificaciones-en.html" target="_blank" rel="noopener noreferrer">
           <span class="documentation-card__index" aria-hidden="true">03</span>
           <span class="documentation-card__title">Especificaciones técnicas</span>
           <span class="documentation-card__description">Visión, DSP, registros, equivalencias, efectos, privacidad y límites.</span>

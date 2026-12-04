@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="author" content="Gustavo Pérez Tempranillo" />
+  <link rel="canonical" href="https://theremin-web.vercel.app/docs/especificaciones-en.html" />
+  <link rel="alternate" hreflang="es" href="https://theremin-web.vercel.app/docs/especificaciones.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Theremin Web" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:url" content="https://theremin-web.vercel.app/docs/especificaciones-en.html" />
+  <meta property="og:title" content="Technical specifications · Theremin Web" />
+  <meta property="og:description" content="Complete technical specification of Theremin Web: vision, mapping, continuity, DSP, presets, frequencies, effects, recording, privacy and compatibility." />
+  <meta property="og:image" content="https://theremin-web.vercel.app/og-gustavo.jpg" />
+  <meta property="og:image:secure_url" content="https://theremin-web.vercel.app/og-gustavo.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Theremin Web, created by Gustavo Pérez Tempranillo" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Technical specifications · Theremin Web" />
+  <meta name="twitter:description" content="Complete technical specification of Theremin Web: vision, mapping, continuity, DSP, presets, frequencies, effects, recording, privacy and compatibility." />
+  <meta name="twitter:image" content="https://theremin-web.vercel.app/og-gustavo.jpg" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Technical specifications · Theremin Web",
+    "description": "Complete technical specification of Theremin Web: vision, mapping, continuity, DSP, presets, frequencies, effects, recording, privacy and compatibility.",
+    "url": "https://theremin-web.vercel.app/docs/especificaciones-en.html",
+    "inLanguage": "en",
+    "image": "https://theremin-web.vercel.app/og-gustavo.jpg",
+    "author": {
+      "@type": "Person",
+      "name": "Gustavo Pérez Tempranillo"
+    },
+    "isPartOf": {
+      "@type": "WebApplication",
+      "name": "Theremin Web",
+      "url": "https://theremin-web.vercel.app/"
+    }
+  }
+  </script>
+  <meta name="description" content="Complete technical specification of Theremin Web: vision, mapping, continuity, DSP, presets, frequencies, effects, recording, privacy and compatibility." />
+  <meta name="theme-color" content="#071011" />
+  <title>Technical specifications · Theremin Web</title>
+  <link rel="stylesheet" href="docs.css" />
+  <script src="docs.js" defer></script>
+</head>
+<body data-document="especificaciones">
+  <a class="skip-link" href="#contenido">Skip to content</a>
+  <div class="reading-progress" data-reading-progress aria-hidden="true"></div>
+
+  <header class="docs-header">
+    <div class="docs-header__inner">
+      <a class="docs-brand" href="../index.html?lang=en" aria-label="Back to Theremin Web">
+        <span class="docs-brand__mark" aria-hidden="true">TW</span>
+        <span class="docs-brand__text">Theremin Web · Documentation</span>
+      </a>
+      <nav class="docs-switcher" aria-label="Document collection">
+        <a href="manual-en.html">Manual</a>
+        <a href="historia-en.html">History</a>
+        <a href="especificaciones-en.html" aria-current="page">Specifications</a>
+      </nav>
+      <a class="docs-lang" href="especificaciones.html" hreflang="es" lang="es">🌐 Español</a>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="docsSidebar" aria-label="Open contents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="docs-sidebar" id="docsSidebar" aria-label="Contents and search">
+      <div class="docs-search">
+        <label for="docSearch">Search the specification</label>
+        <input id="docSearch" type="search" data-doc-search placeholder="E.g. Worklet, 440 Hz…" autocomplete="off" />
+        <div class="search-results" data-search-results role="status" aria-live="polite" hidden></div>
+      </div>
+      <p class="toc-label">On this page</p>
+      <nav class="toc" aria-label="Technical contents">
+        <a href="#alcance">Scope and definitions</a>
+        <a href="#arquitectura">Architecture</a>
+        <a href="#vision">Vision and tracking</a>
+        <a href="#mapeo">Gesture mapping</a>
+        <a href="#continuidad">Continuity and scales</a>
+        <a href="#rangos">Ranges and equivalences</a>
+        <a href="#sintesis">Per-voice synthesis</a>
+        <a href="#presets">Sound presets</a>
+        <a href="#efectos">Cabinet, room and output</a>
+        <a href="#latencia">Latency and performance</a>
+        <a href="#configuracion">Settings and calibration</a>
+        <a href="#grabacion">Recording and data</a>
+        <a href="#privacidad">Privacy and security</a>
+        <a href="#compatibilidad">Compatibility and fallbacks</a>
+        <a href="#limites">Known limits</a>
+        <a href="#mapa-codigo">Code map</a>
+      </nav>
+      <div class="sidebar-tools"><button type="button" data-print>Print / PDF</button></div>
+    </aside>
+
+    <main class="docs-main" id="contenido">
+      <header class="docs-hero">
+        <p class="eyebrow">Document 03 · Technical specification</p>
+        <h1>From pixels to sound pressure</h1>
+        <p class="hero-lede">A verifiable inventory of the instrument: video capture, hand estimation, tuning maths, continuous automation, synthesis, dynamics, space, persistence, capture and limits.</p>
+        <div class="hero-meta" aria-label="Document summary"><span>No backend</span><span>MediaPipe 0.10.35</span><span>AudioWorklet preferred</span><span>C1–C7</span><span>A4 = 440 Hz</span></div>
+      </header>
+
+      <nav class="chapter-map" aria-label="Technical shortcuts">
+        <a href="#arquitectura"><small>01 · System</small><strong>The complete signal chain</strong></a>
+        <a href="#continuidad"><small>02 · Pitch</small><strong>Why Free has no steps</strong></a>
+        <a href="#sintesis"><small>03 · DSP</small><strong>Source, harmonics and filters</strong></a>
+        <a href="#rangos"><small>04 · Register</small><strong>Frequency explorer</strong></a>
+        <a href="#efectos"><small>05 · Output</small><strong>Cabinet, room, echo and limiter</strong></a>
+        <a href="#limites"><small>06 · Honesty</small><strong>What it models and what it doesn't</strong></a>
+      </nav>
+
+      <section class="doc-section" id="alcance" data-search-item>
+        <h2>Scope, version and terms</h2>
+        <p class="lead">This specification describes the Theremin Web 3 code as of July 2026. The values given are constants or behaviours of the implementation, not marketing goals.</p>
+        <div class="card-grid three">
+          <article class="info-card"><h3>Digital gestural instrument</h3><p>There are no RF oscillators and no capacitance measurement. The camera provides coordinates and Web Audio generates the signal.</p></article>
+          <article class="info-card"><h3>Static application</h3><p>HTML, CSS and JavaScript ES modules; no framework, bundler, build step, database or backend of its own.</p></article>
+          <article class="info-card"><h3>Historically informed</h3><p>The RCA/Rockmore profiles model spectral tendencies and registers; they are not circuit emulation or a measured clone.</p></article>
+        </div>
+        <h3>Working definitions</h3>
+        <ul>
+          <li><strong>C0 continuity:</strong> the frequency has no jumps in value between targets; the slope can change between ramps.</li>
+          <li><strong>Free:</strong> an exact identity with respect to the logarithmic mapping, with no MIDI rounding.</li>
+          <li><strong>Inertia:</strong> additional expressive time applied to the pitch link; it is not the minimum technical bridge between frames.</li>
+          <li><strong>Cabinet:</strong> a path that approximates amplifier, loudspeaker and cabinet. An external IR complements that chain.</li>
+          <li><strong>Displayed latency:</strong> the browser's estimate for audio output; it does not include the whole vision chain.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="arquitectura" data-search-item>
+        <h2>End-to-end architecture</h2>
+        <div class="signal-chain" role="img" aria-label="Complete chain from camera to speakers and recording">
+          <div class="signal-node"><strong>Webcam</strong><small>video, no microphone</small></div>
+          <div class="signal-node"><strong>MediaPipe</strong><small>21 landmarks × hand</small></div>
+          <div class="signal-node"><strong>Association</strong><small>temporal roles</small></div>
+          <div class="signal-node"><strong>Mapping</strong><small>One Euro + log Hz</small></div>
+          <div class="signal-node"><strong>Trajectory</strong><small>AudioParam ramp</small></div>
+          <div class="signal-node"><strong>Voice</strong><small>Worklet / oscillators</small></div>
+          <div class="signal-node"><strong>Effects</strong><small>cabinet + room + echo</small></div>
+          <div class="signal-node"><strong>Output</strong><small>speaker + recording</small></div>
+        </div>
+        <h3>Modular separation</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Module responsibilities</caption>
+            <thead><tr><th scope="col">Module</th><th scope="col">Responsibility</th><th scope="col">Must not decide</th></tr></thead>
+            <tbody>
+              <tr><td><code>main.js</code></td><td>Orchestration, session state, modes, calibration, tools.</td><td>Internal DSP algorithm.</td></tr>
+              <tr><td><code>handTracking.js</code></td><td>Camera, MediaPipe, timestamps and temporal association.</td><td>Musical frequencies.</td></tr>
+              <tr><td><code>mapping.js</code></td><td>Landmarks → frequency/volume/velocity.</td><td>Waveform.</td></tr>
+              <tr><td><code>scale.js</code></td><td>MIDI/name conversion and scale attraction.</td><td>Visual capture.</td></tr>
+              <tr><td><code>pitchTrajectory.js</code></td><td>Continuous exponential bridge between control points.</td><td>Range or scale.</td></tr>
+              <tr><td><code>thereminVoice.js</code></td><td>Source, saturation, formants, filter, VCA and vibrato.</td><td>Camera or persistence.</td></tr>
+              <tr><td><code>audioEngine.js</code></td><td>Mix, cabinet, room, echo, master and recording bus.</td><td>Hand identity.</td></tr>
+              <tr><td><code>recorder.js</code></td><td>MediaRecorder and PCM WAV.</td><td>Video or microphone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The Web Audio graph is created after the <em>START</em> gesture. The two voices are created only once per session; preset or cabinet changes use automation and crossfades, not immediate node destruction.</p>
+      </section>
+
+      <section class="doc-section" id="vision" data-search-item>
+        <h2>Computer vision and tracking</h2>
+        <div class="card-grid">
+          <article class="info-card"><h3>Model</h3><p>MediaPipe Tasks Vision <code>0.10.35</code>, float16 Hand Landmarker, VIDEO mode, at most two hands. Detection, presence and tracking thresholds: 0.5.</p></article>
+          <article class="info-card"><h3>Requested input</h3><p>Front camera by default, ideal 1280×720, up to 60 FPS, <code>audio:false</code>. The constraints are ideals: the browser negotiates what is available.</p></article>
+          <article class="info-card"><h3>Delegate</h3><p>The GPU is tried first. If creation fails, the model is rebuilt on the CPU. This changes performance, not the musical mapping.</p></article>
+          <article class="info-card"><h3>Loop</h3><p><code>requestVideoFrameCallback</code> where available; <code>requestAnimationFrame</code> as a fallback. Processing the same <code>video.currentTime</code> twice is avoided.</p></article>
+        </div>
+        <h3>Landmarks used</h3>
+        <ul>
+          <li><strong>Palm centre:</strong> 2D average of the wrist and MCPs 0, 5, 9, 13 and 17. More stable than a fingertip.</li>
+          <li><strong>Pinch:</strong> thumb–index distance, landmarks 4 and 8.</li>
+          <li><strong>Hand scale:</strong> wrist–middle MCP distance, landmarks 0 and 9, used to normalise the pinch.</li>
+          <li><strong>Handedness:</strong> kept as metadata, but roles are assigned by trajectory to withstand mirroring and crossings.</li>
+        </ul>
+        <h3>Association and losses</h3>
+        <p>With two previous tracks, direct and swapped assignments are compared using velocity-predicted positions. With no history, hands are ordered by X taking the mirror into account. A single hand attaches to the nearby track if the distance is below 0.32; otherwise it is decided by image half.</p>
+        <p>A missing hand keeps its last state for up to 110 ms. After that the voice is silenced and the mapping and tuner are reset. A watchdog checks every 100 ms whether callbacks have stopped arriving: its nominal threshold is 260 ms, so the effective shutdown can fall roughly between 260 and 360 ms.</p>
+        <div class="callout warning"><strong>Geometric limit</strong><p>MediaPipe estimates a visible hand; it cannot recover data behind a complete occlusion. Temporal tracking reduces swaps, but it cannot guarantee identity if both hands disappear and reappear crossed.</p></div>
+        <p>External reference: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js" target="_blank" rel="noopener noreferrer">Hand Landmarker for Web</a> and the <a href="https://arxiv.org/abs/2006.10214" target="_blank" rel="noopener noreferrer">MediaPipe Hands paper</a>.</p>
+      </section>
+
+      <section class="doc-section" id="mapeo" data-search-item>
+        <h2>Gesture mapping and filters</h2>
+        <h3>Vertical pitch</h3>
+        <p>The palm's Y centre is filtered, inverted —because Y=0 is at the top—, normalised to the calibrated zone and converted to frequency:</p>
+        <div class="callout"><strong>Formula</strong><p><code>p = clamp((1 − yFiltered − inputLow) / (inputHigh − inputLow), 0, 1)</code><br /><code>f = fMin × (fMax / fMin)<sup>p</sup></code></p></div>
+        <p>The exponent makes an equal visual distance represent an equal interval in octaves/cents. X does not enter the formula; it only helps with identity and drawing.</p>
+        <h3>One Euro filter</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Input parameters</caption>
+            <thead><tr><th scope="col">Signal</th><th scope="col">minCutoff</th><th scope="col">beta</th><th scope="col">dCutoff</th><th scope="col">Goal</th></tr></thead>
+            <tbody>
+              <tr><td>Position</td><td>1,8</td><td>0,32</td><td>1,2</td><td>Stability at rest with responsiveness to movement.</td></tr>
+              <tr><td>Aperture</td><td>1,5</td><td>0,010</td><td>1,0</td><td>Less jittery dynamics.</td></tr>
+              <tr><td>Velocity</td><td>2,5</td><td>0</td><td>1,0</td><td>Decide the pull towards the scale.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Volume</h3>
+        <p>In Duo, the normalised pinch is converted as follows: silence at ratio ≤0.18, maximum from 1.05 and curve <code>v<sup>1.3</sup></code>. In Classic, the left hand uses calibrated height to emulate the volume antenna. The right hand keeps the pitch.</p>
+        <p>The VCA does not apply that amplitude linearly in the historical profiles: it uses <code>−48 × (1 − √amplitude)</code> dB to gain expressive resolution at the low end.</p>
+      </section>
+
+      <section class="doc-section" id="continuidad" data-search-item>
+        <h2>Pitch continuity, tuning and scales</h2>
+        <p class="lead">The camera delivers discrete targets at 24–60 FPS; audio normally runs at tens of thousands of samples per second. Theremin Web does not hold each target as a step: it schedules the path the frequency must travel until the next control point.</p>
+        <div class="signal-chain" role="img" aria-label="Converting discrete camera targets into a continuous audio trajectory">
+          <div class="signal-node"><strong>Frame n</strong><small>target frequency A</small></div>
+          <div class="signal-node"><strong>Estimator</strong><small>camera interval</small></div>
+          <div class="signal-node"><strong>Exponential ramp</strong><small>linear in cents</small></div>
+          <div class="signal-node"><strong>Frame n+1</strong><small>holds the instantaneous value</small></div>
+          <div class="signal-node"><strong>New ramp</strong><small>no C0 jump</small></div>
+        </div>
+        <h3>Trajectory rules</h3>
+        <ul>
+          <li>The control interval is estimated and limited to between 1/120 and 1/12 s.</li>
+          <li>The ramp covers at least 1.15 × the estimated interval so it overlaps the next frame.</li>
+          <li>The final bridge is limited to 12–80 ms; the chosen inertia can dominate within that margin.</li>
+          <li><code>exponentialRampToValueAtTime</code> interpolates geometrically: linear in octaves/cents, not in Hz.</li>
+          <li><code>cancelAndHoldAtTime</code> holds the exact value when a new target arrives. A fallback reconstructs the ramp position mathematically on older engines.</li>
+          <li>The Worklet fades each harmonic during the 18 % before the safe Nyquist limit, so it never appears or disappears all at once.</li>
+        </ul>
+        <div class="callout"><strong>What it guarantees</strong><p>Value continuity in the scheduled signal and a strictly monotonic Free sweep for a monotonic input. It does not guarantee C1 slope continuity or remove irregularities caused by erratic visual detection.</p></div>
+        <h3>Scales and “tune when you stop”</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Scale definitions in semitones from the tonic</caption>
+            <thead><tr><th scope="col">Scale</th><th scope="col">Intervals</th><th scope="col">Response</th></tr></thead>
+            <tbody>
+              <tr><td>Free</td><td>—</td><td>Exact identity; pull factor = 0.</td></tr>
+              <tr><td>Chromatic</td><td>0…11</td><td>Pulls to the nearest semitone when the hand stops.</td></tr>
+              <tr><td>Major pentatonic</td><td>0, 2, 4, 7, 9</td><td>Pulls to five degrees per octave.</td></tr>
+              <tr><td>Major</td><td>0, 2, 4, 5, 7, 9, 11</td><td>Seven degrees relative to the tonic.</td></tr>
+              <tr><td>Natural minor</td><td>0, 2, 3, 5, 7, 8, 10</td><td>Seven degrees relative to the tonic.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A speed of ≥1.6 normalised units/s gives a free factor; ≤0.25 gives full pull. In between it is interpolated. The factor uses a 45 ms time constant and the final frequency is blended geometrically towards the equal-tempered note, A4 = 440 Hz.</p>
+      </section>
+
+      <section class="doc-section" id="rangos" data-search-item>
+        <h2>Frequencies, octaves and instrument equivalences</h2>
+        <div class="interactive-lab" aria-labelledby="rangeLabTitle">
+          <h3 id="rangeLabTitle">Range explorer</h3>
+          <p>Change the lowest note and the span to see the successive Cs. The calculation caps the top at 5000 Hz, like the app.</p>
+          <div class="lab-controls">
+            <label>Minimum frequency (Hz)<input type="number" min="16" max="2000" step="0.01" value="32.703" data-range-min /></label>
+            <label>Span (octaves)<input type="range" min="1" max="7" step="0.5" value="6" data-range-octaves /></label>
+          </div>
+          <div class="range-rail" aria-hidden="true"><div class="range-markers" data-range-markers></div></div>
+          <output class="lab-output" data-range-output aria-live="polite"></output>
+        </div>
+        <h3>Implemented profiles</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Exact Classic-mode ranges</caption>
+            <thead><tr><th scope="col">Profile</th><th scope="col">Minimum</th><th scope="col">Maximum</th><th scope="col">Octaves</th><th scope="col">Use</th></tr></thead>
+            <tbody>
+              <tr><td>Full concert</td><td>32.70319566 Hz · C1</td><td>2093.004522 Hz · C7</td><td>6</td><td>Measured extremes of Rockmore's restored instrument.</td></tr>
+              <tr><td>RCA 1929</td><td>123.47 Hz · ≈B2</td><td>1396.91 Hz · F6</td><td>≈3,5</td><td>Approximate historical specification.</td></tr>
+              <tr><td>Stable Rockmore</td><td>65.41 Hz · C2</td><td>2093 Hz · C7</td><td>5</td><td>A prudent concert register.</td></tr>
+              <tr><td>Comfortable webcam</td><td>130.81 Hz · C3</td><td>1046.5 Hz · C6</td><td>3</td><td>Greater spatial resolution per semitone.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Register equivalences — not timbre</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>How C1–C7 compares with acoustic instruments</caption>
+            <thead><tr><th scope="col">Reference</th><th scope="col">Approximate register</th><th scope="col">Relation to Theremin Web</th></tr></thead>
+            <tbody>
+              <tr><td>88-key piano</td><td>A0–C8</td><td>C1–C7 covers 72 semitones: it leaves out A0–B0 and the top octave.</td></tr>
+              <tr><td>Double bass</td><td>≈E1–C5 sounding</td><td>The theremin's low zone overlaps its fundamental, but not its attack or body.</td></tr>
+              <tr><td>Cello</td><td>C2 upwards</td><td>C2 is its lowest string; the rich low RCA tone can perceptually recall it.</td></tr>
+              <tr><td>Human voices</td><td>Approximate combined range E2–C6</td><td>The Rockmore middle can suggest a sustained voice, without articulated formants or text.</td></tr>
+              <tr><td>Violin</td><td>G3 up to ≈A7</td><td>Large overlap at the top; the theremin lacks bow, string and wooden resonance.</td></tr>
+              <tr><td>Concert flute</td><td>C4–C7 and a little more</td><td>The almost sinusoidal treble can evoke a flute or whistle, not simulate its air column.</td></tr>
+              <tr><td>Organ</td><td>Much wider depending on stops</td><td>Orbit can sound organ-like thanks to stable partials; it does not model pipes or the building.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warning"><strong>C1 needs a capable transducer</strong><p>The engine generates 32.7 Hz with its harmonics; a phone or laptop may leave only the upper structure audible. The range documentation describes the signal, not your speaker's response.</p></div>
+      </section>
+
+      <section class="doc-section" id="sintesis" data-search-item>
+        <h2>Voice synthesis and timbre modelling</h2>
+        <h3>Common voice graph</h3>
+        <div class="signal-chain" role="img" aria-label="Synthesis graph of one voice">
+          <div class="signal-node"><strong>Source</strong><small>Worklet or PeriodicWave</small></div>
+          <div class="signal-node"><strong>Mix 0.58</strong><small>headroom</small></div>
+          <div class="signal-node"><strong>WaveShaper</strong><small>asymmetric · 4×</small></div>
+          <div class="signal-node"><strong>HP 18 Hz</strong><small>DC blocking</small></div>
+          <div class="signal-node"><strong>Formants</strong><small>720 / 1450 Hz</small></div>
+          <div class="signal-node"><strong>Dynamic LP</strong><small>profile + register</small></div>
+          <div class="signal-node"><strong>VCA</strong><small>attack / release</small></div>
+        </div>
+        <h3>Preferred path: AudioWorklet</h3>
+        <ul>
+          <li><code>frequency</code>: a-rate, 16–5000 Hz.</li>
+          <li><code>detune</code>: a-rate, −100…+100 cents.</li>
+          <li><code>timbreAmplitude</code>: k-rate, 0…1; modulates richness in the historical profiles.</li>
+          <li>Monophonic, deterministic additive source. The historical profiles start from a rounded pulse with register-dependent duty/richness.</li>
+          <li>RCA/Rockmore use up to 24 harmonics; Sci‑Fi requests up to 32, always limited by the sample rate.</li>
+          <li>Profile changes use a 50 ms linear crossfade with shared continuous phase.</li>
+          <li>Experimental sums the fundamental, partials 2/3/4/7/11, a 1.5× fifth and a 2.006× octave.</li>
+        </ul>
+        <h3>Native fallback</h3>
+        <p>If AudioWorklet is unavailable or its module fails to load, OscillatorNode and PeriodicWave are built instead:</p>
+        <ul>
+          <li>Seven historical waveforms anchored at C1…C7, 32 harmonics, with decreasing richness and increasing duty.</li>
+          <li>Equal-power crossfade between the two neighbouring anchors in log2(frequency).</li>
+          <li>A Sci‑Fi PeriodicWave of up to 40 harmonics and an experimental bank of three oscillators.</li>
+          <li>Both paths share filters, saturation, VCA, cabinet and effects, but they are <strong>not bit-identical</strong>.</li>
+        </ul>
+        <h3>Saturation, formants and filter</h3>
+        <p>The WaveShaper table has 4096 points, positive/negative drives of 1.55/1.22 and a negative level of 0.91, with 4× oversampling. Rockmore boosts 720 Hz +2.5 dB and 1450 Hz +1.7 dB; RCA +1.8/+1.1 dB. The output filter closes as pitch rises:</p>
+        <ul>
+          <li>Rockmore: <code>max(2450, 5100 − 690 × octaves above C2)</code> Hz.</li>
+          <li>RCA: <code>max(2700, 5600 − 650 × octaves above C2)</code> Hz.</li>
+          <li>Sci‑Fi: 9200 Hz. Experimental: 7200 Hz.</li>
+        </ul>
+        <div class="callout"><strong>Acoustic principle</strong><p>The historical bass is rich, asymmetric and comparable to the centre of a cello; going up, harmonics are lost until the signal is close to a sine. “Comparable” describes perception, not emulation of an acoustic instrument.</p></div>
+        <p>Reference for the environment used: <a href="https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet" target="_blank" rel="noopener noreferrer">AudioWorklet on MDN</a>.</p>
+      </section>
+
+      <section class="doc-section" id="presets" data-search-item>
+        <h2>Sound presets: values and purpose</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Base settings of each preset</caption>
+            <thead><tr><th scope="col">Preset</th><th scope="col">Profile</th><th scope="col">Cabinet</th><th scope="col">Vibrato</th><th scope="col">Glide</th><th scope="col">Reverb</th><th scope="col">Echo</th></tr></thead>
+            <tbody>
+              <tr><td>RCA/Rockmore</td><td>rca</td><td>No</td><td>No</td><td>12 ms</td><td>4 %</td><td>0</td></tr>
+              <tr><td>Rockmore concert</td><td>rockmore</td><td>Yes</td><td>No</td><td>10 ms</td><td>12 %</td><td>0</td></tr>
+              <tr><td>RCA + Cabinet 1929</td><td>rca</td><td>Yes</td><td>No</td><td>12 ms</td><td>10 %</td><td>0</td></tr>
+              <tr><td>Science fiction</td><td>scifi</td><td>No</td><td>5.8 Hz · 34 ¢</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
+              <tr><td>Prismatic orbit</td><td>experimental</td><td>No</td><td>No</td><td>36 ms</td><td>30 %</td><td>13 %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Envelope</h3>
+        <p>Rockmore sets a 12 ms attack and 24 ms release. The others use the profile's gain constant: RCA 18 ms, Cabinet 22 ms, Sci‑Fi 45 ms, Experimental 30 ms. The performance settings can override the right voice's response in Classic.</p>
+        <h3>Automatic vibrato</h3>
+        <p>Only Sci‑Fi turns it on: it starts after 450 ms of audible sound and fades in with a 240 ms time constant. Rockmore, RCA and Experimental leave vibrato entirely to the hand.</p>
+      </section>
+
+      <section class="doc-section" id="efectos" data-search-item>
+        <h2>Cabinet 1929, space, echo and output</h2>
+        <h3>Global topology</h3>
+        <div class="signal-chain" role="img" aria-label="Global output graph with direct or cabinet path, dry signal, room, echo and limiter">
+          <div class="signal-node"><strong>Voice sum</strong><small>two mono buses</small></div>
+          <div class="signal-node"><strong>Direct / Cabinet</strong><small>55 ms crossfade</small></div>
+          <div class="signal-node"><strong>Dry + room + echo</strong><small>parallel paths</small></div>
+          <div class="signal-node"><strong>Limiter</strong><small>accidental peaks</small></div>
+          <div class="signal-node"><strong>Master 0.72</strong><small>speaker + MediaStream</small></div>
+        </div>
+        <h3>Modelled cabinet</h3>
+        <div class="table-wrap">
+          <table>
+            <caption>Cabinet stages</caption>
+            <thead><tr><th scope="col">Stage</th><th scope="col">Value</th><th scope="col">Function</th></tr></thead>
+            <tbody>
+              <tr><td>High-pass</td><td>68 Hz · Q 0.72</td><td>Limits excursion and sub-bass.</td></tr>
+              <tr><td>Body</td><td>+3.1 dB · 215 Hz · Q 0.82</td><td>Cabinet/bass resonance.</td></tr>
+              <tr><td>Voice</td><td>+2 dB · 860 Hz · Q 0.68</td><td>Midrange presence.</td></tr>
+              <tr><td>Low-pass</td><td>5000 Hz · Q 0.66</td><td>Bandwidth of an old loudspeaker.</td></tr>
+              <tr><td>Saturation</td><td>Asymmetric WaveShaper · 4×</td><td>Moderate non-linearity.</td></tr>
+              <tr><td>Compression</td><td>−15 dB · 2.2:1 · 18/95 ms</td><td>Approximate mechanical behaviour.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>When enabled, the direct path goes to 0 and the cabinet to 0.92 with a 55 ms constant. A loaded IR is inserted after the filters/saturation/compression and replaces the final modelled branch with an 80 ms crossfade; it is therefore a <strong>complementary IR</strong>, not a pure “dry → IR”.</p>
+        <h3>Concert room</h3>
+        <ul>
+          <li>A synthetic 1.6 s stereo convolver, decay 2.35.</li>
+          <li>Deterministic pseudo-random noise: the same character for the same sample rate.</li>
+          <li>Early reflections at 11, 19, 31 and 47 ms with a small offset between channels.</li>
+          <li>Rockmore: 17 ms pre-delay and damping at 4800 Hz.</li>
+          <li>The dry level is set to <code>1 − wet × 0.22</code>.</li>
+        </ul>
+        <h3>Echo and final protection</h3>
+        <p>Sci‑Fi uses 158 ms / feedback 0.17; Experimental 243 ms / 0.27. The feedback goes through a 4800 Hz LP and the visible level is capped at 0.4. The final compressor acts as a limiter: threshold −1 dB, knee 1.5, ratio 20:1, attack 2 ms, release 120 ms.</p>
+        <div class="callout warning"><strong>Not a measured historical IR</strong><p>The room and the Cabinet 1929 are designed models. The app accepts an external IR, but it does not yet include a validated capture of an RCA 106 loudspeaker or an automated spectral comparison.</p></div>
+      </section>
+
+      <section class="doc-section" id="latencia" data-search-item>
+        <h2>Latency, cadence and performance</h2>
+        <div class="interactive-lab" aria-labelledby="latencyLabTitle">
+          <h3 id="latencyLabTitle">Teaching estimator</h3>
+          <p>Adds the average capture wait, half the linking ramp and the output latency you enter. It does not include inference or the system compositor; it does not replace an end-to-end physical measurement.</p>
+          <div class="lab-controls">
+            <label>Tracking (FPS)<input type="number" min="10" max="120" step="1" value="30" data-latency-fps /></label>
+            <label>Chosen inertia (ms)<input type="number" min="3" max="150" step="1" value="10" data-latency-glide /></label>
+            <label>Web Audio output (ms)<input type="number" min="0" max="200" step="1" value="20" data-latency-output /></label>
+          </div>
+          <output class="lab-output" data-latency-output-value aria-live="polite"></output>
+        </div>
+        <h3>What the interface shows</h3>
+        <ul>
+          <li>FPS: a 90/10 exponential average of the callback clock.</li>
+          <li>Latency: <code>baseLatency + outputLatency</code> when the browser exposes them.</li>
+          <li>Photon→landmarks, scheduling wait, DAC, Bluetooth and acoustics are not measured.</li>
+        </ul>
+        <h3>Dominant factors</h3>
+        <div class="card-grid">
+          <article class="info-card"><h3>Camera exposure</h3><p>In low light, the camera may lengthen exposure and lower FPS before the code can do anything.</p></article>
+          <article class="info-card"><h3>Inference</h3><p>The GPU usually improves frame rate; the CPU is a working fallback. Resolution, SoC and thermal load all matter.</p></article>
+          <article class="info-card"><h3>Audio</h3><p><code>latencyHint:"interactive"</code> requests low latency, but the browser and device choose the real buffer.</p></article>
+          <article class="info-card"><h3>Transport</h3><p>Bluetooth can add tens or hundreds of milliseconds outside Web Audio's control.</p></article>
+        </div>
+        <p>Manual QA target: stable tracking ≥24 FPS on a mid-range phone and ≥30 FPS on desktop; wired audio below 50 ms reported latency where the system allows. This is not claimed as a universal guarantee.</p>
+      </section>
+
+      <section class="doc-section" id="configuracion" data-search-item>
+        <h2>Settings, calibration and persistence</h2>
+        <h3>Factory state</h3>
+        <p>Classic mode · Rockmore · Free · C · Full concert C1–C7 · reverb 0.12 · Cabinet on · pitch smoothness 10 ms · volume 18 ms.</p>
+        <h3>Persistence</h3>
+        <p>Settings are stored in <code>localStorage</code> under <code>theremin-web:settings:v5</code>. There is a migration from v4: it keeps safe data, discards horizontal calibration and validates the range.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>What is kept on reload</caption>
+            <thead><tr><th scope="col">Saved</th><th scope="col">Not saved</th></tr></thead>
+            <tbody>
+              <tr><td>Sound, note range, mode, scale, tonic, notation (<code>theremin-web:notation:v1</code>), language (<code>theremin-web:lang:v1</code>)</td><td>Loaded external IR</td></tr>
+              <tr><td>Room, speaker, camera, tuner</td><td>Audio recordings</td></tr>
+              <tr><td>Range, octaves, pitch smoothness, volume speed</td><td>Lesson in progress</td></tr>
+              <tr><td>Pitch/volume calibration; lesson stars</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Robust calibration</h3>
+        <ul>
+          <li>Four poses: low, high, silence, forte.</li>
+          <li>A 340 ms window and a minimum of six samples; median statistic.</li>
+          <li>Minimum pitch travel: <code>min(0.55, max(0.22, octaves × 0.075))</code>.</li>
+          <li>Minimum volume separation: 0.12.</li>
+          <li>Accepts normal or inverted gestures and normalises their extremes.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="grabacion" data-search-item>
+        <h2>Recording, WAV and training</h2>
+        <h3>Audio</h3>
+        <ul>
+          <li><code>MediaStreamDestination</code> receives the mix after effects, limiter and master.</li>
+          <li>Codec order: WebM/Opus, WebM, Ogg/Opus, MP4, according to <code>MediaRecorder.isTypeSupported</code>.</li>
+          <li>Chunks are requested every 100 ms and a Blob is built on stop.</li>
+          <li>The WAV conversion decodes the Blob and writes 16-bit integer RIFF PCM with the same channels, sample rate and number of frames.</li>
+          <li>Web Share is optional; local download remains available when it isn't.</li>
+        </ul>
+        <h3>On-screen tuner</h3>
+        <ul>
+          <li>Cents relative to the nearest equal-tempered semitone.</li>
+          <li>Stability: standard deviation of cents over the recent history.</li>
+          <li>Vibrato: crossings around the average over a window of about 1.2 s; needs at least 0.5 s and three crossings.</li>
+        </ul>
+      </section>
+
+      <section class="doc-section" id="privacidad" data-search-item>
+        <h2>Privacy, network and security</h2>
+        <div class="card-grid">
+          <article class="info-card"><h3>No video upload</h3><p>There are no fetch/XHR/WebSocket calls of its own, no analytics and no telemetry. Frames go from <code>video</code> to the local model.</p></article>
+          <article class="info-card"><h3>Runtime downloads</h3><p>The module and WASM come from jsDelivr; the float16 model from Google Storage. Without those resources cached beforehand there is no fully offline start.</p></article>
+          <article class="info-card"><h3>Local storage</h3><p>Preferences and calibration are not encrypted. They contain no video, but any script from the same origin could read them.</p></article>
+          <article class="info-card"><h3>User files</h3><p>IRs, JSON and recordings stay in memory/locally until downloaded or shared. They are never sent automatically.</p></article>
+        </div>
+        <h3>Vercel headers</h3>
+        <ul>
+          <li><code>Permissions-Policy: camera=(self), microphone=()</code></li>
+          <li><code>X-Content-Type-Options: nosniff</code></li>
+          <li><code>Referrer-Policy: strict-origin-when-cross-origin</code></li>
+          <li><code>Cache-Control: public, max-age=0, must-revalidate</code></li>
+        </ul>
+        <p>There is no Content Security Policy, Subresource Integrity or service worker. Adding CSP requires explicitly allowing jsDelivr, Google Storage, WebAssembly and MediaPipe’s needs.</p>
+      </section>
+
+      <section class="doc-section" id="compatibilidad" data-search-item>
+        <h2>Compatibility and fallback matrix</h2>
+        <h3>Minimum requirements</h3>
+        <ul><li>HTTPS or localhost for the camera.</li><li>JavaScript ES modules, dynamic import and WebAssembly.</li><li><code>getUserMedia</code> and Web Audio.</li><li>MediaRecorder only for the recording feature.</li></ul>
+        <div class="table-wrap">
+          <table>
+            <caption>Controlled degradation</caption>
+            <thead><tr><th scope="col">Preferred capability</th><th scope="col">Fallback</th><th scope="col">Observable difference</th></tr></thead>
+            <tbody>
+              <tr><td>MediaPipe GPU</td><td>CPU</td><td>Possibly lower FPS / higher power use.</td></tr>
+              <tr><td>requestVideoFrameCallback</td><td>requestAnimationFrame</td><td>Less synchronised with real frames; duplication is avoided.</td></tr>
+              <tr><td>AudioWorklet</td><td>OscillatorNode + PeriodicWave</td><td>Approximate timbre, not bit-identical.</td></tr>
+              <tr><td>cancelAndHoldAtTime</td><td>Trajectory reconstruction</td><td>The same continuous intent on older engines.</td></tr>
+              <tr><td>MediaRecorder WebM/Opus</td><td>WebM, Ogg or MP4</td><td>The container depends on the browser.</td></tr>
+              <tr><td>WAV conversion</td><td>Original compressed file</td><td>WAV may not be generated if the codec can't be decoded.</td></tr>
+              <tr><td>Web Share</td><td>Download</td><td>No system share panel.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>QA target browsers</h3>
+        <p>Chrome and Edge on Windows; Firefox; Safari on macOS and iOS/iPadOS; Chrome on Android. Syntax checks and unit tests do not replace an HTTPS session with a real camera/audio on each platform.</p>
+      </section>
+
+      <section class="doc-section" id="limites" data-search-item>
+        <h2>Known limits and claims not made</h2>
+        <div class="callout warning"><strong>A model, not a clone</strong><p>RCA/Rockmore and Cabinet 1929 are perceptual models based on documented tendencies. They do not reproduce every valve, transformer, coil, antenna, loudspeaker distortion or electrical interaction with the body.</p></div>
+        <ul>
+          <li>There is still no measured and validated RCA 106 IR included by default.</li>
+          <li>The Worklet and the native fallback are not spectrally identical.</li>
+          <li>There is no automated camera→speaker latency measurement or Bluetooth compensation.</li>
+          <li>There are no OfflineAudioContext tests of full sweeps or spectral comparison against reference recordings.</li>
+          <li>The 2D camera does not measure real distance, capacitance, depth or full orientation.</li>
+          <li>The C1/C7 extremes may be of little use depending on the speaker, FPS, calibrated field and technique.</li>
+          <li>An imported IR has no explicit length/size limit and comes after part of the modelling.</li>
+          <li>Long recordings stay in memory; there is no streaming to disk.</li>
+          <li>There is no backend, real-time collaboration, MIDI, OSC, PWA or full offline operation.</li>
+          <li>Scales offer tonal attraction, not a guarantee of tuning during every gesture.</li>
+          <li>Hand association cannot resolve indefinitely complete occlusions.</li>
+        </ul>
+        <h3>Future technical priorities</h3>
+        <ol>
+          <li>Measurement of a historical cabinet/loudspeaker and a bank of spectral comparisons.</li>
+          <li>Offline audio tests with jitter, dropouts, register changes and Nyquist limits.</li>
+          <li>End-to-end physical measurement using a flash/click or loopback.</li>
+          <li>Validation and limits for IR/JSON, Object URL management and long recordings.</li>
+          <li>Complete public QA across the browser and device matrix.</li>
+        </ol>
+      </section>
+
+      <section class="doc-section" id="mapa-codigo" data-search-item>
+        <h2>Code map and external references</h2>
+        <div class="table-wrap">
+          <table>
+            <caption>Implementation files</caption>
+            <thead><tr><th scope="col">File</th><th scope="col">Key concepts</th></tr></thead>
+            <tbody>
+              <tr><td><code>src/config.js</code></td><td>Versions, filters, ranges, presets, scales and the 440 Hz reference.</td></tr>
+              <tr><td><code>src/handTracking.js</code></td><td>MediaPipe, camera, landmarks, association and FPS.</td></tr>
+              <tr><td><code>src/oneEuro.js</code></td><td>Adaptive filter for position, aperture and velocity.</td></tr>
+              <tr><td><code>src/mapping.js</code></td><td>Vertical normalisation, logarithmic equation and pinch.</td></tr>
+              <tr><td><code>src/scale.js</code></td><td>Equal temperament, Latin or English note names, and dynamic pull.</td></tr>
+              <tr><td><code>src/i18n.js</code>, <code>src/i18n-en.js</code></td><td>Interface language (Spanish or English) and the English dictionary.</td></tr>
+              <tr><td><code>src/pitchTrajectory.js</code></td><td>Frame estimation and compatible continuous automation.</td></tr>
+              <tr><td><code>src/theremin-worklet.js</code></td><td>a-rate additive source, profiles and gradual anti-aliasing.</td></tr>
+              <tr><td><code>src/thereminVoice.js</code></td><td>Fallback, filters, saturation, VCA and vibrato.</td></tr>
+              <tr><td><code>src/audioEngine.js</code></td><td>Cabinet, convolver, echo, limiter and output.</td></tr>
+              <tr><td><code>src/settings.js</code></td><td>v5 schema, migration, validation and calibration.</td></tr>
+              <tr><td><code>src/recorder.js</code></td><td>MediaRecorder, Blob and WAV encoder.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Standards and core documentation</h3>
+        <ul class="source-list">
+          <li><a href="https://www.w3.org/TR/webaudio/" target="_blank" rel="noopener noreferrer">W3C Web Audio API</a> — graph, AudioParam and processing.</li>
+          <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/AudioWorklet" target="_blank" rel="noopener noreferrer">MDN AudioWorklet</a> — dedicated low-latency processing.</li>
+          <li><a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js" target="_blank" rel="noopener noreferrer">Google AI Edge · Hand Landmarker Web</a> — vision API.</li>
+          <li><a href="https://arxiv.org/abs/2006.10214" target="_blank" rel="noopener noreferrer">MediaPipe Hands</a> — tracking architecture.</li>
+          <li><a href="https://www.rcatheremin.com/servicenotes.php" target="_blank" rel="noopener noreferrer">RCA Service Notes</a> — historical reference for circuit and range.</li>
+          <li><a href="https://www.rcatheremin.com/tone.php" target="_blank" rel="noopener noreferrer">RCA tone measurements</a> — observed waveform and spectrum.</li>
+        </ul>
+        <p>For everyday use go back to the <a href="manual-en.html">manual</a>; to understand why these decisions matter, read the <a href="historia-en.html">documented history</a>.</p>
+      </section>
+
+      <footer class="docs-footer">
+        <p>Technical specification of Theremin Web 3, by Gustavo Pérez Tempranillo · July 2026 snapshot.</p>
+        <nav aria-label="Final navigation"><a href="../index.html?lang=en">Back to the instrument</a><a href="manual-en.html">Manual</a><a href="historia-en.html">History</a></nav>
+      </footer>
+    </main>
+  </div>
+
+  <button class="back-top" type="button" data-back-top aria-label="Back to top">↑</button>
+</body>
+</html>
