@@ -86,7 +86,25 @@ imagen (y de las tarjetas de las manos, que la igualan) para que todo quepa
 sin desplazar la página en pantallas de 900 px o más; si el panel no cabe ni
 con la imagen mínima (220 px), se desplaza por dentro. Al empezar todo está
 plegado; un clic fuera o Escape lo pliega. Tests en `tests/layout.test.mjs`.
-Siguientes pasos acordados: lecciones guiadas y, al final, inglés.
+
+Lecciones guiadas (mismo día): botón «Lecciones guiadas» en el pie, que abre
+la lista de 8 lecciones con las estrellas conseguidas (`theremin-web:lessons:v1`).
+Al elegir una, la guía (`#coach`, `src/coach.js`) aparece sobre el vídeo:
+presentación con consejos y «Escuchar» → práctica nota a nota (avanza cuando se
+sostiene afinada ±35 ¢ sobre la media de 1/6 s) → estrellas y consejos. En el
+lienzo, línea verde de la nota objetivo en el lado de la mano derecha, flecha
+amarilla desde la mano y anillo de progreso (`ui.drawLessonTarget`). **No
+cambian ningún ajuste ni el sonido:** leen la frecuencia que suena con la mano
+derecha y su volumen (`lessonAmplitude` en `main.js`, solo se apunta); si la
+escala no tiene las notas (pentatónica, menor), la presentación lo avisa sin
+cambiarla. «Escuchar» toca las notas con la voz derecha y el sonido elegido,
+y mientras tanto las manos no suenan (`state.demoPlaying`). Los textos dicen
+cómo callar según el modo: Dúo, juntando pulgar e índice; Clásico, bajando la
+mano izquierda (`pick()` en `lessons.js`). Tests en `tests/lessons.test.mjs`.
+Teclado en la guía: ← → pasan de un botón a otro (Empezar ↔ Escuchar, etc.;
+el elegido lleva un borde amarillo) y Espacio lo pulsa; si el foco está en otro
+control de la página, ese control sigue funcionando como siempre.
+Siguiente paso acordado: inglés (con las lecciones incluidas).
 
 ## Estructura
 

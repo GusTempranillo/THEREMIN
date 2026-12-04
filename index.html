@@ -87,6 +87,48 @@
       <div class="video-wrap">
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
+        <!-- Guía de las lecciones: va sobre la imagen, así se ve con los paneles plegados. -->
+        <section id="coach" class="coach hidden" aria-label="Lección guiada">
+          <header class="coach-head">
+            <div>
+              <span id="coachStep" class="coach-step"></span>
+              <h3 id="coachTitle" class="coach-title"></h3>
+            </div>
+            <button id="coachCloseBtn" class="coach-close" type="button" aria-label="Cerrar la lección">✕</button>
+          </header>
+          <div id="coachIntro" class="coach-intro">
+            <p id="coachGoal" class="coach-goal"></p>
+            <ul id="coachTips" class="coach-tips"></ul>
+            <div class="coach-actions">
+              <button id="coachStartBtn" class="coach-primary" type="button">▶ Empezar</button>
+              <button id="coachListenBtn" type="button">🔊 Escuchar</button>
+            </div>
+          </div>
+          <div id="coachLive" class="coach-live" hidden>
+            <div class="coach-target" aria-live="polite">
+              <span class="coach-label">Busca</span>
+              <span id="coachNote" class="coach-note"></span>
+              <span id="coachNext" class="coach-next"></span>
+            </div>
+            <p id="coachMsg" class="coach-msg"></p>
+            <div class="coach-hold" aria-hidden="true"><div id="coachHoldBar"></div></div>
+            <ol id="coachDots" class="coach-dots" aria-hidden="true"></ol>
+            <p id="coachTip" class="coach-tip"></p>
+            <div class="coach-actions">
+              <button id="coachListenNoteBtn" type="button">🔊 Escuchar nota</button>
+              <button id="coachSkipBtn" type="button">Saltar nota</button>
+            </div>
+          </div>
+          <div id="coachDone" class="coach-done" hidden aria-live="polite">
+            <p id="coachStars" class="coach-stars"></p>
+            <p id="coachSummary" class="coach-summary"></p>
+            <ul id="coachAdvice" class="coach-tips"></ul>
+            <div class="coach-actions">
+              <button id="coachRetryBtn" type="button">↻ Repetir</button>
+              <button id="coachNextBtn" class="coach-primary" type="button">Siguiente ▶</button>
+            </div>
+          </div>
+        </section>
       </div>
 
       <!-- Lecturas por mano -->
@@ -262,6 +304,13 @@
       </div>
     </details>
 
+    <details class="fold extra lessons-panel" id="lessonsPanel" data-fold="3" hidden>
+      <summary>Lecciones guiadas <span class="performance-summary">8 lecciones paso a paso · con consejos</span></summary>
+      <p class="lessons-intro">Elige una lección: la guía aparece sobre la imagen, te dice qué nota buscar con la mano derecha
+        y una flecha junto a tu mano indica si subir o bajar. La nota avanza cuando la mantienes afinada: sin prisa ni metrónomo.</p>
+      <ol id="lessonList" class="lesson-list"></ol>
+    </details>
+
     <details class="fold extra documentation-launcher" id="libraryPanel" data-fold="4" hidden>
       <summary>Biblioteca Theremin Web <span class="performance-summary">manual · historia · especificaciones técnicas</span></summary>
       <div class="documentation-heading">
@@ -329,6 +378,7 @@
 
     <footer class="app-footer">
       <nav class="footer-links" aria-label="Más secciones">
+        <button id="lessonsBtn" type="button" aria-controls="lessonsPanel" aria-expanded="false">Lecciones guiadas</button>
         <button id="libraryBtn" type="button" aria-controls="libraryPanel" aria-expanded="false">Biblioteca</button>
         <button id="labBtn" type="button" aria-controls="labPanel" aria-expanded="false">Laboratorio creativo</button>
       </nav>

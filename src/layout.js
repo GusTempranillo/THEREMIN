@@ -5,8 +5,8 @@
 // - «Sonido y notas» y «Configuración interpretativa» se pliegan. Solo hay uno
 //   abierto a la vez y el abierto pasa justo debajo de la imagen; los cerrados
 //   quedan en una fila debajo.
-// - «Biblioteca» y «Laboratorio creativo» están ocultos y se abren desde los
-//   botones del pie; al plegarse vuelven a ocultarse.
+// - «Lecciones guiadas», «Biblioteca» y «Laboratorio creativo» están ocultos y
+//   se abren desde los botones del pie; al plegarse vuelven a ocultarse.
 // - Al empezar, todo está plegado. Un clic fuera de los paneles (o Escape)
 //   pliega el que esté abierto.
 // - En pantallas anchas, la altura de la imagen (y de las tarjetas de las
@@ -77,11 +77,11 @@ export class PanelLayout {
       });
     }
     // Clic fuera de cualquier panel: se pliega el abierto. Se ignoran los
-    // diálogos (calibración) y los botones del pie.
+    // diálogos (calibración), los botones del pie y la guía de las lecciones.
     document.addEventListener("pointerdown", (event) => {
       const target = event.target;
       if (!(target instanceof Element)) return;
-      if (target.closest("details.fold, dialog, .footer-links")) return;
+      if (target.closest("details.fold, dialog, .footer-links, .coach")) return;
       this.closeAll();
     });
     document.addEventListener("keydown", (event) => {

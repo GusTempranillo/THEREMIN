@@ -5,7 +5,8 @@
 // la lógica de audio/visión. main.js le pasa datos ya calculados.
 // =============================================================================
 
-import { freqToNoteName } from "./scale.js";
+import { freqToNoteName, midiToFreq } from "./scale.js";
+import { frequencyToImageY, midiName } from "./lessons.js";
 import { NOTE_NAMES_ES } from "./config.js";
 
 // Conexiones entre landmarks de la mano (esqueleto) para el overlay.
@@ -213,6 +214,77 @@ export class UI {
       const y = (1 - value) * H;
       ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W * 0.34, y); ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  // Lecciones: nota objetivo (y la siguiente, discontinua) en el lado de la
+  // mano derecha. Con la mano a la vista: flecha amarilla desde la mano hacia
+  // la línea y, cuando está en la nota, un anillo verde que se llena mientras
+  // la sostiene. geom = rango y calibración de la mano de tono.
+  drawLessonTarget(target, geom, palm = null) {
+    const ctx = this.cctx, W = this.canvas.width, H = this.canvas.height;
+    const x0 = 0, x1 = W * 0.5; // la mano derecha se ve a la derecha (lienzo en espejo)
+    const inTune = target.status === "in";
+    let targetY = null;
+    ctx.save();
+    for (const [midi, current] of [[target.next, false], [target.midi, true]]) {
+      if (!Number.isFinite(midi)) continue;
+      const pos = frequencyToImageY(midiToFreq(midi), geom);
+      if (pos == null || pos < 0 || pos > 1) continue;
+      if (current) targetY = pos * H;
+      ctx.globalAlpha = current ? 0.95 : 0.5;
+      ctx.strokeStyle = current && inTune ? "#9dffe6" : "#5ee6c5";
+      ctx.lineWidth = current ? (inTune ? 6 : 4) : 2;
+      ctx.setLineDash(current ? [] : [6, 6]);
+      ctx.beginPath(); ctx.moveTo(x0, pos * H); ctx.lineTo(x1, pos * H); ctx.stroke();
+      ctx.setLineDash([]);
+      if (current) this._text(`▶ ${midiName(target.midi)}`, x1 - 8, pos * H - 9, "left", "#5ee6c5");
+    }
+    if (palm && targetY != null && target.status && target.status !== "demo") {
+      const px = palm.x * W, py = palm.y * H;
+      ctx.globalAlpha = 0.95;
+      ctx.lineCap = "round";
+      const gap = targetY - py;
+      if (!inTune && Math.abs(gap) > 18) {
+        const dir = Math.sign(gap);
+        const from = py + dir * 34, to = targetY - dir * 6;
+        if ((to - from) * dir > 8) {
+          ctx.strokeStyle = "#ffd166";
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(px, from); ctx.lineTo(px, to);
+          ctx.moveTo(px - 10, to - dir * 13); ctx.lineTo(px, to); ctx.lineTo(px + 10, to - dir * 13);
+          ctx.stroke();
+        }
+      }
+      const hold = Math.min(1, Math.max(0, target.hold ?? 0));
+      if (inTune || hold > 0) {
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "rgba(94, 230, 197, 0.25)";
+        ctx.beginPath(); ctx.arc(px, py, 28, 0, Math.PI * 2); ctx.stroke();
+        if (hold > 0) {
+          ctx.strokeStyle = "#5ee6c5";
+          // Antihorario en el lienzo = horario en pantalla (va en espejo).
+          ctx.beginPath(); ctx.arc(px, py, 28, -Math.PI / 2, -Math.PI / 2 - hold * Math.PI * 2, true); ctx.stroke();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  // Texto legible sobre el lienzo en espejo.
+  _text(text, x, y, align, color) {
+    const ctx = this.cctx;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(-1, 1);
+    ctx.font = "600 15px system-ui, sans-serif";
+    ctx.textAlign = align;
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+    ctx.strokeText(text, 0, 0);
+    ctx.fillStyle = color;
+    ctx.fillText(text, 0, 0);
     ctx.restore();
   }
 

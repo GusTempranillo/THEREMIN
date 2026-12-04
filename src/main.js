@@ -8,11 +8,13 @@
 
 import { HandTracking } from "./handTracking.js";
 import { HandMapper } from "./mapping.js";
-import { ScaleTuner, freqToMidi, freqToNoteName } from "./scale.js";
+import { SCALE_LABELS, ScaleTuner, freqToMidi, freqToNoteName, midiToFreq } from "./scale.js";
 import { AudioEngine } from "./audioEngine.js";
 import { AudioRecorder, blobToWav } from "./recorder.js";
 import { UI } from "./ui.js";
 import { PanelLayout } from "./layout.js";
+import { LessonCoach } from "./coach.js";
+import { lessonBaseMidi, loadLessonProgress, saveLessonProgress } from "./lessons.js";
 import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js";
 import {
   DEFAULT_PERFORMANCE_PRESET,
@@ -52,6 +54,7 @@ const state = {
   gestureStart: 0,
   gestureEvents: [],
   gesturePlaying: false,
+  demoPlaying: false, // «Escuchar» de las lecciones: las manos no suenan mientras tanto
 };
 
 const ui = new UI();
@@ -93,6 +96,27 @@ const mappers = {
   right: new HandMapper("right"),
   classic: new HandMapper("classic"),
 };
+// Lecciones guiadas: la guía va sobre el vídeo (coach.js). No cambian ningún
+// ajuste: solo leen la nota que suena con la mano derecha. Para eso se apunta
+// aquí el volumen de la voz derecha en cada fotograma (no lo modifica).
+let lessonAmplitude = 0;
+const coach = new LessonCoach({
+  getBaseMidi: (def) => {
+    const g = lessonGeometry();
+    return lessonBaseMidi(def, state.tonicPc, g.minFrequency, g.maxFrequency);
+  },
+  getContext: () => ({ mode: state.mode, scale: state.scale, scaleLabel: SCALE_LABELS[state.scale] }),
+  playNotes: playDemo,
+  stopNotes: stopDemo,
+  onOpen: () => {
+    panelLayout.closeAll();
+    document.querySelector(".video-wrap")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  },
+  loadProgress: loadLessonProgress,
+  saveProgress: saveLessonProgress,
+});
+coach.attach();
+
 const tuners = {
   left: new ScaleTuner(),
   right: new ScaleTuner(),
@@ -238,6 +262,7 @@ function withTimeout(promise, timeoutMs, message) {
 }
 
 async function stopApp({ showStart = false } = {}) {
+  coach.close();
   state.started = false;
   state.gesturePlaying = false;
   state.drone = false;
@@ -297,11 +322,22 @@ function onHands(hands, frameInfo = {}) {
     : 1 / Math.max(24, tracking?.fps || 30);
   lastFrameT = t;
 
-  if (state.mode === "duo") {
-    processSide("left", hands.left, t, dt);
-    processSide("right", hands.right, t, dt);
-  } else {
-    processClassic(hands, t, dt);
+  // Durante el «Escuchar» de una lección suena la demostración, no las manos.
+  if (!state.demoPlaying) {
+    if (state.mode === "duo") {
+      processSide("left", hands.left, t, dt);
+      processSide("right", hands.right, t, dt);
+    } else {
+      processClassic(hands, t, dt);
+    }
+  }
+  if (!hands.right) lessonAmplitude = 0;
+  if (coach.running && !state.demoPlaying) {
+    coach.update(dt, {
+      freq: hands.right ? state.latestPerformedFrequency ?? 0 : 0,
+      amplitude: lessonAmplitude,
+      present: Boolean(hands.right),
+    });
   }
 
   // El audio queda programado antes de cualquier trabajo de canvas/DOM que
@@ -311,6 +347,8 @@ function onHands(hands, frameInfo = {}) {
   ui.drawGuides(state.mode);
   if (hands.left) ui.drawHand("left", hands.left.landmarks, hands.left.palm);
   if (hands.right) ui.drawHand("right", hands.right.landmarks, hands.right.palm);
+  const lessonTarget = coach.target;
+  if (lessonTarget) ui.drawLessonTarget(lessonTarget, lessonGeometry(), hands.right?.palm ?? null);
   ui.setDiagnostics(
     tracking?.fps ?? 0,
     (engine?.ctx?.baseLatency ?? 0) + (engine?.ctx?.outputLatency ?? 0)
@@ -385,6 +423,7 @@ function processSide(side, hand, t, dt) {
   if (side === "right") state.latestPerformedFrequency = performedFrequency;
   voice.setFrequency(performedFrequency, false, dt);
   voice.setAmplitude(m.volume);
+  if (side === "right") lessonAmplitude = m.volume;
 
   ui.updateReadout(side, {
     active: true, frequency: performedFrequency, volume: m.volume, yNorm: m.yNorm,
@@ -443,6 +482,7 @@ function processClassic(hands, t, dt) {
     const hasVolumeHand = leftAvailability === "present" || leftAvailability === "grace";
     const amplitude = hasVolumeHand ? volume : (rcaPerformance ? 0 : m.volume);
     voice.setAmplitude(amplitude);
+    lessonAmplitude = amplitude;
     ui.updateReadout("right", {
       active: true, frequency: performedFrequency,
       volume: amplitude, yNorm: m.yNorm,
@@ -459,6 +499,51 @@ function processClassic(hands, t, dt) {
     const hasVolumeHand = leftAvailability === "present" || leftAvailability === "grace";
     voice.setAmplitude(hasVolumeHand ? volume : 0);
   }
+}
+
+// --- Lecciones guiadas -------------------------------------------------------
+// Rango y calibración de la mano que da el tono (para colocar la lección y
+// dibujar la línea de la nota objetivo). Solo se leen.
+function lessonGeometry() {
+  const m = state.mode === "duo" ? mappers.right : mappers.classic;
+  return { minFrequency: m.minFrequency, maxFrequency: m.maxFrequency, inputLow: m.inputLow, inputHigh: m.inputHigh };
+}
+
+// «Escuchar»: la voz derecha toca las notas sola (las manos no suenan mientras
+// tanto) y onNote mueve la línea verde con cada nota.
+let demoRun = 0;
+function playDemo(midis, seconds, onNote) {
+  if (!engine) return Promise.resolve();
+  const run = ++demoRun;
+  state.demoPlaying = true;
+  engine.silence("left");
+  const voice = engine.getVoice("right");
+  return new Promise((resolve) => {
+    let index = 0;
+    const step = () => {
+      if (run !== demoRun) return resolve();
+      if (index >= midis.length) {
+        voice.setAmplitude(0);
+        state.demoPlaying = false;
+        return resolve();
+      }
+      const midi = midis[index++];
+      onNote?.(midi);
+      voice.setFrequency(midiToFreq(midi), index === 1);
+      voice.setAmplitude(0.75);
+      // Un pequeño hueco antes de la siguiente: las notas repetidas se oyen.
+      setTimeout(() => { if (run === demoRun) voice.setAmplitude(0); }, seconds * 850);
+      setTimeout(step, seconds * 1000);
+    };
+    step();
+  });
+}
+
+function stopDemo() {
+  if (!state.demoPlaying) return;
+  demoRun++;
+  state.demoPlaying = false;
+  engine?.getVoice("right")?.setAmplitude(0);
 }
 
 // --- Controles ---------------------------------------------------------------
