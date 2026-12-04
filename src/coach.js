@@ -1,17 +1,17 @@
 // =============================================================================
-// coach.js — la guía de las lecciones, encima de la imagen de la cámara
+// coach.js — la guía de las lecciones, junto a la imagen de la cámara
 // =============================================================================
 // Flujo: elegir lección (lista del panel) → presentación con consejos y
 // «Escuchar» → práctica guiada nota a nota → estrellas y consejos → repetir o
-// siguiente. Todo ocurre sobre el vídeo, así funciona con los paneles
-// plegados. La lógica (cuándo avanza una nota, qué decir) está en lessons.js.
+// siguiente. Mientras dura la lección, la guía ocupa el sitio de las tarjetas
+// de las manos (así no tapa ninguna mano y funciona con los paneles plegados). La lógica (cuándo avanza una nota, qué decir) está en lessons.js.
 // No cambia ningún ajuste: si la escala elegida no tiene las notas de la
 // lección, lo avisa en la presentación.
 // =============================================================================
 
 import {
-  GENERAL_TIPS, GuidedLesson, LESSONS, LESSON_SCALES, coachMessage, fmt, lessonAdvice, lessonById,
-  midiName, pick,
+  GENERAL_TIPS, LESSONS, LESSON_SCALES, coachMessage, createLesson, fmt, glideSeconds, lessonAdvice,
+  lessonById, midiName, pick,
 } from "./lessons.js";
 
 const TIP_SECONDS = 9;
@@ -21,10 +21,13 @@ const starsText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 export class LessonCoach {
   // getBaseMidi(lesson): MIDI de la tónica de la lección en el rango actual.
   // getContext(): { mode, scale, scaleLabel } del instrumento.
-  // playNotes(midis, seconds, onNote): Promise; toca la demostración.
+  // playNotes(score, onNote): Promise; toca la demostración. score = [{ midi,
+  // hold, slide }]: slide > 0 = llegar a esa nota deslizando en slide s.
   // stopNotes(): corta la demostración. onOpen(): al abrir la guía.
+  // setMode(mode): cambia a Dúo o Clásico (solo si lo pide quien toca).
   // loadProgress()/saveProgress(p): { [id]: mejores estrellas }.
-  constructor({ getBaseMidi, getContext, playNotes, stopNotes, onOpen, loadProgress, saveProgress } = {}) {
+  constructor({ getBaseMidi, getContext, playNotes, stopNotes, onOpen, setMode, loadProgress, saveProgress } = {}) {
+    this.setMode = setMode ?? null;
     this.getBaseMidi = getBaseMidi;
     this.getContext = getContext ?? (() => ({ mode: "duo", scale: "free" }));
     this.playNotes = playNotes;
@@ -45,12 +48,14 @@ export class LessonCoach {
     this.el = {
       root: byId("coach"),
       title: byId("coachTitle"),
+      label: byId("coachLabel"),
       step: byId("coachStep"),
       close: byId("coachCloseBtn"),
       intro: byId("coachIntro"),
       goal: byId("coachGoal"),
       tips: byId("coachTips"),
       start: byId("coachStartBtn"),
+      mode: byId("coachModeBtn"),
       listen: byId("coachListenBtn"),
       live: byId("coachLive"),
       note: byId("coachNote"),
@@ -75,16 +80,61 @@ export class LessonCoach {
   get active() { return this.phase !== "closed"; }
 
   // Nota objetivo para dibujar sobre el vídeo (o null).
+  // En «Dos voces» lleva además left: { midi, next, status } para la izquierda.
   get target() {
-    if (this.listening && this.demoMidi != null) return { midi: this.demoMidi, status: "demo", hold: 0 };
-    if (this.phase === "intro" && this.lesson) return { midi: this.lesson.targets[0], status: null, hold: 0 };
+    if (this.listening && this.demoMidi != null) {
+      const left = this.demoLeft != null ? { midi: this.demoLeft, status: "demo", hold: 0 } : null;
+      return { midi: this.demoMidi, status: "demo", hold: 0, left };
+    }
+    if (this.phase === "intro" && this.lesson) {
+      const left = this.lesson.leftTargets ? { midi: this.lesson.leftTargets[0], status: null, hold: 0 } : null;
+      return { midi: this.lesson.targets[0], status: null, hold: 0, left };
+    }
     if (this.phase !== "live" || !this.lesson || this.lesson.done) return null;
+    if (this.def.kind === "duo") {
+      const snap = this.snap ?? {};
+      return {
+        midi: this.lesson.target, next: this.lesson.next, status: snap.rightStatus ?? null, hold: snap.hold ?? 0,
+        left: { midi: this.lesson.leftTarget, next: this.lesson.leftNext, status: snap.leftStatus ?? null, hold: snap.hold ?? 0 },
+      };
+    }
+    if (this.def.kind === "volume") {
+      return { midi: this.lesson.target, status: this.snap?.rightStatus ?? null, hold: this.snap?.hold ?? 0 };
+    }
+    // En los glissandi, tras un fallo se vuelve a la nota de salida: esa es la
+    // línea llena y el destino queda discontinuo.
+    const display = this.lesson.displayTarget ?? this.lesson.target;
     return {
-      midi: this.lesson.target,
-      next: this.lesson.next,
+      midi: display,
+      next: display !== this.lesson.target ? this.lesson.target : this.lesson.next,
       status: this.snap?.status ?? null,
       hold: this.snap?.hold ?? 0,
     };
+  }
+
+  // Lo que toca «Escuchar»: la lección entera (con sus glissandi)…
+  _lessonScore() {
+    const lesson = this.lesson;
+    if (!lesson) return [];
+    const glide = this.def.glide;
+    if (this.def.kind === "volume") return [{ midi: lesson.targets[0], swell: 2, hold: 0.3 }];
+    return lesson.targets.map((midi, i) => {
+      const left = lesson.leftTargets?.[i];
+      if (left != null) return { midi, left, hold: 1 };
+      return glide && i > 0 ? { midi, slide: glideSeconds(glide), hold: 0.6 } : { midi, hold: 0.55 };
+    });
+  }
+
+  // …o solo la nota (o el glissando) que toca ahora.
+  _noteScore() {
+    const lesson = this.lesson;
+    if (!lesson || lesson.done) return [];
+    if (this.def.glide && lesson.index > 0) {
+      return [{ midi: lesson.from, hold: 0.5 }, { midi: lesson.target, slide: glideSeconds(this.def.glide), hold: 0.9 }];
+    }
+    if (this.def.kind === "volume") return [{ midi: lesson.target, swell: 2, hold: 0.3 }];
+    if (lesson.leftTargets) return [{ midi: lesson.target, left: lesson.leftTarget, hold: 1.5 }];
+    return [{ midi: lesson.target, hold: 1.2 }];
   }
 
   attach() {
@@ -100,10 +150,13 @@ export class LessonCoach {
     document.addEventListener("keydown", (ev) => this._onKey(ev));
     e.close.addEventListener("click", () => this.close());
     e.start.addEventListener("click", () => this.start());
-    e.listen.addEventListener("click", () => this.listen(this.lesson?.targets ?? []));
-    e.listenNote.addEventListener("click", () => {
-      if (this.lesson && !this.lesson.done) this.listen([this.lesson.target], 1.2);
+    e.mode?.addEventListener("click", () => {
+      if (!this.def?.mode || !this.setMode) return;
+      this.setMode(this.def.mode);
+      this.open(this.def.id); // con el rango del nuevo modo
     });
+    e.listen.addEventListener("click", () => this.listen(this._lessonScore()));
+    e.listenNote.addEventListener("click", () => this.listen(this._noteScore()));
     e.skip.addEventListener("click", () => {
       if (!this.lesson || this.phase !== "live") return;
       this.lesson.skip();
@@ -152,7 +205,7 @@ export class LessonCoach {
     if (!def || !this.el.root) return;
     this._stopListening();
     this.def = def;
-    this.lesson = new GuidedLesson(def, this.getBaseMidi(def));
+    this.lesson = createLesson(def, this.getBaseMidi(def));
     this.snap = null;
     this.tipIndex = 0;
     this.tipClock = 0;
@@ -160,6 +213,8 @@ export class LessonCoach {
     this.lastResult = null;
     this._renderHeader();
     this.el.root.classList.remove("hidden");
+    // Mientras dura la lección, la guía ocupa el sitio de las tarjetas de las manos.
+    this.el.root.closest(".stage")?.classList.add("coaching");
     this.onOpen();
     if (skipIntro) this.start();
     else this._show("intro");
@@ -175,6 +230,16 @@ export class LessonCoach {
     e.step.textContent = fmt("Lección {n} de {total}", { n: LESSONS.indexOf(def) + 1, total: LESSONS.length });
     e.goal.textContent = def.goal;
     const tips = def.tips.map((tip) => pick(tip, ctx.mode));
+    // Lecciones de dos manos: cada una es para un modo; si no es el actual, se
+    // ofrece cambiarlo (con un botón: nunca se cambia solo).
+    const wrongMode = Boolean(def.mode && ctx.mode !== def.mode);
+    const modeName = def.mode === "classic" ? "Clásico" : "Dúo";
+    if (wrongMode) tips.unshift(fmt("⚠ Esta lección es para el modo {mode}.", { mode: modeName }));
+    if (e.mode) {
+      e.mode.hidden = !wrongMode;
+      e.mode.textContent = fmt("Cambiar a modo {mode}", { mode: modeName });
+    }
+    e.start.hidden = wrongMode;
     if (ctx.scale && !LESSON_SCALES.includes(ctx.scale)) {
       tips.unshift(fmt("⚠ Con la escala {scale} algunas notas de la lección no suenan: para practicar, elige Libre, Cromática o Mayor en «Sonido y notas».", { scale: ctx.scaleLabel ?? ctx.scale }));
     }
@@ -190,7 +255,7 @@ export class LessonCoach {
     if (!this.def) return;
     this._stopListening();
     if (this.phase !== "intro" || !this.lesson || this.lesson.time > 0) {
-      this.lesson = new GuidedLesson(this.def, this.getBaseMidi(this.def));
+      this.lesson = createLesson(this.def, this.getBaseMidi(this.def));
     }
     this.snap = this.lesson.snapshot({ status: "silent" });
     this.onOpen();
@@ -205,19 +270,21 @@ export class LessonCoach {
     this.lesson = null;
     this.snap = null;
     this.el.root?.classList.add("hidden");
+    this.el.root?.closest(".stage")?.classList.remove("coaching");
   }
 
   // «Escuchar»: la voz toca las notas y la línea verde las sigue.
-  async listen(midis, seconds = 0.55) {
-    if (!midis.length || !this.playNotes || this.listening) return;
+  async listen(score) {
+    if (!score.length || !this.playNotes || this.listening) return;
     this.listening = true;
     this.el.root.classList.add("listening");
     this._setText("msg", "🔊 Escucha…");
     try {
-      await this.playNotes(midis, seconds, (midi) => { this.demoMidi = midi; });
+      await this.playNotes(score, (midi, left) => { this.demoMidi = midi; this.demoLeft = left ?? null; });
     } finally {
       this.listening = false;
       this.demoMidi = null;
+      this.demoLeft = null;
       this.el.root?.classList.remove("listening");
       this._keys.msg = null;
     }
@@ -233,6 +300,13 @@ export class LessonCoach {
   // Cada fotograma mientras se toca. input: { freq, amplitude, present }.
   update(dt, input = {}) {
     if (this.phase !== "live" || this.listening || !this.lesson) return;
+    const mode = this.getContext().mode;
+    if (this.def.mode && mode !== this.def.mode) {
+      this._setText("msg", fmt("Esta lección es para el modo {mode}: cámbialo en «Sonido y notas».", {
+        mode: this.def.mode === "classic" ? "Clásico" : "Dúo",
+      }), "far");
+      return;
+    }
     const snap = this.lesson.update(dt, input);
     this.snap = snap;
     this.tipClock += dt;
@@ -311,11 +385,28 @@ export class LessonCoach {
     const lesson = this.lesson, snap = this.snap;
     if (!lesson || !snap) return;
     const mode = this.getContext().mode;
-    this._setText("note", midiName(lesson.target));
-    this._setText("next", lesson.next != null ? fmt("después: {note}", { note: midiName(lesson.next) }) : "¡última nota!");
+    // Glissandi: «Desliza hasta» la nota, o «Vuelve a» la de salida tras un fallo.
+    const display = lesson.displayTarget ?? lesson.target;
+    let label = !this.def.glide || lesson.index === 0 || snap.phase === "hold" ? "Busca"
+      : (display !== lesson.target ? "Vuelve a" : "Desliza hasta");
+    let note = midiName(display);
+    let next = lesson.next != null ? fmt("después: {note}", { note: midiName(lesson.next) }) : "¡última nota!";
+    if (this.def.kind === "duo") {
+      // Izquierda + derecha.
+      note = `${midiName(lesson.leftTarget)} + ${midiName(lesson.target)}`;
+      next = lesson.next != null
+        ? fmt("después: {left} + {right}", { left: midiName(lesson.leftNext), right: midiName(lesson.next) }) : "¡último acorde!";
+    } else if (this.def.kind === "volume") {
+      label = "Sostén";
+      next = fmt("respiración {n} de {total}", { n: lesson.index + 1, total: lesson.targets.length });
+    }
+    this._setText("label", label);
+    this._setText("note", note);
+    this._setText("next", next);
     const msg = coachMessage(snap, { mode });
     if (!this.listening) this._setText("msg", msg.text, msg.tone);
-    const hold = Math.round(snap.hold * 100);
+    // La barra: lo sostenido o, durante un glissando, lo recorrido.
+    const hold = Math.round((snap.phase === "sliding" ? snap.progress ?? 0 : snap.hold) * 100);
     if (this._keys.hold !== hold) {
       this._keys.hold = hold;
       this.el.hold.style.width = `${hold}%`;

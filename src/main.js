@@ -100,14 +100,19 @@ const mappers = {
 // ajuste: solo leen la nota que suena con la mano derecha. Para eso se apunta
 // aquí el volumen de la voz derecha en cada fotograma (no lo modifica).
 let lessonAmplitude = 0;
+let lessonLeft = { freq: 0, amplitude: 0 }; // la voz izquierda en Dúo (para «Dos voces»)
 const coach = new LessonCoach({
   getBaseMidi: (def) => {
     const g = lessonGeometry();
-    return lessonBaseMidi(def, state.tonicPc, g.minFrequency, g.maxFrequency);
+    const right = lessonBaseMidi(def, state.tonicPc, g.minFrequency, g.maxFrequency);
+    if (def.kind !== "duo") return right;
+    const l = mapperGeometry(mappers.left);
+    return { right, left: lessonBaseMidi({ notes: def.left }, state.tonicPc, l.minFrequency, l.maxFrequency) };
   },
   getContext: () => ({ mode: state.mode, scale: state.scale, scaleLabel: SCALE_LABELS[state.scale] }),
   playNotes: playDemo,
   stopNotes: stopDemo,
+  setMode: (mode) => ui.el.modeToggle.querySelector(`[data-mode="${mode}"]`)?.click(),
   onOpen: () => {
     panelLayout.closeAll();
     document.querySelector(".video-wrap")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -332,11 +337,14 @@ function onHands(hands, frameInfo = {}) {
     }
   }
   if (!hands.right) lessonAmplitude = 0;
+  if (!hands.left || state.mode !== "duo") lessonLeft = { freq: 0, amplitude: 0 };
   if (coach.running && !state.demoPlaying) {
     coach.update(dt, {
       freq: hands.right ? state.latestPerformedFrequency ?? 0 : 0,
       amplitude: lessonAmplitude,
       present: Boolean(hands.right),
+      left: { ...lessonLeft, present: Boolean(hands.left) },
+      leftPresent: Boolean(hands.left),
     });
   }
 
@@ -348,7 +356,12 @@ function onHands(hands, frameInfo = {}) {
   if (hands.left) ui.drawHand("left", hands.left.landmarks, hands.left.palm);
   if (hands.right) ui.drawHand("right", hands.right.landmarks, hands.right.palm);
   const lessonTarget = coach.target;
-  if (lessonTarget) ui.drawLessonTarget(lessonTarget, lessonGeometry(), hands.right?.palm ?? null);
+  if (lessonTarget) {
+    ui.drawLessonTarget(lessonTarget, lessonGeometry(), hands.right?.palm ?? null);
+    if (lessonTarget.left) {
+      ui.drawLessonTarget(lessonTarget.left, mapperGeometry(mappers.left), hands.left?.palm ?? null, "left");
+    }
+  }
   ui.setDiagnostics(
     tracking?.fps ?? 0,
     (engine?.ctx?.baseLatency ?? 0) + (engine?.ctx?.outputLatency ?? 0)
@@ -424,6 +437,7 @@ function processSide(side, hand, t, dt) {
   voice.setFrequency(performedFrequency, false, dt);
   voice.setAmplitude(m.volume);
   if (side === "right") lessonAmplitude = m.volume;
+  else lessonLeft = { freq: performedFrequency, amplitude: m.volume };
 
   ui.updateReadout(side, {
     active: true, frequency: performedFrequency, volume: m.volume, yNorm: m.yNorm,
@@ -505,35 +519,89 @@ function processClassic(hands, t, dt) {
 // Rango y calibración de la mano que da el tono (para colocar la lección y
 // dibujar la línea de la nota objetivo). Solo se leen.
 function lessonGeometry() {
-  const m = state.mode === "duo" ? mappers.right : mappers.classic;
+  return mapperGeometry(state.mode === "duo" ? mappers.right : mappers.classic);
+}
+function mapperGeometry(m) {
   return { minFrequency: m.minFrequency, maxFrequency: m.maxFrequency, inputLow: m.inputLow, inputHigh: m.inputHigh };
 }
 
-// «Escuchar»: la voz derecha toca las notas sola (las manos no suenan mientras
-// tanto) y onNote mueve la línea verde con cada nota.
+// «Escuchar»: la voz derecha toca la demostración sola (las manos no suenan
+// mientras tanto) y onNote mueve la línea verde. score = [{ midi, hold, slide,
+// left, swell }]: con slide > 0 se llega a la nota deslizando (glissando) en
+// slide s, con la voz enviando pasos cada 30 ms como lo haría la mano; si no,
+// salta. left = nota de la voz izquierda a la vez («Dos voces», en Dúo).
+// swell = s de una «respiración» del volumen (crece y se apaga).
 let demoRun = 0;
-function playDemo(midis, seconds, onNote) {
+function playDemo(score, onNote) {
   if (!engine) return Promise.resolve();
   const run = ++demoRun;
   state.demoPlaying = true;
   engine.silence("left");
   const voice = engine.getVoice("right");
+  const leftVoice = engine.getVoice("left");
+  const STEP_MS = 30;
   return new Promise((resolve) => {
     let index = 0;
-    const step = () => {
-      if (run !== demoRun) return resolve();
-      if (index >= midis.length) {
-        voice.setAmplitude(0);
-        state.demoPlaying = false;
-        return resolve();
+    const alive = () => run === demoRun;
+    const finish = () => {
+      voice.setAmplitude(0);
+      leftVoice?.setAmplitude(0);
+      state.demoPlaying = false;
+      resolve();
+    };
+    // Sostiene la nota; si la siguiente no llega deslizando, deja un pequeño
+    // hueco antes (así las notas repetidas se oyen).
+    const hold = (event) => {
+      const legato = (score[index]?.slide ?? 0) > 0;
+      if (!legato) {
+        setTimeout(() => {
+          if (!alive()) return;
+          voice.setAmplitude(0);
+          leftVoice?.setAmplitude(0);
+        }, event.hold * 850);
       }
-      const midi = midis[index++];
-      onNote?.(midi);
-      voice.setFrequency(midiToFreq(midi), index === 1);
-      voice.setAmplitude(0.75);
-      // Un pequeño hueco antes de la siguiente: las notas repetidas se oyen.
-      setTimeout(() => { if (run === demoRun) voice.setAmplitude(0); }, seconds * 850);
-      setTimeout(step, seconds * 1000);
+      setTimeout(() => (alive() ? step() : resolve()), event.hold * 1000);
+    };
+    const step = () => {
+      if (index >= score.length) return finish();
+      const event = score[index++];
+      const prev = score[index - 2];
+      if (prev && event.slide > 0) {
+        const started = performance.now();
+        voice.setAmplitude(0.75);
+        const glide = () => {
+          if (!alive()) return resolve();
+          const k = Math.min(1, (performance.now() - started) / (event.slide * 1000));
+          const midi = prev.midi + (event.midi - prev.midi) * k;
+          onNote?.(midi);
+          voice.setFrequency(midiToFreq(midi), false, STEP_MS / 1000);
+          if (k < 1) setTimeout(glide, STEP_MS);
+          else hold(event);
+        };
+        glide();
+      } else if (event.swell > 0) {
+        // Respiración: la nota fija y el volumen sube y baja (seno).
+        onNote?.(event.midi);
+        voice.setFrequency(midiToFreq(event.midi), true);
+        const started = performance.now();
+        const breathe = () => {
+          if (!alive()) return resolve();
+          const k = Math.min(1, (performance.now() - started) / (event.swell * 1000));
+          voice.setAmplitude(0.75 * Math.sin(Math.PI * k));
+          if (k < 1) setTimeout(breathe, STEP_MS);
+          else hold(event);
+        };
+        breathe();
+      } else {
+        onNote?.(event.midi, event.left);
+        voice.setFrequency(midiToFreq(event.midi), index === 1);
+        voice.setAmplitude(0.75);
+        if (event.left != null && leftVoice) {
+          leftVoice.setFrequency(midiToFreq(event.left), index === 1);
+          leftVoice.setAmplitude(0.6);
+        }
+        hold(event);
+      }
     };
     step();
   });

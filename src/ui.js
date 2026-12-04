@@ -218,12 +218,17 @@ export class UI {
   }
 
   // Lecciones: nota objetivo (y la siguiente, discontinua) en el lado de la
-  // mano derecha. Con la mano a la vista: flecha amarilla desde la mano hacia
+  // mano (side). Con la mano a la vista: flecha amarilla desde la mano hacia
   // la línea y, cuando está en la nota, un anillo verde que se llena mientras
-  // la sostiene. geom = rango y calibración de la mano de tono.
-  drawLessonTarget(target, geom, palm = null) {
+  // la sostiene. geom = rango y calibración de esa mano.
+  drawLessonTarget(target, geom, palm = null, side = "right") {
     const ctx = this.cctx, W = this.canvas.width, H = this.canvas.height;
-    const x0 = 0, x1 = W * 0.5; // la mano derecha se ve a la derecha (lienzo en espejo)
+    // El lienzo va en espejo: la derecha se ve a la derecha (x pequeñas del
+    // lienzo) y la izquierda, a la izquierda. La etiqueta, hacia el centro.
+    const left = side === "left";
+    const x0 = left ? W * 0.5 : 0, x1 = left ? W : W * 0.5;
+    const labelX = left ? x0 + 8 : x1 - 8, labelAlign = left ? "right" : "left";
+    const color = left ? "#8fb3ff" : "#5ee6c5";
     const inTune = target.status === "in";
     let targetY = null;
     ctx.save();
@@ -233,12 +238,12 @@ export class UI {
       if (pos == null || pos < 0 || pos > 1) continue;
       if (current) targetY = pos * H;
       ctx.globalAlpha = current ? 0.95 : 0.5;
-      ctx.strokeStyle = current && inTune ? "#9dffe6" : "#5ee6c5";
+      ctx.strokeStyle = current && inTune ? "#9dffe6" : color;
       ctx.lineWidth = current ? (inTune ? 6 : 4) : 2;
       ctx.setLineDash(current ? [] : [6, 6]);
       ctx.beginPath(); ctx.moveTo(x0, pos * H); ctx.lineTo(x1, pos * H); ctx.stroke();
       ctx.setLineDash([]);
-      if (current) this._text(`▶ ${midiName(target.midi)}`, x1 - 8, pos * H - 9, "left", "#5ee6c5");
+      if (current) this._text(`▶ ${midiName(target.midi)}`, labelX, pos * H - 9, labelAlign, color);
     }
     if (palm && targetY != null && target.status && target.status !== "demo") {
       const px = palm.x * W, py = palm.y * H;

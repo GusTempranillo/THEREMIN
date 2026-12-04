@@ -89,7 +89,8 @@ plegado; un clic fuera o Escape lo pliega. Tests en `tests/layout.test.mjs`.
 
 Lecciones guiadas (mismo día): botón «Lecciones guiadas» en el pie, que abre
 la lista de 8 lecciones con las estrellas conseguidas (`theremin-web:lessons:v1`).
-Al elegir una, la guía (`#coach`, `src/coach.js`) aparece sobre el vídeo:
+Al elegir una, la guía (`#coach`, `src/coach.js`) ocupa el sitio de las tarjetas
+de las manos, junto al vídeo, para no tapar ninguna mano (`.stage.coaching`):
 presentación con consejos y «Escuchar» → práctica nota a nota (avanza cuando se
 sostiene afinada ±35 ¢ sobre la media de 1/6 s) → estrellas y consejos. En el
 lienzo, línea verde de la nota objetivo en el lado de la mano derecha, flecha
@@ -104,6 +105,34 @@ mano izquierda (`pick()` en `lessons.js`). Tests en `tests/lessons.test.mjs`.
 Teclado en la guía: ← → pasan de un botón a otro (Empezar ↔ Escuchar, etc.;
 el elegido lleva un borde amarillo) y Espacio lo pulsa; si el foco está en otro
 control de la página, ese control sigue funcionando como siempre.
+
+Glissandi (lecciones 9–11: «La sirena», «Portamento» y «Aterrizaje»): llevan `glide: { min, max }` y usan `GlideLesson` (`createLesson()`
+elige la clase). La primera nota se busca como siempre; a cada siguiente hay
+que llegar deslizando desde la anterior: sin callar más de 0,2 s, sin volver
+atrás más de 60 ¢, sin pasarse de golpe más de un semitono y tardando entre
+`min` y `max` s. Si falla, la guía dice por qué y pide volver a la nota de
+salida (línea llena en ella, destino discontinuo); tras 3 fallos en el mismo
+glissando se acepta como salga. Durante el glissando la barra muestra lo
+recorrido. Estrellas: 3 sin fallos ni saltos; 2 con como mucho un fallo por
+glissando. Si no caben en la tónica sin tocar el borde (Dúo, C4–C6), empiezan
+en otra nota de su escala mayor. «Escuchar» desliza de verdad: `playDemo`
+recibe `[{ midi, hold, slide }]` y manda pasos cada 30 ms a la voz derecha,
+como haría la mano (sin tocar el motor de sonido).
+
+Sin lecciones repetidas: se quitaron «Do, Mi, Sol» y el «Himno de la alegría»
+(pasos y escalones que ya practican «Sube y baja» y «La escala») y «Ciencia
+ficción» (otro glissando de octava); un test comprueba que no haya dos iguales.
+
+Dos manos (lecciones 6 y 7, con `mode`: si el instrumento está en el otro modo,
+la guía lo avisa y ofrece un botón «Cambiar a modo…», que pulsa el selector de
+modo; nunca cambia solo). «Mano de volumen» (Clásico, `VolumeLesson`): la
+derecha sostiene la nota (±60 ¢, medida aunque esté en silencio) y la izquierda
+hace 3 «respiraciones»: desde silencio (< 0,12) por encima de 0,6 y de vuelta,
+en ≥ 1 s (`SWELL`). «Dos voces» (Dúo, `DuoLesson`): acordes I–IV–V–I, una nota
+por mano (`left` y `notes`, cada mano en su registro: `getBaseMidi` devuelve
+`{ left, right }`); la barra solo se llena con las dos afinadas. En el lienzo,
+línea azul para la izquierda y verde para la derecha. «Escuchar» toca las dos
+voces a la vez o la respiración del volumen.
 Siguiente paso acordado: inglés (con las lecciones incluidas).
 
 ## Estructura
