@@ -8,7 +8,9 @@
 
 import { HandTracking } from "./handTracking.js";
 import { HandMapper } from "./mapping.js";
-import { SCALE_LABELS, ScaleTuner, freqToMidi, freqToNoteName, midiToFreq } from "./scale.js";
+import {
+  SCALE_LABELS, ScaleTuner, freqToMidi, freqToNoteName, getNotation, midiToFreq, noteNames, setNotation,
+} from "./scale.js";
 import { AudioEngine } from "./audioEngine.js";
 import { AudioRecorder, blobToWav } from "./recorder.js";
 import { UI } from "./ui.js";
@@ -56,6 +58,22 @@ const state = {
   gesturePlaying: false,
   demoPlaying: false, // «Escuchar» de las lecciones: las manos no suenan mientras tanto
 };
+
+// Explicaciones de la escala y del modo elegidos (sección Notas y Manos).
+const SCALE_HINTS = {
+  free: "Libre: todas las alturas, como un theremin real.",
+  chromatic: "Cromática: al parar la mano, la nota se ajusta al semitono más cercano.",
+  pentatonic: "Pentatónica: 5 notas que siempre suenan bien juntas; al parar, se ajusta a ellas.",
+  major: "Mayor: Do Re Mi… desde la tónica; al parar la mano, se ajusta a ella.",
+  minor: "menor: de sonido más melancólico; al parar la mano, se ajusta a ella.",
+};
+const MODE_HINTS = {
+  duo: "Dúo: cada mano es una voz (izquierda grave, derecha aguda). Separa el pulgar y el índice para que suene; júntalos para callar.",
+  classic: "Clásico: la derecha da la nota y la izquierda el volumen (arriba suena, abajo calla), como un theremin de verdad.",
+};
+// Notación de las notas (Do Re Mi o C D E), guardada aparte de los ajustes de sonido.
+const NOTATION_KEY = "theremin-web:notation:v1";
+try { setNotation(localStorage.getItem(NOTATION_KEY) ?? "latin"); } catch (_) { /* sin almacenamiento */ }
 
 const ui = new UI();
 
@@ -643,10 +661,21 @@ function wireControls() {
   });
 
   ui.el.scaleSelect.addEventListener("change", (e) => {
-    state.scale = e.target.value; persistCurrentSettings();
+    state.scale = e.target.value; persistCurrentSettings(); updateContextualUi();
   });
   ui.el.tonicSelect.addEventListener("change", (e) => {
-    state.tonicPc = parseInt(e.target.value, 10); persistCurrentSettings();
+    state.tonicPc = parseInt(e.target.value, 10); persistCurrentSettings(); updateContextualUi();
+  });
+  // Notación: solo cambia cómo se escriben las notas (tarjetas, tónica, lecciones).
+  ui.el.notationToggle?.querySelectorAll(".seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setNotation(btn.dataset.notation);
+      try { localStorage.setItem(NOTATION_KEY, getNotation()); } catch (_) { /* sin almacenamiento */ }
+      ui.refreshNotation();
+      ui.el.tonicSelect.value = String(state.tonicPc);
+      coach.refreshTexts();
+      updateContextualUi();
+    });
   });
   ui.el.soundPresetSelect.addEventListener("change", (e) => {
     state.soundPreset = e.target.value;
@@ -656,10 +685,12 @@ function wireControls() {
     engine.setCabinetEnabled(persistedSettings.cabinetEnabled);
     ui.el.reverbRange.value = String(Math.round(preset.reverb * 10));
     persistCurrentSettings();
+    updateContextualUi();
   });
   ui.el.reverbRange.addEventListener("input", (e) => {
     engine.setReverbAmount(Number(e.target.value) / 10);
     persistCurrentSettings();
+    updateContextualUi();
   });
 
   ui.el.performancePresetSelect.addEventListener("change", (event) => {
@@ -716,13 +747,16 @@ function wireControls() {
     persistCurrentSettings();
   });
   ui.el.resetSettingsBtn.addEventListener("click", () => {
+    if (!window.confirm("¿Volver a los ajustes iniciales? Se perderán el sonido, el rango y la calibración que tengas guardados.")) return;
     resetSettings();
     window.location.reload();
   });
+  ui.el.recCloseBtn?.addEventListener("click", () => ui.el.recResult.classList.add("hidden"));
   ui.el.cabinetChk.addEventListener("change", () => {
     persistedSettings.cabinetEnabled = ui.el.cabinetChk.checked;
     engine?.setCabinetEnabled(persistedSettings.cabinetEnabled);
     persistCurrentSettings();
+    updateContextualUi();
   });
   ui.el.cabinetIrInput.addEventListener("change", async () => {
     const file = ui.el.cabinetIrInput.files?.[0];
@@ -832,18 +866,29 @@ function persistCurrentSettings() {
   saveSettings(persistedSettings);
 }
 
+// Cabeceras de las secciones (lo elegido), explicaciones de lo elegido y, en
+// Dúo, en gris lo que solo se aplica en Clásico. Solo toca la página.
 function updateContextualUi() {
-  const modeLabel = state.mode === "classic" ? "Clásico" : "Dúo";
-  const soundLabel = {
-    rca: "RCA", rockmore: "Rockmore", cabinet1929: "RCA Cabinet",
-    scifi: "Ciencia ficción", experimental: "Órbita",
-  }[state.soundPreset] ?? "Sonido";
-  const performanceLabel = {
-    concertFull: "Do1–Do7", rca1929: "RCA 1929", rockmore: "Do2–Do7",
-    comfortable: "Webcam cómoda", custom: "Personalizado",
-  }[state.performancePreset] ?? "Perfil";
+  const duo = state.mode !== "classic";
+  const soundOption = ui.el.soundPresetSelect.options[ui.el.soundPresetSelect.selectedIndex];
   const scaleLabel = ui.el.scaleSelect.options[ui.el.scaleSelect.selectedIndex]?.textContent ?? "Libre";
-  ui.setPerformanceSummary(`${modeLabel} · ${soundLabel} · ${performanceLabel} · ${scaleLabel}`);
+  const tonic = noteNames()[state.tonicPc] ?? "";
+  const range = duo ? "registros fijos" : `${Number(ui.el.pitchMinHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMinHz.value)) : ""}–${Number(ui.el.pitchMaxHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMaxHz.value)) : ""}`;
+  ui.setSummaries({
+    sound: `${soundOption?.textContent ?? ""} · sala ${ui.el.reverbRange.value}${ui.el.cabinetChk.checked ? " · altavoz 1929" : ""}`,
+    notes: `${scaleLabel} · ${tonic} · ${range}`,
+    hands: duo ? "Dúo · pellizco = volumen" : "Clásico · izquierda = volumen",
+  });
+  if (ui.el.soundHint) ui.el.soundHint.textContent = soundOption?.title ?? "";
+  if (ui.el.scaleHint) ui.el.scaleHint.textContent = SCALE_HINTS[state.scale] ?? "";
+  if (ui.el.modeHint) ui.el.modeHint.textContent = MODE_HINTS[duo ? "duo" : "classic"];
+  ui.el.notationToggle?.querySelectorAll(".seg-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.notation === getNotation());
+  });
+  document.querySelectorAll(".classic-only").forEach((block) => {
+    block.classList.toggle("is-off", duo);
+    block.querySelectorAll("input, select, button").forEach((el) => { el.disabled = duo; });
+  });
 }
 
 const CALIBRATION_STEPS = [

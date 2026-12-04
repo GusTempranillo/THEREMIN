@@ -211,7 +211,7 @@
         <h3>Gestos musicales</h3>
         <dl>
           <dt><strong>Glissando</strong></dt><dd>Desplazamiento vertical continuo. En Libre pasa por todas las frecuencias intermedias.</dd>
-          <dt><strong>Portamento</strong></dt><dd>Glissando intencionadamente lento entre dos notas. “Inercia del tono” prolonga el enlace, pero no crea la continuidad: el puente entre fotogramas siempre está activo.</dd>
+          <dt><strong>Portamento</strong></dt><dd>Glissando intencionadamente lento entre dos notas. “Suavidad del tono” (Manos, en Clásico) prolonga el enlace, pero no crea la continuidad: el puente entre fotogramas siempre está activo.</dd>
           <dt><strong>Vibrato</strong></dt><dd>Oscilación vertical pequeña y regular alrededor del centro de afinación. Rockmore no añade vibrato automático.</dd>
           <dt><strong>Legato</strong></dt><dd>Mantén volumen abierto mientras la derecha conecta alturas.</dd>
           <dt><strong>Staccato</strong></dt><dd>Corta y abre rápidamente con la izquierda sin mover la derecha de su nota.</dd>
@@ -228,35 +228,43 @@
         <h3>Barra superior</h3>
         <ul>
           <li><strong>Cámara:</strong> cambia de dispositivo. El motor silencia antes del cambio y vuelve a asociar las manos.</li>
+          <li><strong>Grabar:</strong> captura solo la mezcla sintetizada. Pulsa una vez para empezar y otra para terminar; el resultado (reproductor y WAV) aparece en un recuadro bajo la cabecera, que se cierra con ✕.</li>
           <li><strong>Reiniciar:</strong> reconstruye sesión, cámara y audio conservando los ajustes guardados.</li>
           <li><strong>Detener:</strong> libera cámara, AudioContext y temporizadores; vuelve a la pantalla inicial.</li>
           <li><strong>FPS / latencia:</strong> FPS es una media del seguimiento. La latencia mostrada corresponde a la salida Web Audio declarada por el navegador, no a todo el trayecto cámara→sonido.</li>
         </ul>
-        <h3>Panel principal</h3>
+        <h3>Paneles: Sonido · Notas · Manos</h3>
+        <p>Bajo la imagen hay tres paneles plegables; solo uno está abierto a la vez y cada uno muestra un resumen de sus ajustes en la cabecera. Lo que solo funciona en modo Clásico aparece en gris en Dúo, con un aviso.</p>
         <div class="table-wrap">
           <table>
-            <caption>Controles sonoros e interpretativos</caption>
+            <caption>Qué hay en cada panel</caption>
             <thead><tr><th scope="col">Control</th><th scope="col">Qué modifica</th><th scope="col">Cuándo usarlo</th></tr></thead>
             <tbody>
-              <tr><td>Modo</td><td>Clásico: tono + volumen separados. Dúo: dos voces.</td><td>Clásico para repertorio; Dúo para contrapunto y texturas.</td></tr>
-              <tr><td>Sonido</td><td>Fuente, filtros, vibrato automático, cabinet, reverb y eco base.</td><td>Cambia el carácter sin cambiar la afinación.</td></tr>
-              <tr><td>Escala</td><td>Libre o atracción suave a notas cuando la mano se detiene.</td><td>Libre para theremin auténtico; escalas para apoyo tonal.</td></tr>
-              <tr><td>Tónica</td><td>Desplaza Mayor, menor y Pentatónica.</td><td>No afecta a Libre; en Cromática todas las notas siguen presentes.</td></tr>
-              <tr><td>Reverb</td><td>Cantidad enviada a la sala sintética.</td><td>12 % para concierto íntimo; más para paisajes, menos para estudio seco.</td></tr>
-              <tr><td>Grabación</td><td>Captura solo la mezcla sintetizada.</td><td>Pulsa una vez para iniciar y otra para cerrar el archivo.</td></tr>
+              <tr><td>Sonido · Timbre</td><td>Fuente, filtros, vibrato automático, altavoz, reverb y eco base.</td><td>Cambia el carácter sin cambiar la afinación.</td></tr>
+              <tr><td>Sonido · Sala</td><td>Cantidad enviada a la sala sintética (reverb).</td><td>Poca para concierto íntimo; más para paisajes, menos para estudio seco.</td></tr>
+              <tr><td>Sonido · Altavoz</td><td>Activa el altavoz histórico de 1929. En «Avanzado» se puede cargar una IR real.</td><td>Para un color más antiguo y cerrado.</td></tr>
+              <tr><td>Notas · Escala</td><td>Libre o atracción suave a notas cuando la mano se detiene.</td><td>Libre para theremin auténtico; escalas para apoyo tonal.</td></tr>
+              <tr><td>Notas · Tónica</td><td>Desplaza Mayor, menor y Pentatónica.</td><td>No afecta a Libre; en Cromática todas las notas siguen presentes.</td></tr>
+              <tr><td>Notas · Notación</td><td>Nombres latinos (Do Re Mi) o anglosajones (C D E) en toda la app y las lecciones.</td><td>Según cómo leas música.</td></tr>
+              <tr><td>Notas · Afinador</td><td>Muestra cents, estabilidad y vibrato bajo la imagen.</td><td>Para practicar la afinación.</td></tr>
+              <tr><td>Manos · Modo</td><td>Dúo: dos voces, pellizco = volumen. Clásico: derecha = tono, izquierda = volumen.</td><td>Clásico para repertorio; Dúo para contrapunto y texturas.</td></tr>
             </tbody>
           </table>
         </div>
-        <h3>Configuración interpretativa</h3>
+        <h3>Solo en modo Clásico</h3>
+        <p>En Dúo cada mano tiene su registro fijo (izquierda Do2–Do4, derecha Do4–Do6), así que estos ajustes aparecen en gris.</p>
         <ul>
-          <li><strong>Perfil de ejecución:</strong> combina rango y tiempos de respuesta; al editar un valor pasa a Personalizado.</li>
-          <li><strong>Frecuencia mínima/máxima:</strong> límites exactos entre 16 y 5000 Hz, con separación válida.</li>
-          <li><strong>Extensión:</strong> de 1 a 7 octavas en pasos de media octava; los botones −/+ conservan el grave y recalculan el agudo.</li>
-          <li><strong>Inercia del tono:</strong> 3–100 ms en interfaz. Aumentarla hace el movimiento más flotante; no cuantiza.</li>
-          <li><strong>Respuesta del volumen:</strong> 5–150 ms. Menos = ataques rápidos; más = fraseo redondeado.</li>
-          <li><strong>Cabinet 1929:</strong> activa la ruta de altavoz histórico modelado.</li>
-          <li><strong>Cargar IR real:</strong> decodifica localmente un archivo de respuesta al impulso y lo usa en la rama del cabinet.</li>
-          <li><strong>Restablecer ajustes:</strong> borra preferencias v5 y la migración anterior; no borra archivos que ya hayas descargado.</li>
+          <li><strong>Rango de notas</strong> (Notas): combina rango y tiempos de respuesta; al editar un valor pasa a Personalizado.</li>
+          <li><strong>Octavas</strong> (Notas): de 1 a 7 en pasos de media octava; los botones −/+ conservan el grave y recalculan el agudo.</li>
+          <li><strong>Avanzado: frecuencias exactas</strong> (Notas): límites entre 16 y 5000 Hz, con separación válida.</li>
+          <li><strong>Calibrar</strong> (Manos): cuatro poses para ajustar el campo a tu cámara.</li>
+          <li><strong>Suavidad del tono</strong> (Manos): 3–100 ms. Aumentarla hace el movimiento más flotante; no cuantiza.</li>
+          <li><strong>Rapidez del volumen</strong> (Manos): 5–150 ms. Menos = ataques rápidos; más = fraseo redondeado.</li>
+        </ul>
+        <h3>Pie de página</h3>
+        <ul>
+          <li><strong>Lecciones guiadas</strong> y <strong>Biblioteca</strong> se abren con sus botones.</li>
+          <li><strong>Restablecer ajustes:</strong> pide confirmación; borra preferencias y calibración guardadas, no los archivos que ya hayas descargado.</li>
         </ul>
       </section>
 
@@ -351,7 +359,7 @@
           <li>Toca una frase corta y grábala; evalúa ataque, centro de afinación y final de cada nota por separado.</li>
         </ol>
         <div class="callout">
-          <strong>Modo entrenamiento</strong>
+          <strong>Afinador en pantalla</strong>
           <p>Los cents se calculan frente al semitono temperado más próximo. “Estabilidad” es dispersión en una ventana reciente y “vibrato” estima oscilaciones: son ayudas, no un juicio musical.</p>
         </div>
       </section>
@@ -437,7 +445,7 @@
         </details>
         <details>
           <summary>Quiero volver al estado inicial</summary>
-          <p>“Restablecer ajustes” borra configuración y calibración guardadas. Después pulsa Detener y EMPEZAR para reconstruir cámara y audio con Dúo, Mayor y Ciencia ficción moderna.</p>
+          <p>“Restablecer ajustes” (en el pie, con confirmación) borra configuración y calibración guardadas. Después pulsa Detener y EMPEZAR para reconstruir cámara y audio con Dúo, Mayor y Ciencia ficción moderna.</p>
         </details>
         <p>Para límites, fallbacks y valores exactos, consulta las <a href="especificaciones.html#compatibilidad">especificaciones de compatibilidad</a>.</p>
       </section>

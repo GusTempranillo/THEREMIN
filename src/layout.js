@@ -2,9 +2,9 @@
 // layout.js — paneles plegables y todo a la vista sin desplazar la página
 // =============================================================================
 // Solo cambia la distribución de la página: no toca el sonido ni la detección.
-// - «Sonido y notas» y «Configuración interpretativa» se pliegan. Solo hay uno
-//   abierto a la vez y el abierto pasa justo debajo de la imagen; los cerrados
-//   quedan en una fila debajo.
+// - «Sonido», «Notas» y «Manos» se pliegan. Solo hay uno abierto a la vez y
+//   el abierto pasa justo debajo de la imagen; los cerrados quedan en una fila
+//   debajo.
 // - «Lecciones guiadas» y «Biblioteca» están ocultos y se abren desde los
 //   botones del pie; al plegarse vuelven a ocultarse.
 // - Al empezar, todo está plegado. Un clic fuera de los paneles (o Escape)

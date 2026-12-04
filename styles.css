@@ -615,3 +615,52 @@ select {
 @media (min-width: 900px) {
   .stage .coach { flex: 0 0 280px; width: 280px; height: 100%; overflow-y: auto; }
 }
+
+/* --- Secciones Sonido · Notas · Manos -------------------------------------- */
+.fold-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px 18px; align-items: start;
+}
+.fold-grid .control { min-width: 0; }
+.fold-grid select, .fold-grid .reverb-scale { width: 100%; min-width: 0; }
+.fold-grid .seg { align-self: flex-start; }
+.hint { margin: 2px 0 0; color: var(--muted); font-size: 0.76rem; line-height: 1.35; }
+.panels > .fold .advanced { margin-top: 10px; }
+.panels > .fold .advanced > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
+.panels > .fold .advanced[open] > summary { margin-bottom: 8px; }
+.classic-only { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.classic-only.is-off .fold-grid, .classic-only.is-off .advanced { opacity: 0.42; }
+.duo-note { display: none; margin: 0 0 8px; color: #ffd166; font-size: 0.8rem; }
+.classic-only.is-off .duo-note { display: block; }
+.fold-status { margin: 8px 0 0; }
+.fold-status:empty { display: none; }
+.primary-btn {
+  background: var(--accent); color: #062019; border: 1px solid var(--accent); font-weight: 700;
+  border-radius: 9px; padding: 8px 14px; cursor: pointer; align-self: flex-start;
+}
+.primary-btn:disabled { cursor: default; }
+
+/* Grabar en la cabecera; el resultado sale en un recuadro debajo. */
+.rec-head { position: relative; display: flex; align-items: center; gap: 6px; }
+.rec-head .rec-btn { min-height: 36px; padding: 6px 12px; }
+.rec-head .rec-timer { display: none; font-size: 0.8rem; }
+.rec-head.active .rec-timer { display: inline; }
+.rec-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; width: 320px;
+  padding: 10px 12px; margin: 0; background: var(--panel-2);
+  border: 1px solid var(--accent); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.rec-pop.hidden { display: none; }
+.rec-pop-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.rec-pop audio { width: 100%; }
+.rec-close {
+  background: transparent; color: var(--muted); border: 1px solid var(--border);
+  border-radius: 8px; min-width: 30px; min-height: 30px; cursor: pointer;
+}
+
+/* Pie: Restablecer ajustes, discreto. */
+.footer-reset {
+  margin-right: auto; background: transparent; color: var(--muted); border: 0;
+  font-size: 0.8rem; text-decoration: underline; cursor: pointer; padding: 4px 6px;
+}
+.footer-reset:hover { color: var(--danger); }

@@ -34,10 +34,18 @@ export function midiToFreq(midi) {
   return A4_FREQ * Math.pow(2, (midi - A4_MIDI) / 12);
 }
 
-// Nombre de nota en español + octava a partir de una frecuencia.
+// Notación de los nombres de nota: «latin» (Do Re Mi) o «english» (C D E).
+// Solo cambia cómo se escriben; la octava es la misma (Do4 = C4).
+const NOTE_NAMES_EN = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+let notation = "latin";
+export function setNotation(value) { notation = value === "english" ? "english" : "latin"; }
+export function getNotation() { return notation; }
+export function noteNames() { return notation === "english" ? NOTE_NAMES_EN : NOTE_NAMES_ES; }
+
+// Nombre de nota (en la notación elegida) + octava a partir de una frecuencia.
 export function freqToNoteName(freq) {
   const midi = Math.round(freqToMidi(freq));
-  const name = NOTE_NAMES_ES[((midi % 12) + 12) % 12];
+  const name = noteNames()[((midi % 12) + 12) % 12];
   const octave = Math.floor(midi / 12) - 1; // MIDI 12 => C0 (Do0)
   return `${name}${octave}`;
 }

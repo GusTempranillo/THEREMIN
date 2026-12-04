@@ -5,9 +5,8 @@
 // la lógica de audio/visión. main.js le pasa datos ya calculados.
 // =============================================================================
 
-import { freqToNoteName, midiToFreq } from "./scale.js";
+import { freqToNoteName, midiToFreq, noteNames } from "./scale.js";
 import { frequencyToImageY, midiName } from "./lessons.js";
-import { NOTE_NAMES_ES } from "./config.js";
 
 // Conexiones entre landmarks de la mano (esqueleto) para el overlay.
 const HAND_CONNECTIONS = [
@@ -55,7 +54,15 @@ export class UI {
       volumeResponseValue: document.getElementById("volumeResponseValue"),
       performanceDescription: document.getElementById("performanceDescription"),
       performanceStatus: document.getElementById("performanceStatus"),
-      performanceSummary: document.getElementById("performanceSummary"),
+      soundSummary: document.getElementById("soundSummary"),
+      notesSummary: document.getElementById("notesSummary"),
+      handsSummary: document.getElementById("handsSummary"),
+      soundHint: document.getElementById("soundHint"),
+      scaleHint: document.getElementById("scaleHint"),
+      modeHint: document.getElementById("modeHint"),
+      notationToggle: document.getElementById("notationToggle"),
+      recHead: document.getElementById("recHead"),
+      recCloseBtn: document.getElementById("recCloseBtn"),
       calibrateBtn: document.getElementById("calibrateBtn"),
       trainingChk: document.getElementById("trainingChk"),
       resetSettingsBtn: document.getElementById("resetSettingsBtn"),
@@ -98,15 +105,20 @@ export class UI {
     this.guideConfig = null;
   }
 
+  // Tónicas en la notación elegida (al cambiarla se reescriben sin perder la elegida).
   _populateTonics() {
-    NOTE_NAMES_ES.forEach((name, pc) => {
+    const selected = this.el.tonicSelect.value || "0";
+    this.el.tonicSelect.textContent = "";
+    noteNames().forEach((name, pc) => {
       const opt = document.createElement("option");
       opt.value = String(pc);
       opt.textContent = name;
-      if (pc === 0) opt.selected = true; // Do por defecto
       this.el.tonicSelect.appendChild(opt);
     });
+    this.el.tonicSelect.value = selected;
   }
+
+  refreshNotation() { this._populateTonics(); }
 
   // Ajusta el canvas al tamaño real renderizado del vídeo.
   resizeCanvas() {
@@ -135,7 +147,12 @@ export class UI {
     this.el.sessionStatus.classList.toggle("error", isError);
   }
 
-  setPerformanceSummary(text) { this.el.performanceSummary.textContent = text || ""; }
+  // Lo elegido en cada sección, visible en su cabecera aunque esté plegada.
+  setSummaries({ sound, notes, hands }) {
+    this.el.soundSummary.textContent = sound || "";
+    this.el.notesSummary.textContent = notes || "";
+    this.el.handsSummary.textContent = hands || "";
+  }
 
   setPerformancePanel(presetKey, preset) {
     this.el.performancePresetSelect.value = presetKey;
@@ -151,9 +168,12 @@ export class UI {
     this.el.performanceDescription.textContent = preset.description;
   }
 
+  // Los avisos de los ajustes salen en la sección que esté abierta.
   setPerformanceStatus(text, isError = false) {
-    this.el.performanceStatus.textContent = text || "";
-    this.el.performanceStatus.classList.toggle("error", isError);
+    document.querySelectorAll(".fold-status").forEach((el) => {
+      el.textContent = text || "";
+      el.classList.toggle("error", isError);
+    });
   }
 
   setCameras(cameras, selectedId = "") {
@@ -358,6 +378,8 @@ export class UI {
     this.el.recIcon.textContent = isRec ? "■" : "●";
     this.el.recLabel.textContent = isRec ? "Detener" : "Grabar";
     this.el.recStatus.textContent = isRec ? "Grabando…" : "";
+    // El contador solo se ve mientras se graba.
+    this.el.recHead?.classList.toggle("active", isRec);
   }
 
   setRecTimer(seconds) {
@@ -370,6 +392,7 @@ export class UI {
     this.el.recStatus.textContent = msg;
     this.el.recStatus.classList.add("error");
     this.el.recBtn.disabled = true;
+    this.el.recBtn.title = msg; // el botón está en la cabecera: el motivo, al pasar el ratón
   }
 
   showRecResult({ webmUrl, wavUrl, durationSeconds }) {

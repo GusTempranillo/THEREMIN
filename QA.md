@@ -30,11 +30,11 @@
 9. Cambiar entre 1, 3,5, 5, 6 y 7 octavas; comprobar extremos y continuidad.
 10. Probar Cromática, Pentatónica, Mayor y menor con el sonido Rockmore; Libre
     debe volver inmediatamente al tono exacto sin atracción.
-11. Activar entrenamiento y abrir una lección guiada (botón del pie).
+11. Activar el afinador en pantalla (Notas) y abrir una lección guiada (botón del pie).
 12. Cambiar de cámara; detener y reiniciar tres veces.
 13. Grabar 30 s, reproducir WebM, generar WAV y compartir en móvil.
 14. Mantener una sesión de 10 min observando temperatura, CPU y deriva.
-15. Abrir desde Configuración los tres documentos; deben aparecer en pestañas
+15. Abrir desde Biblioteca los tres documentos; deben aparecer en pestañas
     nuevas sin detener la cámara ni el audio de la app.
 16. En cada documento probar buscador (también sin tildes), índice, atrás/adelante,
     enlaces entre documentos, copia de ancla, imprimir/PDF y volver a la app.

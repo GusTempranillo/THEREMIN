@@ -256,3 +256,26 @@ test("volume hand: three slow breaths with the right hand still", () => {
   snap = make().update(1 / 30, { freq: midiToFreq(67), amplitude: 0, present: true, leftPresent: false });
   assert.match(coachMessage(snap).text, /mano izquierda/);
 });
+
+// --- Notación ---------------------------------------------------------------
+import { setNotation } from "../src/scale.js";
+import { noteText } from "../src/lessons.js";
+
+test("notation: Do Re Mi or C D E everywhere, same octave", () => {
+  try {
+    setNotation("english");
+    assert.equal(midiName(60), "C4");
+    assert.equal(midiName(61), "C#4");
+    assert.equal(noteText("La escala de {Do}: {Do} {Re} {Mi} {Fa} {Sol} {La} {Si}"), "La escala de C: C D E F G A B");
+  } finally {
+    setNotation("latin");
+  }
+  assert.equal(midiName(60), "Do4");
+  assert.equal(noteText("La escala de {Do}"), "La escala de Do");
+  // Ningún título u objetivo deja una nota sin marcar (saldría siempre en latino).
+  for (const l of LESSONS) {
+    for (const text of [l.title, l.goal]) {
+      assert.doesNotMatch(text.replace(/\{(Do|Re|Mi|Fa|Sol|La|Si)\}/g, ""), /\b(Do|Re|Mi|Fa|Sol|Si)\b/, text);
+    }
+  }
+});

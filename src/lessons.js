@@ -14,7 +14,7 @@
 // { duo, classic } y se eligen con pick().
 // =============================================================================
 
-import { freqToMidi, freqToNoteName, midiToFreq } from "./scale.js";
+import { freqToMidi, freqToNoteName, getNotation, midiToFreq } from "./scale.js";
 
 export const LESSON_RULES = {
   toleranceCents: 35,     // «¡ahí!»: dentro de la nota
@@ -38,6 +38,13 @@ export const LESSON_RULES = {
 // Rellena {parámetros} de un texto.
 export function fmt(text, params = {}) {
   return String(text).replace(/\{(\w+)\}/g, (m, key) => (key in params ? String(params[key]) : m));
+}
+
+// Los nombres de nota de los textos van como {Do}, {Re}…: se escriben en la
+// notación elegida (Do Re Mi o C D E).
+const LATIN_TO_EN = { Do: "C", Re: "D", Mi: "E", Fa: "F", Sol: "G", La: "A", Si: "B" };
+export function noteText(text) {
+  return String(text).replace(/\{(Do|Re|Mi|Fa|Sol|La|Si)\}/g, (m, n) => (getNotation() === "english" ? LATIN_TO_EN[n] : n));
 }
 
 // Elige la versión del modo (Dúo o Clásico) de un texto.
@@ -77,7 +84,7 @@ export const LESSONS = [
   {
     id: "pasos",
     title: "Sube y baja",
-    goal: "Pasos pequeños sin cortar el sonido: Do Re Mi Re Do.",
+    goal: "Pasos pequeños sin cortar el sonido: {Do} {Re} {Mi} {Re} {Do}.",
     tips: [
       "Cada nota está a un palmo pequeño de la anterior: fíjate en las líneas.",
       "No hace falta callar entre notas: deslizar de una a otra es la voz del theremin.",
@@ -91,11 +98,11 @@ export const LESSONS = [
   },
   {
     id: "escala",
-    title: "La escala de Do",
-    goal: "Do Re Mi Fa Sol La Si Do: ocho escalones hacia arriba.",
+    title: "La escala de {Do}",
+    goal: "{Do} {Re} {Mi} {Fa} {Sol} {La} {Si} {Do}: ocho escalones hacia arriba.",
     tips: [
       "Sube la mano escalón a escalón, sin prisa.",
-      "Entre Mi y Fa, y entre Si y Do, el escalón es más corto: las líneas están más juntas.",
+      "Entre {Mi} y {Fa}, y entre {Si} y {Do}, el escalón es más corto: las líneas están más juntas.",
     ],
     liveTips: [
       "Relaja el hombro: el movimiento sale del codo.",

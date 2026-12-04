@@ -11,7 +11,7 @@
 
 import {
   GENERAL_TIPS, LESSONS, LESSON_SCALES, coachMessage, createLesson, fmt, glideSeconds, lessonAdvice,
-  lessonById, midiName, pick,
+  lessonById, midiName, noteText, pick,
 } from "./lessons.js";
 
 const TIP_SECONDS = 9;
@@ -192,8 +192,8 @@ export class LessonCoach {
         + `<span class="lesson-card__goal"></span></span>`
         + `<span class="lesson-card__stars${best ? "" : " none"}">${starsText(best)}</span>`;
       button.querySelector(".lesson-card__stars").setAttribute("aria-label", fmt("{n} de 3 estrellas", { n: best }));
-      button.querySelector(".lesson-card__title").textContent = def.title;
-      button.querySelector(".lesson-card__goal").textContent = def.goal;
+      button.querySelector(".lesson-card__title").textContent = noteText(def.title);
+      button.querySelector(".lesson-card__goal").textContent = noteText(def.goal);
       li.append(button);
       return li;
     }));
@@ -226,10 +226,10 @@ export class LessonCoach {
     const def = this.def, e = this.el;
     if (!def) return;
     const ctx = this.getContext();
-    e.title.textContent = def.title;
+    e.title.textContent = noteText(def.title);
     e.step.textContent = fmt("Lección {n} de {total}", { n: LESSONS.indexOf(def) + 1, total: LESSONS.length });
-    e.goal.textContent = def.goal;
-    const tips = def.tips.map((tip) => pick(tip, ctx.mode));
+    e.goal.textContent = noteText(def.goal);
+    const tips = def.tips.map((tip) => noteText(pick(tip, ctx.mode)));
     // Lecciones de dos manos: cada una es para un modo; si no es el actual, se
     // ofrece cambiarlo (con un botón: nunca se cambia solo).
     const wrongMode = Boolean(def.mode && ctx.mode !== def.mode);
@@ -241,7 +241,7 @@ export class LessonCoach {
     }
     e.start.hidden = wrongMode;
     if (ctx.scale && !LESSON_SCALES.includes(ctx.scale)) {
-      tips.unshift(fmt("⚠ Con la escala {scale} algunas notas de la lección no suenan: para practicar, elige Libre, Cromática o Mayor en «Sonido y notas».", { scale: ctx.scaleLabel ?? ctx.scale }));
+      tips.unshift(fmt("⚠ Con la escala {scale} algunas notas de la lección no suenan: para practicar, elige Libre, Cromática o Mayor en «Notas».", { scale: ctx.scaleLabel ?? ctx.scale }));
     }
     e.tips.replaceChildren(...tips.map((tip) => {
       const li = document.createElement("li");
@@ -249,6 +249,16 @@ export class LessonCoach {
       if (tip.startsWith("⚠")) li.className = "coach-warning";
       return li;
     }));
+  }
+
+  // Al cambiar la notación: lista, cabecera y lo que se esté mostrando.
+  refreshTexts() {
+    this.renderList();
+    if (!this.active) return;
+    this._renderHeader();
+    this._keys = {};
+    if (this.phase === "live") this._renderLive(false);
+    else if (this.phase === "done" && this.lastResult) this._renderDone(this.lastResult);
   }
 
   start() {
@@ -302,7 +312,7 @@ export class LessonCoach {
     if (this.phase !== "live" || this.listening || !this.lesson) return;
     const mode = this.getContext().mode;
     if (this.def.mode && mode !== this.def.mode) {
-      this._setText("msg", fmt("Esta lección es para el modo {mode}: cámbialo en «Sonido y notas».", {
+      this._setText("msg", fmt("Esta lección es para el modo {mode}: cámbialo en «Manos».", {
         mode: this.def.mode === "classic" ? "Clásico" : "Dúo",
       }), "far");
       return;
@@ -427,7 +437,7 @@ export class LessonCoach {
     } else if (this.tipClock >= TIP_SECONDS) {
       this.tipClock = 0;
       const pool = [...(this.def.liveTips ?? []), ...GENERAL_TIPS];
-      this._setText("tip", `💡 ${pick(pool[this.tipIndex++ % pool.length], mode)}`);
+      this._setText("tip", `💡 ${noteText(pick(pool[this.tipIndex++ % pool.length], mode))}`);
     }
   }
 
@@ -458,6 +468,6 @@ export class LessonCoach {
     }));
     const next = LESSONS[LESSONS.indexOf(this.def) + 1];
     e.nextLesson.hidden = !next;
-    if (next) e.nextLesson.textContent = fmt("Siguiente: {title} ▶", { title: next.title });
+    if (next) e.nextLesson.textContent = fmt("Siguiente: {title} ▶", { title: noteText(next.title) });
   }
 }

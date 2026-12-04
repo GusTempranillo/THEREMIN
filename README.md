@@ -55,9 +55,25 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
     octava flotantes, modulación tímbrica lenta y eco musical. Permanece
     afinable y sensible a la dinámica de las manos.
 
-### Configuración interpretativa
+### Sonido · Notas · Manos
 
-El modo Clásico ofrece perfiles de ejecución independientes del timbre:
+Bajo la imagen hay tres paneles plegables (uno abierto a la vez, con un resumen
+en la cabecera de cada uno):
+
+- **Sonido:** timbre, sala (reverb) y altavoz de 1929; en «Avanzado», cargar
+  una IR real.
+- **Notas:** escala, tónica, notación (Do Re Mi o C D E), afinador en pantalla,
+  rango de notas y octavas; en «Avanzado», frecuencias exactas.
+- **Manos:** Dúo o Clásico con su explicación, calibrar, suavidad del tono y
+  rapidez del volumen.
+
+En Dúo cada mano tiene su registro fijo (izquierda Do2–Do4, derecha Do4–Do6),
+así que lo que solo vale en Clásico aparece en gris con un aviso. **Grabar**
+está en la cabecera y **Restablecer ajustes** en el pie, con confirmación.
+
+### Rango de notas (modo Clásico)
+
+El modo Clásico ofrece rangos independientes del timbre:
 
 - **Concierto completo** (por defecto): Do1–Do7, seis octavas medidas en el RCA
   modificado de Clara Rockmore después de su restauración. Incluye los extremos
@@ -76,7 +92,7 @@ El modo Clásico ofrece perfiles de ejecución independientes del timbre:
   reales y valida el rango.
 
 La interpolación que une fotogramas no se puede desactivar: garantiza la
-continuidad. El control **Inercia** sólo añade portamento expresivo por encima
+continuidad. El control **Suavidad del tono** sólo añade portamento expresivo por encima
 del mínimo adaptativo necesario para cubrir la cadencia real de la cámara.
 
 Do1 (32,7 Hz) puede no reproducirse como fundamental en altavoces de portátil o
@@ -105,7 +121,7 @@ cámara. Verás el vídeo espejado con el overlay de landmarks y oirás las voce
 
 ## Documentación interactiva
 
-Dentro de **Configuración interpretativa** hay tres accesos que se abren en una
+Dentro de **Biblioteca** (botón del pie) hay tres accesos que se abren en una
 pestaña nueva para no interrumpir la sesión de cámara/audio:
 
 - [`docs/manual.html`](docs/manual.html): preparación, controles, calibración,

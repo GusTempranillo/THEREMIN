@@ -39,7 +39,7 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 - Un watchdog independiente silencia y reinicia ambas trayectorias si dejan de
   llegar callbacks de cámara durante 260 ms, evitando una nota bloqueada si se
   congela el vídeo, MediaPipe o el navegador suspende el flujo.
-- El panel `Configuración interpretativa` separa timbre de extensión y tacto:
+- El rango de notas (panel `Notas`, solo Clásico) separa timbre de extensión y tacto:
   Concierto completo (Do1–Do7, 6 oct), RCA 1929 (Si2–Fa6, ≈3,5 oct), Rockmore
   estable (Do2–Do7, 5 oct), Webcam cómoda (Do3–Do6) y personalizado. El tono
   siempre es vertical, arriba agudo; el selector de dirección se eliminó.
@@ -77,8 +77,7 @@ El siguiente modelo debe revisar primero el código real de `src/` y conservar l
 Tras volver a la versión del 3 de diciembre (los cambios de sonido y detección
 de esa conversación empeoraban el instrumento en el equipo de Gustavo), se
 recuperan uno a uno solo los cambios que no tocan el sonido ni la detección.
-Primero, la distribución: «Sonido y notas» y «Configuración interpretativa»
-son paneles plegables (`details.fold`, uno abierto a la vez) y el abierto pasa
+Primero, la distribución: los ajustes son paneles plegables (`details.fold`, uno abierto a la vez) y el abierto pasa
 justo debajo de la imagen. «Lecciones guiadas» y «Biblioteca» están ocultos
 y se abren con los botones del pie («Laboratorio creativo» se quitó: ver abajo). `src/layout.js` calcula la altura de la
 imagen (y de las tarjetas de las manos, que la igualan) para que todo quepa
@@ -139,6 +138,25 @@ congelar nota, grabar/reproducir/importar/exportar gestos) y sus menciones en
 la documentación. En el motor quedan, sin uso, `setCreativeMorph` (a 0, su
 valor por defecto; nunca se guardó) y `state.drone`/`recordGestureFrame` en la
 ruta del sonido (siempre inactivos): no se tocaron para no cambiar el sonido.
+
+Paneles reorganizados en «Sonido · Notas · Manos» (antes «Sonido y notas» y
+«Configuración interpretativa», que no se entendían). Sonido: timbre, sala,
+altavoz; Avanzado: IR. Notas: escala, tónica, notación, afinador; rango de
+notas, octavas y Avanzado (Hz) en un bloque `.classic-only`. Manos: modo con su
+explicación; calibrar, suavidad del tono y rapidez del volumen en `.classic-only`.
+En Dúo los `.classic-only` llevan `is-off` (gris, controles desactivados) y un
+aviso `.duo-note`, porque Dúo usa registros fijos (`PITCH_RANGE`) y no aplica
+rango, tiempos ni calibración. Cada panel muestra un resumen en su cabecera
+(`updateContextualUi()` en `main.js`, que también rellena las explicaciones de
+escala, timbre y modo). Grabar pasó a la cabecera (`#recHead`; el resultado en
+el recuadro `#recResult`, con ✕) y «Restablecer ajustes» al pie, con
+`confirm()`.
+
+Notación latina/anglosajona: `setNotation()`/`noteNames()` en `src/scale.js`,
+guardada en `theremin-web:notation:v1`. `noteText()` en `lessons.js` cambia las
+marcas `{Do}` de los textos de las lecciones; al cambiarla se rehacen las
+opciones de tónica y los textos del coach (`refreshTexts()`).
+
 Siguiente paso acordado: inglés (con las lecciones incluidas).
 
 ## Estructura

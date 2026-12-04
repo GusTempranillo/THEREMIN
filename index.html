@@ -78,6 +78,23 @@
       <span id="sessionStatus" class="session-status" role="status">Preparando sesión</span>
       <div class="session-controls">
         <select id="cameraSelect" aria-label="Cámara"></select>
+        <!-- Grabar: siempre a mano. Al terminar, el resultado sale en un recuadro debajo. -->
+        <div id="recHead" class="rec-head">
+          <button id="recBtn" class="rec-btn" type="button" title="Grabar el audio">
+            <span id="recIcon" aria-hidden="true">●</span><span id="recLabel">Grabar</span>
+          </button>
+          <span id="recTimer" class="rec-timer">00:00</span>
+          <section id="recResult" class="rec-result rec-pop hidden" aria-label="Resultado de grabación">
+            <div class="rec-pop-head">
+              <span id="recStatus" class="rec-status"></span>
+              <button id="recCloseBtn" class="rec-close" type="button" aria-label="Cerrar">✕</button>
+            </div>
+            <audio id="recPlayer" controls></audio>
+            <div class="rec-actions">
+              <a id="dlWav" class="dl-btn" download="theremin.wav">Descargar WAV</a>
+            </div>
+          </section>
+        </div>
         <button id="restartBtn" type="button">Reiniciar sesión</button>
         <button id="stopBtn" type="button">Detener</button>
       </div>
@@ -176,144 +193,158 @@
 
     <!-- Paneles plegables: uno abierto a la vez, justo debajo de la imagen (layout.js). -->
     <div class="panels" id="panels">
-    <details class="fold controls-panel" id="controlsPanel" data-fold="1">
-      <summary>Sonido y notas <span class="performance-summary">modo · sonido · escala · reverb · grabar</span></summary>
-    <section class="controls" aria-label="Controles del instrumento">
-      <div class="control-group control-group-performance">
-        <p class="control-group-title">Interpretación y sonido</p>
-        <div class="control-group-items">
-      <div class="control">
-        <label>Modo</label>
-        <div class="seg" id="modeToggle" role="group">
-          <button class="seg-btn active" data-mode="duo">Dúo</button>
-          <button class="seg-btn" data-mode="classic">Clásico</button>
+    <details class="fold sound-panel" id="soundPanel" data-fold="1">
+      <summary>🔊 Sonido <span id="soundSummary" class="performance-summary"></span></summary>
+      <div class="fold-grid">
+        <div class="control">
+          <label for="soundPresetSelect">Timbre</label>
+          <select id="soundPresetSelect">
+            <option value="rca" title="Grave de cello, medio vocal y agudo casi sinusoidal.">RCA/Rockmore clásico</option>
+            <option value="rockmore" title="Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.">Rockmore de concierto</option>
+            <option value="cabinet1929" title="Voz RCA a través de amplificador, altavoz y caja modelados.">RCA con altavoz de 1929</option>
+            <option value="scifi" selected title="Pulso brillante, vibrato retardado, hall y eco espacial.">Ciencia ficción</option>
+            <option value="experimental" title="Voz hueca con quinta, octava flotante, movimiento tímbrico lento y eco musical.">Órbita prismática (experimental)</option>
+          </select>
+          <p id="soundHint" class="hint"></p>
+        </div>
+        <div class="control">
+          <label for="reverbRange">Sala (reverb)</label>
+          <div class="reverb-scale">
+          <input id="reverbRange" type="range" min="0" max="10" step="1" value="5" />
+          <div class="reverb-numbers" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+          </div>
+          <p class="hint">0: seco, como en una habitación pequeña; 10: una catedral.</p>
+        </div>
+        <div class="control">
+          <label>Altavoz</label>
+          <label class="chk"><input id="cabinetChk" type="checkbox" /> Altavoz de 1929</label>
+          <p class="hint">Suena a través de un altavoz y una caja de madera de época.</p>
         </div>
       </div>
+      <details class="advanced">
+        <summary>Avanzado</summary>
+        <label class="ir-upload">Cargar la respuesta de un altavoz real (archivo IR) <input id="cabinetIrInput" type="file" accept="audio/*" /></label>
+      </details>
+      <p class="config-status fold-status" aria-live="polite"></p>
+    </details>
 
-      <div class="control">
-        <label for="soundPresetSelect">Sonido</label>
-        <select id="soundPresetSelect">
-          <option value="rca" title="Grave de cello, medio vocal y agudo casi sinusoidal.">Clásico — RCA/Rockmore</option>
-          <option value="rockmore" title="Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.">Theremin clásico de concierto — Rockmore</option>
-          <option value="cabinet1929" title="Voz RCA a través de amplificador, altavoz y caja modelados.">RCA + Cabinet 1929</option>
-          <option value="scifi" selected title="Pulso brillante, vibrato retardado, hall y eco espacial.">Ciencia ficción moderna</option>
-          <option value="experimental" title="Voz hueca con quinta, octava flotante, movimiento tímbrico lento y eco musical.">Órbita prismática — experimental</option>
-        </select>
-      </div>
-
-      <div class="control">
-        <label for="scaleSelect">Escala</label>
-        <select id="scaleSelect">
+    <details class="fold notes-panel" id="notesPanel" data-fold="2">
+      <summary>🎼 Notas <span id="notesSummary" class="performance-summary"></span></summary>
+      <div class="fold-grid">
+        <div class="control">
+          <label for="scaleSelect">Escala</label>
+          <select id="scaleSelect">
           <option value="free" selected>Libre</option>
           <option value="chromatic">Cromática</option>
           <option value="pentatonic">Pentatónica</option>
           <option value="major">Mayor</option>
           <option value="minor">menor</option>
-        </select>
-      </div>
-
-      <div class="control">
-        <label for="tonicSelect">Tónica</label>
-        <select id="tonicSelect"></select>
-      </div>
-
-      <div class="control">
-        <label for="reverbRange">Reverb</label>
-        <div class="reverb-scale">
-          <input id="reverbRange" type="range" min="0" max="10" step="1" value="5" />
-          <div class="reverb-numbers" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
-        </div>
-      </div>
-        </div>
-      </div>
-
-      <div class="control-group control-group-utility">
-        <p class="control-group-title">Utilidades</p>
-        <div class="control rec">
-        <label>Grabación</label>
-        <div class="rec-row">
-          <button id="recBtn" class="rec-btn" title="Grabar audio">
-            <span id="recIcon" aria-hidden="true">●</span><span id="recLabel">Grabar</span>
-          </button>
-          <span id="recTimer" class="rec-timer">00:00</span>
-        </div>
-        <span id="recStatus" class="rec-status"></span>
-        <!-- El resultado queda junto al control que lo genera. -->
-        <section id="recResult" class="rec-result hidden" aria-label="Resultado de grabación">
-          <audio id="recPlayer" controls></audio>
-          <div class="rec-actions">
-            <a id="dlWav" class="dl-btn" download="theremin.wav">Descargar WAV</a>
-          </div>
-        </section>
-      </div>
-      </div>
-    </section>
-    </details>
-
-    <details class="fold performance-config" id="configPanel" data-fold="2">
-      <summary>Configuración interpretativa <span id="performanceSummary" class="performance-summary"></span></summary>
-      <div class="config-grid">
-        <div class="control config-wide">
-          <label for="performancePresetSelect">Perfil de ejecución</label>
-          <select id="performancePresetSelect">
-            <option value="concertFull">Concierto completo · Do1–Do7 (6 oct)</option>
-            <option value="rca1929">RCA 1929 · Si2–Fa6 (≈3,5 oct)</option>
-            <option value="rockmore">Rockmore estable · Do2–Do7 (5 oct)</option>
-            <option value="comfortable" selected>Webcam cómoda · Do3–Do6 (3 oct)</option>
-            <option value="custom">Personalizado</option>
           </select>
+          <p id="scaleHint" class="hint"></p>
         </div>
-
         <div class="control">
-          <label for="pitchMinHz">Frecuencia mínima</label>
-          <div class="number-unit"><input id="pitchMinHz" type="number" min="16" max="2000" step="0.01" value="32.70" /><span>Hz</span></div>
+          <label for="tonicSelect">Tónica</label>
+          <select id="tonicSelect"></select>
+          <p class="hint">La nota desde la que empieza la escala.</p>
         </div>
-
         <div class="control">
-          <label for="pitchMaxHz">Frecuencia máxima</label>
-          <div class="number-unit"><input id="pitchMaxHz" type="number" min="32" max="5000" step="0.01" value="2093.00" /><span>Hz</span></div>
+          <label>Notación</label>
+          <div class="seg" id="notationToggle" role="group" aria-label="Notación">
+            <button class="seg-btn" data-notation="latin" type="button">Do Re Mi</button>
+            <button class="seg-btn" data-notation="english" type="button">C D E</button>
+          </div>
+          <p class="hint">Nombres latinos o anglosajones (Do = C).</p>
         </div>
-
-        <div class="control config-slider octave-control">
-          <label for="octaveSpanRange">Extensión <output id="octaveSpanValue">6,0 oct</output></label>
-          <div class="octave-stepper">
-            <button id="octaveDownBtn" type="button" aria-label="Disminuir media octava">−</button>
-            <input id="octaveSpanRange" type="range" min="1" max="7" step="0.5" value="6" />
-            <button id="octaveUpBtn" type="button" aria-label="Aumentar media octava">+</button>
+        <div class="control">
+          <label>Afinador</label>
+          <label class="chk"><input id="trainingChk" type="checkbox" /> Afinador en pantalla</label>
+          <p class="hint">Muestra cents, estabilidad y vibrato bajo la imagen.</p>
+        </div>
+      </div>
+      <div class="classic-only">
+        <p class="duo-note">En Dúo cada mano tiene su registro fijo (izquierda Do2–Do4, derecha Do4–Do6). El rango de notas se aplica en modo Clásico.</p>
+        <div class="fold-grid">
+          <div class="control">
+            <label for="performancePresetSelect">Rango de notas</label>
+            <select id="performancePresetSelect">
+              <option value="comfortable" selected>Fácil · Do3–Do6 · 3 octavas (recomendado)</option>
+              <option value="rca1929">RCA 1929 · Si2–Fa6 · 3,5 octavas</option>
+              <option value="rockmore">Rockmore · Do2–Do7 · 5 octavas</option>
+              <option value="concertFull">Concierto · Do1–Do7 · 6 octavas</option>
+              <option value="custom">Personalizado</option>
+            </select>
+            <p id="performanceDescription" class="hint">Menor sensibilidad espacial y control vertical, más fácil con cámaras ruidosas.</p>
+          </div>
+          <div class="control config-slider octave-control">
+            <label for="octaveSpanRange">Octavas <output id="octaveSpanValue">3,0 oct</output></label>
+            <div class="octave-stepper">
+              <button id="octaveDownBtn" type="button" aria-label="Disminuir media octava">−</button>
+              <input id="octaveSpanRange" type="range" min="1" max="7" step="0.5" value="6" />
+              <button id="octaveUpBtn" type="button" aria-label="Aumentar media octava">+</button>
+            </div>
+            <p class="hint">Más octavas: más notas, pero cada una ocupa menos altura.</p>
           </div>
         </div>
-
-        <div class="control config-slider">
-          <label for="pitchGlideRange">Inercia del tono <output id="pitchGlideValue">10 ms</output></label>
-          <input id="pitchGlideRange" type="range" min="3" max="100" step="1" value="10" />
-        </div>
-
-        <div class="control config-slider">
-          <label for="volumeResponseRange">Respuesta del volumen <output id="volumeResponseValue">18 ms</output></label>
-          <input id="volumeResponseRange" type="range" min="5" max="150" step="1" value="18" />
-        </div>
+        <details class="advanced">
+          <summary>Avanzado: frecuencias exactas</summary>
+          <div class="fold-grid">
+            <div class="control">
+              <label for="pitchMinHz">Frecuencia mínima</label>
+              <div class="number-unit"><input id="pitchMinHz" type="number" min="16" max="2000" step="0.01" value="32.70" /><span>Hz</span></div>
+            </div>
+            <div class="control">
+              <label for="pitchMaxHz">Frecuencia máxima</label>
+              <div class="number-unit"><input id="pitchMaxHz" type="number" min="32" max="5000" step="0.01" value="2093.00" /><span>Hz</span></div>
+            </div>
+          </div>
+        </details>
       </div>
-      <p id="performanceDescription" class="config-description">
-        Extensión completa medida en el RCA de Clara Rockmore restaurado; arriba es agudo y abajo es grave.
-      </p>
-      <p id="performanceStatus" class="config-status" aria-live="polite"></p>
-      <div class="config-actions">
-        <button id="calibrateBtn" type="button">Calibrar manos</button>
-        <label class="chk"><input id="trainingChk" type="checkbox" /> Modo entrenamiento</label>
-        <button id="resetSettingsBtn" type="button">Restablecer ajustes</button>
-        <label class="chk"><input id="cabinetChk" type="checkbox" /> Cabinet 1929</label>
-        <label class="ir-upload">Cargar IR real <input id="cabinetIrInput" type="file" accept="audio/*" /></label>
-      </div>
+      <p id="performanceStatus" class="config-status fold-status" aria-live="polite"></p>
     </details>
 
-    <details class="fold extra lessons-panel" id="lessonsPanel" data-fold="3" hidden>
+    <details class="fold hands-panel" id="handsPanel" data-fold="3">
+      <summary>✋ Manos <span id="handsSummary" class="performance-summary"></span></summary>
+      <div class="fold-grid">
+        <div class="control">
+          <label>Modo</label>
+          <div class="seg" id="modeToggle" role="group" aria-label="Modo">
+            <button class="seg-btn active" data-mode="duo" type="button">Dúo</button>
+            <button class="seg-btn" data-mode="classic" type="button">Clásico</button>
+          </div>
+          <p id="modeHint" class="hint"></p>
+        </div>
+      </div>
+      <div class="classic-only">
+        <p class="duo-note">En Dúo cada mano controla su voz con su propio registro y su pellizco: la calibración, la suavidad y la rapidez se aplican en modo Clásico.</p>
+        <div class="fold-grid">
+          <div class="control">
+            <label>Calibración</label>
+            <button id="calibrateBtn" class="primary-btn" type="button">Calibrar manos</button>
+            <p class="hint">Ajusta las alturas a tu postura: 4 posiciones.</p>
+          </div>
+          <div class="control config-slider">
+            <label for="pitchGlideRange">Suavidad del tono <output id="pitchGlideValue">10 ms</output></label>
+            <input id="pitchGlideRange" type="range" min="3" max="100" step="1" value="10" />
+            <p class="hint">Más: la nota tarda más en seguir a la mano.</p>
+          </div>
+          <div class="control config-slider">
+            <label for="volumeResponseRange">Rapidez del volumen <output id="volumeResponseValue">18 ms</output></label>
+            <input id="volumeResponseRange" type="range" min="5" max="150" step="1" value="18" />
+            <p class="hint">Menos: el volumen responde antes a la mano izquierda.</p>
+          </div>
+        </div>
+      </div>
+      <p class="config-status fold-status" aria-live="polite"></p>
+    </details>
+
+    <details class="fold extra lessons-panel" id="lessonsPanel" data-fold="4" hidden>
       <summary>Lecciones guiadas <span class="performance-summary">11 lecciones paso a paso · notas, dos manos y glissandi</span></summary>
       <p class="lessons-intro">Elige una lección: la guía aparece junto a la imagen, te dice qué nota buscar con la mano derecha
         y una flecha junto a tu mano indica si subir o bajar. La nota avanza cuando la mantienes afinada: sin prisa ni metrónomo. La 6 y la 7 se tocan con las dos manos (en Clásico y en Dúo) y de la 9 a la 11, a cada nota se llega deslizando: los glissandi propios del theremin.</p>
       <ol id="lessonList" class="lesson-list"></ol>
     </details>
 
-    <details class="fold extra documentation-launcher" id="libraryPanel" data-fold="4" hidden>
+    <details class="fold extra documentation-launcher" id="libraryPanel" data-fold="5" hidden>
       <summary>Biblioteca Theremin Web <span class="performance-summary">manual · historia · especificaciones técnicas</span></summary>
       <div class="documentation-heading">
         <div>
@@ -364,6 +395,7 @@
         <button id="lessonsBtn" type="button" aria-controls="lessonsPanel" aria-expanded="false">Lecciones guiadas</button>
         <button id="libraryBtn" type="button" aria-controls="libraryPanel" aria-expanded="false">Biblioteca</button>
       </nav>
+      <button id="resetSettingsBtn" class="footer-reset" type="button" title="Vuelve a los ajustes iniciales">Restablecer ajustes</button>
       <p>Este instrumento musical es un experimento creado por Gustavo Pérez Tempranillo</p>
     </footer>
   </main>
