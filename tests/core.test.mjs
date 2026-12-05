@@ -42,15 +42,17 @@ test("historical performance ranges map their calibrated endpoints", () => {
   }
 });
 
-test("factory defaults open as a duo RCA/Rockmore theremin with comfortable webcam range", () => {
-  assert.equal(DEFAULT_SOUND_PRESET, "rca");
+test("factory defaults open as a duo sci-fi theremin with a 2.2-octave webcam range", () => {
+  assert.equal(DEFAULT_SOUND_PRESET, "scifi");
   assert.equal(DEFAULT_PERFORMANCE_PRESET, "comfortable");
+  assert.equal(DEFAULT_SETTINGS.soundPreset, "scifi");
   assert.equal(DEFAULT_SETTINGS.mode, "duo");
   assert.equal(DEFAULT_SETTINGS.scale, "free");
+  assert.equal(DEFAULT_SETTINGS.tonicPc, 0);
   assert.equal(DEFAULT_SETTINGS.cabinetEnabled, false);
   assert.equal(DEFAULT_SETTINGS.reverb, 0.5);
   assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - 130.81) < 1e-8);
-  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.maxHz - 1046.5) < 1e-6);
+  assert.ok(Math.abs(Math.log2(DEFAULT_SETTINGS.pitch.maxHz / DEFAULT_SETTINGS.pitch.minHz) - 2.2) < 0.01);
   assert.equal("axis" in DEFAULT_SETTINGS.pitch, false);
 });
 
@@ -83,7 +85,7 @@ test("v4 migration rejects horizontal pitch calibration but preserves safe data"
     pitch: { axis: "x", inputLow: 0.2, inputHigh: 0.8 },
     volumeCalibration: { silent: 0.1, loud: 0.9 },
   });
-  assert.equal(migrated.soundPreset, "rca");
+  assert.equal(migrated.soundPreset, DEFAULT_SETTINGS.soundPreset);
   assert.equal(migrated.mode, "duo");
   assert.equal(migrated.cameraDeviceId, "camera-2");
   assert.equal(migrated.trainingEnabled, true);

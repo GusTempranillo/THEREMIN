@@ -6,15 +6,15 @@ const STORAGE_KEY = "theremin-web:settings:v5";
 const LEGACY_STORAGE_KEYS = ["theremin-web:settings:v4"];
 
 export const DEFAULT_SETTINGS = Object.freeze({
-  soundPreset: "rca",
-  performancePreset: "comfortable",
+  soundPreset: "scifi",
+  performancePreset: "custom",
   mode: "duo",
   scale: "free",
   tonicPc: 0,
   reverb: 0.5,
   pitch: {
     minHz: 130.81,
-    maxHz: 1046.5,
+    maxHz: 601.04, // 2,2 octavas sobre 130.81 Hz (Octavas por defecto)
     glideMs: 24,
     volumeResponseMs: 35,
     inputLow: 0,

@@ -1,12 +1,33 @@
-# Handoff — THEREMIN3
+# Handoff — THEREMIN
 
 ## Objetivo
 
-Continuar el desarrollo de `C:\CLAUDE\THEREMIN3`, una aplicación web estática que convierte el movimiento de las manos detectadas por webcam en un theremin de dos voces mediante MediaPipe Tasks Vision y Web Audio API.
+Continuar el desarrollo de `C:\CLAUDE\THEREMIN` (antes `THEREMIN3`), una aplicación web estática que convierte el movimiento de las manos detectadas por webcam en un theremin de dos voces mediante MediaPipe Tasks Vision y Web Audio API.
 
 El siguiente modelo debe revisar primero el código real de `src/` y conservar la separación entre tracking, mapeo, audio, grabación y UI.
 
 ## Estado actual
+
+**Resumen (5 de diciembre de 2026).** La base es la versión del 3 de
+diciembre (`e89bdcc`; vuelta atrás en `5fec24c`), porque los cambios de sonido
+y detección posteriores empeoraban el instrumento en el equipo de Gustavo. Sobre
+ella se han recuperado, uno a uno y sin tocar el sonido ni la detección:
+paneles plegables, lecciones guiadas (11), glissandi y lecciones a dos manos,
+paneles «Manos · Notas · Sonido», notación Do/C, inglés y teclados en los
+laterales (detalle más abajo). Se quitó el «Laboratorio creativo». Se probó un
+timbre nuevo y se revirtió (ver «Timbre "Theremin clásico" (revertido)»). Tests:
+38 pasan con `npm test`; `npm run check` sin errores.
+
+Forma de trabajo acordada con Gustavo:
+
+1. Un cambio cada vez: él lo prueba en local, hace git y lo sube él mismo.
+   Nada de push, ramas ni producción desde el asistente.
+2. Los archivos se entregan solo en `C:\CLAUDE\THEREMIN`, con finales de línea
+   CRLF, como el resto del proyecto.
+3. No tocar el sonido ni la detección salvo que lo pida expresamente. Si lo
+   pide: como opción nueva (un timbre o una casilla), sin cambiar lo que ya
+   existe, y con un test que demuestre que lo demás suena igual.
+4. Respuestas en español, directas y en pasos numerados.
 
 - Funciona localmente en `http://localhost:8000`.
 - Está publicado en GitHub en `GusTempranillo/THEREMIN`, rama `main`.
@@ -86,7 +107,7 @@ con la imagen mínima (220 px), se desplaza por dentro. Al empezar todo está
 plegado; un clic fuera o Escape lo pliega. Tests en `tests/layout.test.mjs`.
 
 Lecciones guiadas (mismo día): botón «Lecciones guiadas» en el pie, que abre
-la lista de 8 lecciones con las estrellas conseguidas (`theremin-web:lessons:v1`).
+la lista de 11 lecciones con las estrellas conseguidas (`theremin-web:lessons:v1`).
 Al elegir una, la guía (`#coach`, `src/coach.js`) ocupa el sitio de las tarjetas
 de las manos, junto al vídeo, para no tapar ninguna mano (`.stage.coaching`):
 presentación con consejos y «Escuchar» → práctica nota a nota (avanza cuando se
@@ -182,33 +203,52 @@ derecha) e ilumina la tecla que suena (`ui.playing`, desde `updateReadout`).
 Casilla en Notas, guardada en `theremin-web:keyboards:v1` (activada por
 defecto). Test: `tests/keyboard.test.mjs`.
 
+### Timbre «Theremin clásico» (revertido, 4–5 de diciembre de 2026)
+
+Gustavo pidió acercar el sonido al de un theremin auténtico a partir de la
+investigación (`docs/investigacion/INFORME.md`; no está en la carpeta actual:
+se recupera con `git show a5533db:docs/investigacion/INFORME.md`). Se añadió un
+sexto timbre opcional, `classic`, sin tocar los demás. Era un pulso del 25 %
+con todos sus armónicos y un paso bajo de 2 kHz sin los realces de 720/1450 Hz,
+y se oscurecía al tocar suave. En la cadena completa medida en Chromium, Do4
+daba H2 −3,6 dB y H3 −10,3 dB, frente a −11,2 y −26,5 del «RCA/Rockmore
+clásico». **Gustavo lo oyó igual que el RCA/Rockmore clásico y pidió quitarlo**;
+está revertido entero (archivos idénticos a los de antes). Si se vuelve a
+tocar el sonido:
+
+- Antes de valorar, recargar con Ctrl+F5 o en incógnito: el navegador puede
+  seguir usando la copia antigua de `src/theremin-worklet.js`, que se carga
+  con `audioWorklet.addModule`.
+- Según la investigación, lo que más acerca al sonido real no es el timbre,
+  sino dejar pasar el vibrato y el glissando de la mano. El filtro One Euro
+  actual (`ONE_EURO` en `config.js`: minCutoff 1,1, beta 0,32) deja un vibrato
+  de 6 Hz en un tercio (−11,5 dB) y tarda 236 ms en un semitono. Cambiarlo toca
+  la respuesta de la mano (no el sintetizador). Con unos 18 fps en el equipo de
+  Gustavo podría temblar más, así que, si lo pide, debe ser una casilla en
+  «Manos», apagada por defecto.
+- Otras ideas de la investigación, todas como opción: sala casi seca para los
+  timbres históricos, graves audibles en altavoces de portátil y voz
+  «heterodina».
+
 ## Estructura
 
 ```text
-THEREMIN3/
-├── index.html
-├── styles.css
-├── README.md
-├── HANDOFF.md
-├── .gitignore
-├── docs/
-│   ├── manual.html
-│   ├── historia.html
-│   ├── especificaciones.html
-│   ├── docs.css
-│   └── docs.js
+THEREMIN/
+├── index.html, styles.css
+├── README.md, HANDOFF.md, QA.md, LICENSE, package.json, vercel.json
+├── docs/        manual, historia y especificaciones (+ versiones -en), docs.css, docs.js
+├── scripts/     check.mjs (npm run check)
+├── tests/       core, docs, i18n, keyboard, layout y lessons (.test.mjs)
 └── src/
-    ├── main.js
-    ├── handTracking.js
-    ├── mapping.js
-    ├── pitchTrajectory.js
-    ├── oneEuro.js
-    ├── scale.js
-    ├── thereminVoice.js
-    ├── audioEngine.js
-    ├── recorder.js
-    ├── ui.js
-    └── config.js
+    ├── main.js              arranque, bucle por fotograma, controles
+    ├── handTracking.js      MediaPipe (detección: no tocar)
+    ├── mapping.js, oneEuro.js, pitchTrajectory.js   mano → tono/volumen
+    ├── scale.js             escalas, «afina al parar», notación
+    ├── audioEngine.js, thereminVoice.js, theremin-worklet.js   sonido (no tocar)
+    ├── recorder.js, settings.js, config.js
+    ├── ui.js, layout.js, keyboard.js     interfaz, paneles, teclados
+    ├── lessons.js, coach.js              lecciones guiadas
+    └── i18n.js, i18n-en.js               idioma
 ```
 
 ## Flujo de ejecución
@@ -306,18 +346,20 @@ sumBus → directo ────────────────────�
 ## Ejecutar localmente
 
 ```powershell
-cd C:\CLAUDE\THEREMIN3
+cd C:\CLAUDE\THEREMIN
 python -m http.server 8000
 ```
+
+Pruebas: `npm test` y `npm run check` (no hay `npm start`).
 
 Abrir `http://localhost:8000`. No abrir `index.html` directamente con `file://`.
 
 ## Actualizar producción
 
 ```powershell
-cd C:\CLAUDE\THEREMIN3
+cd C:\CLAUDE\THEREMIN
 git status
-git add .
+git add -A
 git commit -m "Describe the change"
 git push origin main
 ```
@@ -326,4 +368,4 @@ Vercel debe desplegar automáticamente los nuevos commits de `main` si el proyec
 
 ## Instrucción para el siguiente modelo
 
-No rehacer el proyecto desde cero. THEREMIN3 es la versión híbrida de THEREMIN y THEREMIN2. Antes de modificar audio o tracking, revisar `src/audioEngine.js`, `src/thereminVoice.js`, `src/handTracking.js` y `src/main.js`, y conservar las decisiones descritas en este documento.
+No rehacer el proyecto desde cero. Es la versión híbrida de THEREMIN y THEREMIN2 (la carpeta se llamó THEREMIN3), vuelta a la versión del 3 de diciembre de 2026 y con las mejoras de interfaz descritas arriba. Seguir la «Forma de trabajo acordada» de «Estado actual». Antes de modificar audio o tracking, revisar `src/audioEngine.js`, `src/thereminVoice.js`, `src/handTracking.js` y `src/main.js`, y conservar las decisiones descritas en este documento.

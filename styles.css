@@ -181,6 +181,13 @@ html, body {
 }
 .bar.vol i { background: linear-gradient(90deg, #ffb86b, var(--right)); }
 .vol-pct { text-align: right; color: var(--muted); font-size: 0.8rem; margin-top: 6px; font-variant-numeric: tabular-nums; }
+.tuning {
+  display: flex; align-items: baseline; gap: 8px; margin-top: 8px;
+  padding-top: 8px; border-top: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.tuning-cents { font-weight: 700; font-size: 0.95rem; min-width: 3.2em; }
+.tuning-detail { color: var(--muted); font-size: 0.74rem; }
 
 /* --- Controles ------------------------------------------------------------- */
 .controls {
@@ -196,11 +203,6 @@ html, body {
 .control-group-items { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; }
 .control-group-utility { min-width: min(100%, 300px); padding-left: 16px; border-left: 1px solid var(--border); }
 .control { display: flex; flex-direction: column; gap: 6px; }
-.reverb-scale { width: 220px; }
-.reverb-scale input { display: block; width: 100%; margin: 0; }
-/* Cada número ocupa 16px y queda centrado bajo su posición del pulgar. */
-.reverb-numbers { display: flex; justify-content: space-between; margin-top: 4px; font-size: 0.7rem; color: var(--muted); }
-.reverb-numbers span { width: 16px; text-align: center; }
 .control > label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 #soundPresetSelect { min-width: 230px; }
 select {
@@ -351,31 +353,6 @@ select {
   text-transform: none;
   letter-spacing: 0;
 }
-.octave-stepper {
-  display: grid;
-  grid-template-columns: 36px minmax(110px, 1fr) 36px;
-  align-items: center;
-  gap: 8px;
-}
-.octave-stepper button {
-  width: 36px;
-  height: 34px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--panel-2);
-  color: var(--accent);
-  font-size: 1.15rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.octave-stepper button:hover { border-color: var(--accent); }
-
-.training-panel {
-  margin-top: 14px; padding: 14px 18px; background: var(--panel);
-  border: 1px solid var(--border); border-radius: var(--radius);
-}
-.training-panel { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); }
-.training-panel strong { color: var(--accent); }
 .calibration-dialog {
   max-width: 480px; color: var(--text); background: var(--panel);
   border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
@@ -491,11 +468,12 @@ select {
 @container (max-height: 130px) {
   .readout .bar-group, .readout .vol-pct { display: none; }
 }
-@container (max-height: 90px) {
-  .readout .freq { display: none; }
+@container (max-height: 100px) {
+  .readout .tuning-detail { display: none; }
 }
-
-.training-panel { margin-top: 10px; }
+@container (max-height: 90px) {
+  .readout .freq, .readout .tuning { display: none; }
+}
 
 /* Paneles: uno abierto a la vez, justo debajo de la imagen; los cerrados, en una fila. */
 .panels { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; align-items: flex-start; }
@@ -635,18 +613,53 @@ select {
   gap: 12px 18px; align-items: start;
 }
 .fold-grid .control { min-width: 0; }
-.fold-grid select, .fold-grid .reverb-scale { width: 100%; min-width: 0; }
+.fold-grid select { width: 100%; min-width: 0; }
 .fold-grid .seg { align-self: flex-start; }
 .hint { margin: 2px 0 0; color: var(--muted); font-size: 0.76rem; line-height: 1.35; }
-.panels > .fold .advanced { margin-top: 10px; }
-.panels > .fold .advanced > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
-.panels > .fold .advanced[open] > summary { margin-bottom: 8px; }
+.advanced { margin-top: 10px; }
+.advanced > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; }
+.advanced[open] > summary { margin-bottom: 8px; }
 .classic-only { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 .classic-only.is-off .fold-grid, .classic-only.is-off .advanced { opacity: 0.42; }
 .duo-note { display: none; margin: 0 0 8px; color: #ffd166; font-size: 0.8rem; }
 .classic-only.is-off .duo-note { display: block; }
 .fold-status { margin: 8px 0 0; }
 .fold-status:empty { display: none; }
+
+/* --- Banda de configuración: fija, siempre visible, debajo de la imagen ---- */
+/* Por defecto intenta caber en una sola línea (ahorra altura); si el ancho de
+   la ventana no llega, se desplaza horizontalmente antes que partirse, y solo
+   en pantallas estrechas (móvil) pasa a envolver en varias líneas. */
+.config-band {
+  display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 8px 14px;
+  margin-top: 14px; padding: 10px 14px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  overflow-x: auto;
+}
+.config-band .band-item { gap: 3px; flex: 0 0 auto; }
+.config-band .band-item > label { white-space: nowrap; font-size: 0.68rem; }
+.config-band select { min-width: 0; padding: 6px 8px; font-size: 0.82rem; }
+.config-band .seg-btn { padding: 5px 9px; font-size: 0.8rem; }
+.config-band input[type="range"] { width: 90px; }
+.config-band .band-item--chk { flex-direction: row; align-items: center; }
+.config-band .band-item--chk .chk { white-space: nowrap; font-size: 0.82rem; }
+@media (max-width: 900px) { .config-band { flex-wrap: wrap; overflow-x: visible; } }
+@media (max-width: 760px) { .config-band { gap: 8px 14px; } }
+
+/* Botón «Avanzado»: desplegable flotante en el extremo derecho de la banda. */
+.advanced-flyout { position: relative; margin-left: auto; align-self: center; }
+.advanced-flyout > summary {
+  list-style: none; cursor: pointer; color: var(--muted); font-size: 0.82rem;
+  padding: 7px 14px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2);
+}
+.advanced-flyout > summary::-webkit-details-marker { display: none; }
+.advanced-flyout[open] > summary { color: var(--accent); border-color: var(--accent); }
+.advanced-flyout__body {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 5;
+  width: min(380px, 86vw); max-height: 70vh; overflow: auto;
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 14px 16px;
+}
 .primary-btn {
   background: var(--accent); color: #062019; border: 1px solid var(--accent); font-weight: 700;
   border-radius: 9px; padding: 8px 14px; cursor: pointer; align-self: flex-start;

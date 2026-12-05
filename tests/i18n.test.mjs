@@ -16,7 +16,7 @@ const normalize = (s) => s.replace(/\s+/g, " ").trim();
 // Textos que no se traducen: nombres propios, unidades y mensajes internos
 // (consola o errores que nunca llegan a la pantalla).
 const NEUTRAL = new Set([
-  "Theremin", "Web", "Hz", "— Hz", "Vol", "Do Re Mi", "C D E", "10 ms", "18 ms", "3,0 oct",
+  "Theremin", "Web", "Hz", "— Hz", "Vol", "Do Re Mi", "C D E", "Do", "C", "10 ms", "18 ms", "3,0 oct",
   "English", "Español", "Cambiar a español", "Switch to English",
   "AudioWorklet no disponible; usando osciladores nativos.", "No se pudo generar WAV:",
   "El rango de tono debe cumplir 0 < mínimo < máximo.", "MediaRecorder no soportado",

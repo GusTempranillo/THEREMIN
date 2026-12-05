@@ -43,6 +43,7 @@ export class UI {
       tonicSelect: document.getElementById("tonicSelect"),
       soundPresetSelect: document.getElementById("soundPresetSelect"),
       reverbRange: document.getElementById("reverbRange"),
+      reverbValue: document.getElementById("reverbValue"),
       performancePresetSelect: document.getElementById("performancePresetSelect"),
       pitchMinHz: document.getElementById("pitchMinHz"),
       pitchMaxHz: document.getElementById("pitchMaxHz"),
@@ -68,15 +69,9 @@ export class UI {
       recHead: document.getElementById("recHead"),
       recCloseBtn: document.getElementById("recCloseBtn"),
       calibrateBtn: document.getElementById("calibrateBtn"),
-      trainingChk: document.getElementById("trainingChk"),
       keyboardsChk: document.getElementById("keyboardsChk"),
       resetSettingsBtn: document.getElementById("resetSettingsBtn"),
-      cabinetChk: document.getElementById("cabinetChk"),
       cabinetIrInput: document.getElementById("cabinetIrInput"),
-      trainingPanel: document.getElementById("trainingPanel"),
-      trainingCents: document.getElementById("trainingCents"),
-      trainingStability: document.getElementById("trainingStability"),
-      trainingVibrato: document.getElementById("trainingVibrato"),
       calibrationDialog: document.getElementById("calibrationDialog"),
       calibrationInstruction: document.getElementById("calibrationInstruction"),
       calibrationProgress: document.getElementById("calibrationProgress"),
@@ -103,6 +98,8 @@ export class UI {
         pitchbar: document.getElementById(`pitchbar-${side}`),
         volbar: document.getElementById(`volbar-${side}`),
         vol: document.getElementById(`vol-${side}`),
+        tuningCents: document.getElementById(`tuning-cents-${side}`),
+        tuningDetail: document.getElementById(`tuning-detail-${side}`),
       };
     }
 
@@ -155,11 +152,12 @@ export class UI {
     this.el.sessionStatus.classList.toggle("error", isError);
   }
 
-  // Lo elegido en cada sección, visible en su cabecera aunque esté plegada.
+  // Lo elegido en cada sección (ya no hay cabeceras plegables, pero el resto
+  // del código sigue calculando y pasando estos resúmenes).
   setSummaries({ sound, notes, hands }) {
-    this.el.soundSummary.textContent = sound || "";
-    this.el.notesSummary.textContent = notes || "";
-    this.el.handsSummary.textContent = hands || "";
+    if (this.el.soundSummary) this.el.soundSummary.textContent = sound || "";
+    if (this.el.notesSummary) this.el.notesSummary.textContent = notes || "";
+    if (this.el.handsSummary) this.el.handsSummary.textContent = hands || "";
   }
 
   setPerformancePanel(presetKey, preset) {
@@ -195,18 +193,6 @@ export class UI {
       option.selected = camera.deviceId === selectedId;
       this.el.cameraSelect.appendChild(option);
     });
-  }
-
-  setTraining({ enabled, cents = 0, stabilityCents = null, vibratoHz = null }) {
-    this.el.trainingPanel.classList.toggle("hidden", !enabled);
-    if (!enabled) return;
-    this.el.trainingCents.textContent = `${cents >= 0 ? "+" : ""}${cents.toFixed(0)} ¢`;
-    this.el.trainingStability.textContent = stabilityCents == null
-      ? t("estabilidad —")
-      : t("estabilidad ±{n} ¢", { n: num(stabilityCents, 1) });
-    this.el.trainingVibrato.textContent = vibratoHz == null
-      ? t("vibrato —")
-      : t("vibrato {n} Hz", { n: num(vibratoHz, 1) });
   }
 
   setDiagnostics(fps, latencySeconds) {
@@ -421,6 +407,7 @@ export class UI {
       r.pitchbar.style.width = "0%";
       r.volbar.style.width = "0%";
       r.vol.textContent = "0%";
+      this._setTuning(r, null);
       return;
     }
     r.card.classList.add("active");
@@ -431,6 +418,30 @@ export class UI {
     r.pitchbar.style.width = `${(data.yNorm * 100).toFixed(1)}%`;
     r.volbar.style.width = `${(data.volume * 100).toFixed(1)}%`;
     r.vol.textContent = `${Math.round(data.volume * 100)}%`;
+    this._setTuning(r, data.volOnly ? null : data);
+  }
+
+  // Afinación por mano (cents, estabilidad, vibrato): siempre visible, sin
+  // interruptor. En Clásico la mano de volumen no toca nota, así que no se
+  // le pinta afinación (data === null para esa mano).
+  _setTuning(r, data) {
+    if (!r.tuningCents) return;
+    if (!data || data.cents == null) {
+      r.tuningCents.textContent = "";
+      if (r.tuningDetail) r.tuningDetail.textContent = "";
+      return;
+    }
+    const { cents, stabilityCents = null, vibratoHz = null } = data;
+    r.tuningCents.textContent = `${cents >= 0 ? "+" : ""}${cents.toFixed(0)} ¢`;
+    if (r.tuningDetail) {
+      const stability = stabilityCents == null
+        ? t("estabilidad —")
+        : t("estabilidad ±{n} ¢", { n: num(stabilityCents, 1) });
+      const vibrato = vibratoHz == null
+        ? t("vibrato —")
+        : t("vibrato {n} Hz", { n: num(vibratoHz, 1) });
+      r.tuningDetail.textContent = `${stability} · ${vibrato}`;
+    }
   }
 
   // --- Grabación -------------------------------------------------------------

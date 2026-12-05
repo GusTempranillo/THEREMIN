@@ -24,8 +24,15 @@ import {
   DEFAULT_PERFORMANCE_PRESET,
   DEFAULT_SOUND_PRESET,
   PERFORMANCE_PRESETS,
+  PITCH_RANGE,
   SOUND_PRESETS,
 } from "./config.js";
+
+// Límite del control «Octavas» (banda de configuración): el mismo número de
+// octavas para las dos manos del Dúo y para Clásico. No es un techo en Hz
+// compartido (eso haría que la mano derecha, más aguda de partida, se quedara
+// corta antes que la izquierda): es un límite de octavas, igual para ambas.
+const MAX_OCTAVES = 5.3;
 
 // Reverb, escala, perfil de ejecución y cabinet siempre arrancan en su valor
 // por defecto. La calibración de las manos sí se conserva.
@@ -98,7 +105,7 @@ const panelLayout = new PanelLayout({
   stage: document.querySelector(".stage"),
   panels: document.getElementById("panels"),
   footer: document.querySelector(".app-footer"),
-  extras: [document.getElementById("trainingPanel")],
+  extras: [document.getElementById("configBand")],
 });
 panelLayout.attach();
 // El lienzo de las guías sigue el tamaño de la imagen cuando cambia la distribución.
@@ -111,7 +118,7 @@ let recorder = null;
 let latestHands = { left: null, right: null };
 let controlsWired = false;
 let calibrationStep = -1;
-let pitchHistory = [];
+const pitchHistory = { left: [], right: [] };
 const HAND_DROPOUT_GRACE_SECONDS = 0.11;
 const TRACKING_WATCHDOG_TIMEOUT_MS = 260;
 const missingSince = { left: null, right: null };
@@ -184,7 +191,6 @@ onLanguageChange((lang) => {
 ui.el.soundPresetSelect.value = state.soundPreset;
 ui.el.scaleSelect.value = state.scale;
 ui.el.tonicSelect.value = String(state.tonicPc);
-ui.el.trainingChk.checked = Boolean(persistedSettings.trainingEnabled);
 // Teclados en los laterales: a la vista salvo que se hayan quitado (se guarda
 // aparte de los ajustes de sonido).
 const KEYBOARDS_KEY = "theremin-web:keyboards:v1";
@@ -192,12 +198,10 @@ try { ui.el.keyboardsChk.checked = localStorage.getItem(KEYBOARDS_KEY) !== "off"
 ui.el.keyboardsChk.addEventListener("change", () => {
   try { localStorage.setItem(KEYBOARDS_KEY, ui.el.keyboardsChk.checked ? "on" : "off"); } catch (_) { /* sin almacenamiento */ }
 });
-ui.el.cabinetChk.checked = Boolean(persistedSettings.cabinetEnabled);
-ui.el.reverbRange.value = String(Math.round(persistedSettings.reverb * 10));
+setReverbDisplay(Math.round(persistedSettings.reverb * 10));
 ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((button) => {
   button.classList.toggle("active", button.dataset.mode === state.mode);
 });
-ui.setTraining({ enabled: Boolean(persistedSettings.trainingEnabled) });
 for (const [id, value] of [
   ["pitchMinHz", persistedSettings.pitch.minHz],
   ["pitchMaxHz", persistedSettings.pitch.maxHz],
@@ -205,6 +209,7 @@ for (const [id, value] of [
   ["volumeResponseRange", persistedSettings.pitch.volumeResponseMs],
 ]) ui.el[id].value = String(value);
 applyPerformanceConfig(false);
+applyDuoOctaves(Number(ui.el.octaveSpanRange.value));
 updateContextualUi();
 
 let lastFrameT = null;
@@ -253,7 +258,7 @@ async function onStart() {
     state.soundPreset = ui.el.soundPresetSelect.value;
     engine.setReverbAmount(persistedSettings.reverb ?? preset.reverb);
     engine.setCabinetEnabled(Boolean(persistedSettings.cabinetEnabled), true);
-    ui.el.reverbRange.value = String(Math.round((persistedSettings.reverb ?? preset.reverb) * 10));
+    setReverbDisplay(Math.round((persistedSettings.reverb ?? preset.reverb) * 10));
 
     // Grabación (solo audio) desde la mezcla maestra.
     recorder = new AudioRecorder(engine.recordDestination.stream);
@@ -486,6 +491,7 @@ function processSide(side, hand, t, dt) {
     if (availability === "expired") {
       engine.silence(side);
       mappers[side].reset();
+      pitchHistory[side] = [];
       ui.updateReadout(side, { active: false });
     }
     return;
@@ -503,13 +509,13 @@ function processSide(side, hand, t, dt) {
   if (side === "right") lessonAmplitude = m.volume;
   else lessonLeft = { freq: performedFrequency, amplitude: m.volume };
 
+  // En Dúo cada mano toca su propia nota: cada una lleva su afinación.
+  const tuning = updateTraining(side, performedFrequency, t);
   ui.updateReadout(side, {
     active: true, frequency: performedFrequency, volume: m.volume, yNorm: m.yNorm,
+    ...tuning,
   });
-  if (side === "right") {
-    updateTraining(performedFrequency, t);
-    recordGestureFrame(performedFrequency, m.volume, t);
-  }
+  if (side === "right") recordGestureFrame(performedFrequency, m.volume, t);
 }
 
 // Modo Clásico: mano derecha = tono (rango amplio); mano izquierda = volumen
@@ -543,6 +549,8 @@ function processClassic(hands, t, dt) {
     ui.updateReadout("left", { active: false });
     lastClassicVolume = 0;
   }
+  // La mano izquierda solo controla volumen en Clásico: no tiene afinación.
+  pitchHistory.left = [];
 
   if (rightAvailability === "present") {
     const m = mappers.classic.process(right, t);
@@ -561,15 +569,17 @@ function processClassic(hands, t, dt) {
     const amplitude = hasVolumeHand ? volume : (rcaPerformance ? 0 : m.volume);
     voice.setAmplitude(amplitude);
     lessonAmplitude = amplitude;
+    const tuning = updateTraining("right", performedFrequency, t);
     ui.updateReadout("right", {
       active: true, frequency: performedFrequency,
       volume: amplitude, yNorm: m.yNorm,
+      ...tuning,
     });
-    updateTraining(performedFrequency, t);
     recordGestureFrame(performedFrequency, amplitude, t);
   } else if (rightAvailability === "expired") {
     engine.silence("right");
     mappers.classic.reset();
+    pitchHistory.right = [];
     ui.updateReadout("right", { active: false });
   } else {
     // Aunque el tono se mantenga durante un dropout breve, la antena de
@@ -727,18 +737,25 @@ function wireControls() {
       updateContextualUi();
     });
   });
+  // RCA y Rockmore son voces de theremin clásico (modo Clásico); Ciencia
+  // ficción y Órbita prismática lucen mejor con una voz por mano (modo Dúo).
+  const SOUND_PRESET_MODE = { rca: "classic", rockmore: "classic", scifi: "duo", experimental: "duo" };
   ui.el.soundPresetSelect.addEventListener("change", (e) => {
     state.soundPreset = e.target.value;
     const preset = engine.setSoundPreset(state.soundPreset);
-    ui.el.cabinetChk.checked = Boolean(preset.cabinet);
     persistedSettings.cabinetEnabled = Boolean(preset.cabinet);
     engine.setCabinetEnabled(persistedSettings.cabinetEnabled);
-    ui.el.reverbRange.value = String(Math.round(preset.reverb * 10));
+    setReverbDisplay(Math.round(preset.reverb * 10));
+    const targetMode = SOUND_PRESET_MODE[state.soundPreset];
+    if (targetMode && targetMode !== state.mode) {
+      ui.el.modeToggle.querySelector(`[data-mode="${targetMode}"]`)?.click();
+    }
     persistCurrentSettings();
     updateContextualUi();
   });
   ui.el.reverbRange.addEventListener("input", (e) => {
     engine.setReverbAmount(Number(e.target.value) / 10);
+    if (ui.el.reverbValue) ui.el.reverbValue.textContent = `(${e.target.value})`;
     persistCurrentSettings();
     updateContextualUi();
   });
@@ -765,7 +782,7 @@ function wireControls() {
   const applyOctaveSpan = (octaves) => {
     const minHz = Number(ui.el.pitchMinHz.value);
     if (!Number.isFinite(minHz) || minHz <= 0) return;
-    const boundedOctaves = Math.min(7, Math.max(1, octaves));
+    const boundedOctaves = Math.min(MAX_OCTAVES, Math.max(1, octaves));
     const maxHz = Math.min(5000, minHz * Math.pow(2, boundedOctaves));
     ui.el.pitchMaxHz.value = maxHz.toFixed(2);
     syncOctaveControlFromFrequencies();
@@ -774,12 +791,14 @@ function wireControls() {
   ui.el.pitchMinHz.addEventListener("input", applyFrequencyEdit);
   ui.el.pitchMaxHz.addEventListener("input", applyFrequencyEdit);
   ui.el.octaveSpanRange.addEventListener("input", () => {
-    applyOctaveSpan(Number(ui.el.octaveSpanRange.value));
+    const octaves = Number(ui.el.octaveSpanRange.value);
+    applyOctaveSpan(octaves);
+    applyDuoOctaves(octaves);
   });
-  ui.el.octaveDownBtn.addEventListener("click", () => {
+  ui.el.octaveDownBtn?.addEventListener("click", () => {
     applyOctaveSpan(Number(ui.el.octaveSpanRange.value) - 0.5);
   });
-  ui.el.octaveUpBtn.addEventListener("click", () => {
+  ui.el.octaveUpBtn?.addEventListener("click", () => {
     applyOctaveSpan(Number(ui.el.octaveSpanRange.value) + 0.5);
   });
   ui.el.pitchGlideRange.addEventListener("input", applyCustomPerformance);
@@ -791,30 +810,18 @@ function wireControls() {
     calibrationStep = -1;
     ui.el.calibrationDialog.close();
   });
-  ui.el.trainingChk.addEventListener("change", () => {
-    persistedSettings.trainingEnabled = ui.el.trainingChk.checked;
-    ui.setTraining({ enabled: persistedSettings.trainingEnabled });
-    persistCurrentSettings();
-  });
   ui.el.resetSettingsBtn.addEventListener("click", () => {
     if (!window.confirm(tr("¿Volver a los ajustes iniciales? Se perderán el sonido, el rango y la calibración que tengas guardados."))) return;
     resetSettings();
     window.location.reload();
   });
   ui.el.recCloseBtn?.addEventListener("click", () => ui.el.recResult.classList.add("hidden"));
-  ui.el.cabinetChk.addEventListener("change", () => {
-    persistedSettings.cabinetEnabled = ui.el.cabinetChk.checked;
-    engine?.setCabinetEnabled(persistedSettings.cabinetEnabled);
-    persistCurrentSettings();
-    updateContextualUi();
-  });
   ui.el.cabinetIrInput.addEventListener("change", async () => {
     const file = ui.el.cabinetIrInput.files?.[0];
     if (!file || !engine) return;
     try {
       const info = await engine.loadCabinetImpulse(await file.arrayBuffer());
       ui.setPerformanceStatus(tr("IR cargada: {s} s · {n} canal(es)", { s: num(info.duration, 2), n: info.channels }));
-      ui.el.cabinetChk.checked = true;
       persistedSettings.cabinetEnabled = true;
       engine.setCabinetEnabled(true);
     } catch (error) {
@@ -827,6 +834,27 @@ function wireControls() {
 
   // Grabación.
   ui.el.recBtn.addEventListener("click", toggleRecording);
+}
+
+// Pone el valor del slider de reverb y su lectura numérica «(n)» junto a la
+// etiqueta, siempre sincronizados.
+function setReverbDisplay(value) {
+  ui.el.reverbRange.value = String(value);
+  if (ui.el.reverbValue) ui.el.reverbValue.textContent = `(${value})`;
+}
+
+// Octavas del Dúo: cada mano conserva su nota base (grave/aguda) y extiende
+// su registro hasta el número de octavas elegido en la banda (hasta MAX_OCTAVES).
+// El límite es el mismo número de octavas para las dos manos (no un techo
+// compartido en Hz), así que ambas llegan al mismo número de octavas aunque
+// la mano derecha suene más aguda que la izquierda en términos absolutos.
+function applyDuoOctaves(octaves) {
+  const bounded = Math.min(MAX_OCTAVES, Math.max(1, octaves));
+  for (const side of ["left", "right"]) {
+    const fBase = PITCH_RANGE[side].fBase;
+    const maxHz = fBase * Math.pow(2, bounded);
+    mappers[side].setPitchConfig({ minHz: fBase, maxHz });
+  }
 }
 
 function applyPerformanceConfig(showStatus = true) {
@@ -887,7 +915,9 @@ function syncOctaveControlFromFrequencies() {
     return;
   }
   const octaves = Math.log2(maxHz / minHz);
-  const sliderOctaves = Math.min(7, Math.max(1, Math.round(octaves * 2) / 2));
+  // El slider admite décimas (0.1): redondeamos a esa misma precisión para
+  // que su posición coincida con el número que se muestra junto a «Octavas».
+  const sliderOctaves = Math.min(MAX_OCTAVES, Math.max(1, Math.round(octaves * 10) / 10));
   ui.el.octaveSpanRange.value = String(sliderOctaves);
   ui.el.octaveSpanValue.textContent = `${num(octaves, 1)} oct`;
 }
@@ -902,9 +932,7 @@ function persistCurrentSettings() {
     scale: state.scale,
     tonicPc: state.tonicPc,
     reverb: Number(ui.el.reverbRange.value) / 10,
-    trainingEnabled: ui.el.trainingChk.checked,
     cameraDeviceId: ui.el.cameraSelect.value || persistedSettings.cameraDeviceId,
-    cabinetEnabled: ui.el.cabinetChk.checked,
     pitch: {
       ...persistedSettings.pitch,
       minHz: Number(ui.el.pitchMinHz.value),
@@ -925,7 +953,7 @@ function updateContextualUi() {
   const tonic = noteNames()[state.tonicPc] ?? "";
   const range = duo ? tr("registros fijos") : `${Number(ui.el.pitchMinHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMinHz.value)) : ""}–${Number(ui.el.pitchMaxHz.value) > 0 ? freqToNoteName(Number(ui.el.pitchMaxHz.value)) : ""}`;
   ui.setSummaries({
-    sound: `${soundOption?.textContent ?? ""} · ${tr("sala {n}", { n: ui.el.reverbRange.value })}${ui.el.cabinetChk.checked ? ` · ${tr("altavoz 1929")}` : ""}`,
+    sound: `${soundOption?.textContent ?? ""} · ${tr("sala {n}", { n: ui.el.reverbRange.value })}${persistedSettings.cabinetEnabled ? ` · ${tr("altavoz 1929")}` : ""}`,
     notes: `${scaleLabel} · ${tonic} · ${range}`,
     hands: tr(duo ? "Dúo · pellizco = volumen" : "Clásico · izquierda = volumen"),
   });
@@ -1041,30 +1069,28 @@ async function captureCalibrationStep() {
   ui.el.calibrationDialog.close();
 }
 
-function updateTraining(frequency, timestamp) {
-  const enabled = ui.el.trainingChk.checked;
-  if (!enabled || !Number.isFinite(frequency)) {
-    ui.setTraining({ enabled: false });
-    return;
+// Afinación por mano (cents, estabilidad, vibrato): siempre activa, se pinta
+// en la tarjeta lateral de cada mano (izquierda y derecha). Cada mano lleva su
+// propio historial de cents, porque en Dúo cada una toca su propia nota.
+function updateTraining(side, frequency, timestamp) {
+  if (!Number.isFinite(frequency) || frequency <= 0) {
+    pitchHistory[side] = [];
+    return null;
   }
   const midi = freqToMidi(frequency);
   const cents = (midi - Math.round(midi)) * 100;
-  pitchHistory.push({ t: timestamp, cents, frequency });
-  pitchHistory = pitchHistory.filter((point) => timestamp - point.t <= 1.2);
-  const mean = pitchHistory.reduce((sum, point) => sum + point.cents, 0) / pitchHistory.length;
-  const variance = pitchHistory.reduce((sum, point) => sum + (point.cents - mean) ** 2, 0) / pitchHistory.length;
+  const hist = pitchHistory[side];
+  hist.push({ t: timestamp, cents });
+  while (hist.length && timestamp - hist[0].t > 1.2) hist.shift();
+  const mean = hist.reduce((sum, point) => sum + point.cents, 0) / hist.length;
+  const variance = hist.reduce((sum, point) => sum + (point.cents - mean) ** 2, 0) / hist.length;
   let crossings = 0;
-  for (let i = 1; i < pitchHistory.length; i++) {
-    if ((pitchHistory[i - 1].cents - mean) * (pitchHistory[i].cents - mean) < 0) crossings++;
+  for (let i = 1; i < hist.length; i++) {
+    if ((hist[i - 1].cents - mean) * (hist[i].cents - mean) < 0) crossings++;
   }
-  const duration = pitchHistory.length > 1 ? timestamp - pitchHistory[0].t : 0;
+  const duration = hist.length > 1 ? timestamp - hist[0].t : 0;
   const vibratoHz = duration > 0.5 && crossings >= 3 ? crossings / (2 * duration) : null;
-  ui.setTraining({
-    enabled: true,
-    cents,
-    stabilityCents: Math.sqrt(variance),
-    vibratoHz,
-  });
+  return { cents, stabilityCents: Math.sqrt(variance), vibratoHz };
 }
 
 // Grabación de gestos del antiguo «Laboratorio creativo»: ya no hay botón que
