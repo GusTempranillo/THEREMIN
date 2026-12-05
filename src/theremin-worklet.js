@@ -1,4 +1,6 @@
 // AudioWorklet: fuente aditiva monofónica, band-limited y determinista.
+import { sampleRockmore } from "./rockmoreSpectrum.js";
+
 const SILENT_TIMBRE_AMPLITUDE = 0.003;
 
 class ThereminSourceProcessor extends AudioWorkletProcessor {
@@ -48,16 +50,12 @@ class ThereminSourceProcessor extends AudioWorkletProcessor {
   }
 
   _sample(profile, phase, frequency, amplitude) {
-    const octave = Math.max(0, Math.log2(frequency / 65.41));
-    if (profile === "rca" || profile === "rockmore") {
-      const base = profile === "rockmore" ? 0.82 : 1;
-      const richness = Math.max(0.04, base * (1 - octave / 5.4)) * (0.72 + amplitude * 0.28);
-      const duty = profile === "rockmore" ? 0.36 : 0.29 + Math.min(0.18, octave * 0.035);
-      // En tiempo real, 14–16 parciales conservan el color vocal útil de la
-      // voz histórica. Más parciales apenas se oyen tras el filtro de salida,
-      // pero sí pueden agotar el presupuesto del hilo de audio en equipos
-      // modestos y producir una pulsación grave por underrun.
-      return this._pulse(phase, frequency, duty, richness, profile === "rockmore" ? 14 : 16);
+    if (profile === "rockmore") return sampleRockmore(phase, frequency, sampleRate);
+    if (profile === "rca") {
+      const octave = Math.max(0, Math.log2(frequency / 65.41));
+      const richness = Math.max(0.04, 1 - octave / 5.4) * (0.72 + amplitude * 0.28);
+      const duty = 0.29 + Math.min(0.18, octave * 0.035);
+      return this._pulse(phase, frequency, duty, richness, 16);
     }
     if (profile === "scifi") return this._pulse(phase, frequency, 0.31, 0.92, 20);
     if (profile === "experimental") {
@@ -75,6 +73,7 @@ class ThereminSourceProcessor extends AudioWorkletProcessor {
 
   process(_inputs, outputs, parameters) {
     const output = outputs[0][0];
+    const rockmoreOutput = outputs[1][0];
     const frequencyValues = parameters.frequency;
     const detuneValues = parameters.detune;
     const amplitude = parameters.timbreAmplitude[0];
@@ -82,6 +81,7 @@ class ThereminSourceProcessor extends AudioWorkletProcessor {
     // seguir calculando cientos de miles de senos por segundo sin aportar señal.
     if (!Number.isFinite(amplitude) || amplitude <= SILENT_TIMBRE_AMPLITUDE) {
       output.fill(0);
+      rockmoreOutput.fill(0);
       return true;
     }
     for (let i = 0; i < output.length; i++) {
@@ -97,7 +97,14 @@ class ThereminSourceProcessor extends AudioWorkletProcessor {
       const previous = this.fade < 1
         ? this._sample(this.previousProfile, this.phase, frequency, amplitude)
         : current;
-      const profileSample = previous * (1 - this.fade) + current * this.fade;
+      // Rockmore sale por una segunda ruta para conservar el espectro de la muestra A.
+      const currentRockmore = this.profile === "rockmore";
+      const previousRockmore = this.previousProfile === "rockmore";
+      const previousWeight = 1 - this.fade;
+      const profileSample = (previousRockmore ? 0 : previous * previousWeight)
+        + (currentRockmore ? 0 : current * this.fade);
+      rockmoreOutput[i] = ((previousRockmore ? previous * previousWeight : 0)
+        + (currentRockmore ? current * this.fade : 0)) * (1 - this.creativeMorph);
       const experimental = this.creativeMorph > 0
         ? this._sample("experimental", this.phase, frequency, amplitude)
         : profileSample;

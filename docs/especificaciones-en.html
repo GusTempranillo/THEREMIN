@@ -190,10 +190,10 @@
 
       <section class="doc-section" id="mapeo" data-search-item>
         <h2>Gesture mapping and filters</h2>
-        <h3>Vertical pitch</h3>
-        <p>The palm's Y centre is filtered, inverted —because Y=0 is at the top—, normalised to the calibrated zone and converted to frequency:</p>
-        <div class="callout"><strong>Formula</strong><p><code>p = clamp((1 − yFiltered − inputLow) / (inputHigh − inputLow), 0, 1)</code><br /><code>f = fMin × (fMax / fMin)<sup>p</sup></code></p></div>
-        <p>The exponent makes an equal visual distance represent an equal interval in octaves/cents. X does not enter the formula; it only helps with identity and drawing.</p>
+        <h3>Pitch axis by mode</h3>
+        <p>The app filters the palm position on Y in Duo and on X in Classic. It inverts both axes so higher notes are at the top in Duo and to the right of the mirrored image in Classic. The app then normalises the position to the input range:</p>
+        <div class="callout"><strong>Formula</strong><p><code>p = clamp((1 − filteredPosition − inputLow) / (inputHigh − inputLow), 0, 1)</code><br /><code>f = fMin × (fMax / fMin)<sup>p</sup></code></p></div>
+        <p>The exponent makes an equal visual distance represent an equal interval in octaves/cents. Classic uses the rightmost 75% of the visible width by default, with the keyboard aligned at the top. Calibration can narrow the range within this area.</p>
         <h3>One Euro filter</h3>
         <div class="table-wrap">
           <table>
@@ -294,7 +294,7 @@
 
       <section class="doc-section" id="sintesis" data-search-item>
         <h2>Voice synthesis and timbre modelling</h2>
-        <h3>Common voice graph</h3>
+        <h3>Filtered voice path</h3>
         <div class="signal-chain" role="img" aria-label="Synthesis graph of one voice">
           <div class="signal-node"><strong>Source</strong><small>Worklet or PeriodicWave</small></div>
           <div class="signal-node"><strong>Mix 0.58</strong><small>headroom</small></div>
@@ -308,9 +308,9 @@
         <ul>
           <li><code>frequency</code>: a-rate, 16–5000 Hz.</li>
           <li><code>detune</code>: a-rate, −100…+100 cents.</li>
-          <li><code>timbreAmplitude</code>: k-rate, 0…1; modulates richness in the historical profiles.</li>
-          <li>Monophonic, deterministic additive source. The historical profiles start from a rounded pulse with register-dependent duty/richness.</li>
-          <li>RCA/Rockmore use up to 24 harmonics; Sci‑Fi requests up to 32, always limited by the sample rate.</li>
+          <li><code>timbreAmplitude</code>: k-rate, 0…1; modulates harmonic richness in RCA.</li>
+          <li>RCA uses a rounded pulse whose shape and harmonic richness depend on the register.</li>
+          <li>RCA uses up to 16 harmonics, Science fiction up to 20 and Rockmore up to 8, limited by the sample rate.</li>
           <li>Profile changes use a 50 ms linear crossfade with shared continuous phase.</li>
           <li>Experimental sums the fundamental, partials 2/3/4/7/11, a 1.5× fifth and a 2.006× octave.</li>
         </ul>
@@ -319,13 +319,13 @@
         <ul>
           <li>Seven historical waveforms anchored at C1…C7, 32 harmonics, with decreasing richness and increasing duty.</li>
           <li>Equal-power crossfade between the two neighbouring anchors in log2(frequency).</li>
+          <li>Rockmore uses four waveforms anchored from A3 to A6 and interpolates linearly across octaves.</li>
           <li>A Sci‑Fi PeriodicWave of up to 40 harmonics and an experimental bank of three oscillators.</li>
           <li>Both paths share filters, saturation, VCA, cabinet and effects, but they are <strong>not bit-identical</strong>.</li>
         </ul>
         <h3>Saturation, formants and filter</h3>
-        <p>The WaveShaper table has 4096 points, positive/negative drives of 1.55/1.22 and a negative level of 0.91, with 4× oversampling. Rockmore boosts 720 Hz +2.5 dB and 1450 Hz +1.7 dB; RCA +1.8/+1.1 dB. The output filter closes as pitch rises:</p>
+        <p>The WaveShaper table has 4096 points, positive/negative drives of 1.55/1.22 and a negative level of 0.91, with 2× oversampling. RCA boosts 720 Hz by 1.8 dB and 1450 Hz by 1.1 dB. Rockmore uses the harmonics estimated for sample A and goes straight to the volume control, bypassing this stage of saturation and filtering. The output filter on the standard path closes as pitch rises:</p>
         <ul>
-          <li>Rockmore: <code>max(2450, 5100 − 690 × octaves above C2)</code> Hz.</li>
           <li>RCA: <code>max(2700, 5600 − 650 × octaves above C2)</code> Hz.</li>
           <li>Sci‑Fi: 9200 Hz. Experimental: 7200 Hz.</li>
         </ul>
@@ -341,7 +341,7 @@
             <thead><tr><th scope="col">Preset</th><th scope="col">Profile</th><th scope="col">Cabinet</th><th scope="col">Vibrato</th><th scope="col">Glide</th><th scope="col">Reverb</th><th scope="col">Echo</th></tr></thead>
             <tbody>
               <tr><td>RCA/Rockmore</td><td>rca</td><td>No</td><td>No</td><td>12 ms</td><td>4 %</td><td>0</td></tr>
-              <tr><td>Rockmore concert</td><td>rockmore</td><td>Yes</td><td>No</td><td>10 ms</td><td>12 %</td><td>0</td></tr>
+              <tr><td>Concert Rockmore</td><td>rockmore</td><td>No</td><td>No</td><td>10 ms</td><td>0 %</td><td>0</td></tr>
               <tr><td>RCA + Cabinet 1929</td><td>rca</td><td>Yes</td><td>No</td><td>12 ms</td><td>10 %</td><td>0</td></tr>
               <tr><td>Science fiction</td><td>scifi</td><td>No</td><td>5.8 Hz · 34 ¢</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
               <tr><td>Prismatic orbit</td><td>experimental</td><td>No</td><td>No</td><td>36 ms</td><td>30 %</td><td>13 %</td></tr>
@@ -424,9 +424,9 @@
       <section class="doc-section" id="configuracion" data-search-item>
         <h2>Settings, calibration and persistence</h2>
         <h3>Factory state</h3>
-        <p>Classic mode · Rockmore · Free · C · Full concert C1–C7 · reverb 0.12 · Cabinet on · pitch smoothness 10 ms · volume 18 ms.</p>
+        <p>Duo mode · Science fiction · Free · C · 5.3 octaves per hand · reverb 5/10 · period speaker off.</p>
         <h3>Persistence</h3>
-        <p>Settings are stored in <code>localStorage</code> under <code>theremin-web:settings:v5</code>. There is a migration from v4: it keeps safe data, discards horizontal calibration and validates the range.</p>
+        <p>Settings are stored in <code>localStorage</code> under <code>theremin-web:settings:v6</code>. Migration from v5 keeps the vertical volume calibration and resets the pitch calibration for the new horizontal axis. Preferences from v4 can also be migrated.</p>
         <div class="table-wrap">
           <table>
             <caption>What is kept on reload</caption>
@@ -544,7 +544,7 @@
               <tr><td><code>src/config.js</code></td><td>Versions, filters, ranges, presets, scales and the 440 Hz reference.</td></tr>
               <tr><td><code>src/handTracking.js</code></td><td>MediaPipe, camera, landmarks, association and FPS.</td></tr>
               <tr><td><code>src/oneEuro.js</code></td><td>Adaptive filter for position, aperture and velocity.</td></tr>
-              <tr><td><code>src/mapping.js</code></td><td>Vertical normalisation, logarithmic equation and pinch.</td></tr>
+              <tr><td><code>src/mapping.js</code></td><td>Horizontal or vertical normalisation, logarithmic equation and pinch.</td></tr>
               <tr><td><code>src/scale.js</code></td><td>Equal temperament, Latin or English note names, and dynamic pull.</td></tr>
               <tr><td><code>src/keyboard.js</code></td><td>Side keyboards: keys at the height of each note, with each hand’s range and calibration (drawing only).</td></tr>
               <tr><td><code>src/i18n.js</code>, <code>src/i18n-en.js</code></td><td>Interface language (Spanish or English) and the English dictionary.</td></tr>
@@ -552,7 +552,7 @@
               <tr><td><code>src/theremin-worklet.js</code></td><td>a-rate additive source, profiles and gradual anti-aliasing.</td></tr>
               <tr><td><code>src/thereminVoice.js</code></td><td>Fallback, filters, saturation, VCA and vibrato.</td></tr>
               <tr><td><code>src/audioEngine.js</code></td><td>Cabinet, convolver, echo, limiter and output.</td></tr>
-              <tr><td><code>src/settings.js</code></td><td>v5 schema, migration, validation and calibration.</td></tr>
+              <tr><td><code>src/settings.js</code></td><td>v6 schema, migration, validation and calibration.</td></tr>
               <tr><td><code>src/recorder.js</code></td><td>MediaRecorder, Blob and WAV encoder.</td></tr>
             </tbody>
           </table>

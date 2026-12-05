@@ -10,6 +10,7 @@ import { HandTracking } from "../src/handTracking.js";
 import { ScaleTuner } from "../src/scale.js";
 import {
   DEFAULT_SETTINGS,
+  loadSettings,
   migrateLegacySettings,
   normalizeCalibrated,
 } from "../src/settings.js";
@@ -29,20 +30,76 @@ function fakeHand(pitch, x = 0.5) {
   return { landmarks, palm: { x, y: raw } };
 }
 
+test("Classic pitch rises across the rightmost 75% and ignores height", () => {
+  const mapper = new HandMapper("classic");
+  mapper.setPitchConfig({ minHz: 100, maxHz: 400 });
+  const frequency = (x, height) => {
+    mapper.reset();
+    return mapper.process(fakeHand(height, x), 1).frequency;
+  };
+  assert.equal(frequency(0.9, 0.5), 100);
+  assert.equal(frequency(0.75, 0.5), 100);
+  assert.equal(frequency(0.375, 0.15), 200);
+  assert.equal(frequency(0.375, 0.85), 200);
+  assert.equal(frequency(0, 0.5), 400);
+});
+
+test("Classic can acquire the pitch hand in the inner part of its field", () => {
+  const tracker = new HandTracking(null);
+  const detected = fakeHand(0.5, 0.65);
+  tracker.setRoleBoundary(0.75);
+  const classic = {};
+  tracker._assignTrackedHands([detected], classic);
+  assert.equal(classic.right, detected);
+  tracker.setRoleBoundary(0.5);
+  const duo = {};
+  tracker._assignTrackedHands([detected], duo);
+  assert.equal(duo.left, detected);
+});
+
+test("v5 migration preserves mode and vertical volume calibration", (t) => {
+  const values = new Map([["theremin-web:settings:v5", JSON.stringify({
+    mode: "classic",
+    soundPreset: "rca",
+    pitch: { inputLow: 0.1, inputHigh: 0.9 },
+    volumeCalibration: { silent: 0.2, loud: 0.85 },
+  })]]);
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => values.get(key),
+      setItem: (key, value) => values.set(key, value),
+      removeItem: (key) => values.delete(key),
+    },
+  });
+  t.after(() => {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  });
+  const saved = loadSettings();
+  assert.equal(saved.mode, "classic");
+  assert.equal(saved.soundPreset, "rca");
+  assert.deepEqual(saved.volumeCalibration, { silent: 0.2, loud: 0.85 });
+  assert.equal(saved.pitch.inputLow, 0.25);
+  assert.equal(saved.pitch.inputHigh, 1);
+  assert.ok(values.has("theremin-web:settings:v6"));
+});
+
 test("historical performance ranges map their calibrated endpoints", () => {
   for (const key of ["concertFull", "rca1929", "rockmore", "comfortable"]) {
     const preset = PERFORMANCE_PRESETS[key];
     const mapper = new HandMapper("classic");
-    mapper.setPitchConfig({ ...preset, inputLow: 0.15, inputHigh: 0.85 });
-    const low = mapper.process(fakeHand(0.15), 1).frequency;
+    mapper.setPitchConfig({ ...preset, inputLow: 0.3, inputHigh: 0.85 });
+    const low = mapper.process(fakeHand(0.5, 0.7), 1).frequency;
     mapper.reset();
-    const high = mapper.process(fakeHand(0.85), 2).frequency;
+    const high = mapper.process(fakeHand(0.5, 0.15), 2).frequency;
     assert.ok(Math.abs(low - preset.minHz) < 0.03, `${key} low endpoint`);
     assert.ok(Math.abs(high - preset.maxHz) < 0.03, `${key} high endpoint`);
   }
 });
 
-test("factory defaults open as a duo sci-fi theremin with a 2.2-octave webcam range", () => {
+test("factory defaults open as a duo sci-fi theremin with a 5.3-octave webcam range", () => {
   assert.equal(DEFAULT_SOUND_PRESET, "scifi");
   assert.equal(DEFAULT_PERFORMANCE_PRESET, "comfortable");
   assert.equal(DEFAULT_SETTINGS.soundPreset, "scifi");
@@ -51,14 +108,14 @@ test("factory defaults open as a duo sci-fi theremin with a 2.2-octave webcam ra
   assert.equal(DEFAULT_SETTINGS.tonicPc, 0);
   assert.equal(DEFAULT_SETTINGS.cabinetEnabled, false);
   assert.equal(DEFAULT_SETTINGS.reverb, 0.5);
-  assert.ok(Math.abs(DEFAULT_SETTINGS.pitch.minHz - 130.81) < 1e-8);
-  assert.ok(Math.abs(Math.log2(DEFAULT_SETTINGS.pitch.maxHz / DEFAULT_SETTINGS.pitch.minHz) - 2.2) < 0.01);
+  assert.equal(DEFAULT_SETTINGS.pitch.maxHz, 5000);
+  assert.ok(Math.abs(Math.log2(DEFAULT_SETTINGS.pitch.maxHz / DEFAULT_SETTINGS.pitch.minHz) - 5.3) < 0.0001);
   assert.equal("axis" in DEFAULT_SETTINGS.pitch, false);
 });
 
-test("pitch is always vertical and free scale is an exact identity", () => {
-  const mapperA = new HandMapper("classic");
-  const mapperB = new HandMapper("classic");
+test("Duo stays vertical and free scale is an exact identity", () => {
+  const mapperA = new HandMapper("right");
+  const mapperB = new HandMapper("right");
   mapperA.setPitchConfig({ minHz: 32.70319566, maxHz: 2093.004522 });
   mapperB.setPitchConfig({ minHz: 32.70319566, maxHz: 2093.004522 });
   const a = mapperA.process(fakeHand(0.5, 0.05), 1).frequency;
@@ -76,7 +133,7 @@ test("pitch is always vertical and free scale is an exact identity", () => {
   }
 });
 
-test("v4 migration rejects horizontal pitch calibration but preserves safe data", () => {
+test("v4 migration resets pitch calibration and preserves other compatible data", () => {
   const migrated = migrateLegacySettings({
     soundPreset: "scifi",
     mode: "duo",
@@ -89,7 +146,7 @@ test("v4 migration rejects horizontal pitch calibration but preserves safe data"
   assert.equal(migrated.mode, "duo");
   assert.equal(migrated.cameraDeviceId, "camera-2");
   assert.equal(migrated.trainingEnabled, true);
-  assert.equal(migrated.pitch.inputLow, 0);
+  assert.equal(migrated.pitch.inputLow, 0.25);
   assert.equal(migrated.pitch.inputHigh, 1);
   assert.deepEqual(migrated.volumeCalibration, { silent: 0.1, loud: 0.9 });
 
@@ -108,8 +165,8 @@ test("v4 migration rejects horizontal pitch calibration but preserves safe data"
   assert.equal(custom.performancePreset, "custom");
   assert.equal(custom.pitch.minHz, 55);
   assert.equal(custom.pitch.maxHz, 1760);
-  assert.equal(custom.pitch.inputLow, 0.2);
-  assert.equal(custom.pitch.inputHigh, 0.8);
+  assert.equal(custom.pitch.inputLow, 0.25);
+  assert.equal(custom.pitch.inputHigh, 1);
 });
 
 test("camera frames are bridged by continuous log-frequency automation", () => {

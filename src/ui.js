@@ -7,7 +7,8 @@
 
 import { freqToMidi, freqToNoteName, midiToFreq, noteNames } from "./scale.js";
 import { pianoKeys } from "./keyboard.js";
-import { frequencyToImageY, midiName } from "./lessons.js";
+import { CLASSIC_PITCH_START } from "./config.js";
+import { frequencyToImagePosition, midiName } from "./lessons.js";
 import { num, t, tx } from "./i18n.js";
 
 // Conexiones entre landmarks de la mano (esqueleto) para el overlay.
@@ -216,12 +217,12 @@ export class UI {
     ctx.setLineDash([8, 7]);
     ctx.lineWidth = 2;
     for (const [value, color] of [[pitchLow, "#7aa2ff"], [pitchHigh, "#ff8db4"]]) {
-      const y = (1 - value) * H;
-      ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      const x = (1 - value) * W;
+      ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
     }
     for (const [value, color] of [[volumeSilent, "#ff5a6a"], [volumeLoud, "#5ee6c5"]]) {
       const y = (1 - value) * H;
-      ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W * 0.34, y); ctx.stroke();
+      ctx.strokeStyle = color; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W * (1 - CLASSIC_PITCH_START), y); ctx.stroke();
     }
     ctx.restore();
   }
@@ -239,35 +240,45 @@ export class UI {
     const labelX = left ? x0 + 8 : x1 - 8, labelAlign = left ? "right" : "left";
     const color = left ? "#8fb3ff" : "#5ee6c5";
     const inTune = target.status === "in";
-    let targetY = null;
+    const horizontal = geom.axis === "x";
+    const point = (across, along) => horizontal ? [along, across] : [across, along];
+    let targetPosition = null;
     ctx.save();
     for (const [midi, current] of [[target.next, false], [target.midi, true]]) {
       if (!Number.isFinite(midi)) continue;
-      const pos = frequencyToImageY(midiToFreq(midi), geom);
+      const pos = frequencyToImagePosition(midiToFreq(midi), geom);
       if (pos == null || pos < 0 || pos > 1) continue;
-      if (current) targetY = pos * H;
+      const along = pos * (horizontal ? W : H);
+      if (current) targetPosition = along;
       ctx.globalAlpha = current ? 0.95 : 0.5;
       ctx.strokeStyle = current && inTune ? "#9dffe6" : color;
       ctx.lineWidth = current ? (inTune ? 6 : 4) : 2;
       ctx.setLineDash(current ? [] : [6, 6]);
-      ctx.beginPath(); ctx.moveTo(x0, pos * H); ctx.lineTo(x1, pos * H); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(...point(horizontal ? 50 : x0, along));
+      ctx.lineTo(...point(horizontal ? H : x1, along));
+      ctx.stroke();
       ctx.setLineDash([]);
-      if (current) this._text(`▶ ${midiName(target.midi)}`, labelX, pos * H - 9, labelAlign, color);
+      if (current) this._text(`▶ ${midiName(target.midi)}`, horizontal ? Math.max(28, along) : labelX,
+        horizontal ? 63 : along - 9, horizontal ? "center" : labelAlign, color);
     }
-    if (palm && targetY != null && target.status && target.status !== "demo") {
+    if (palm && targetPosition != null && target.status && target.status !== "demo") {
       const px = palm.x * W, py = palm.y * H;
       ctx.globalAlpha = 0.95;
       ctx.lineCap = "round";
-      const gap = targetY - py;
+      const across = horizontal ? py : px;
+      const origin = horizontal ? px : py;
+      const gap = targetPosition - origin;
       if (!inTune && Math.abs(gap) > 18) {
         const dir = Math.sign(gap);
-        const from = py + dir * 34, to = targetY - dir * 6;
+        const from = origin + dir * 34, to = targetPosition - dir * 6;
         if ((to - from) * dir > 8) {
           ctx.strokeStyle = "#ffd166";
           ctx.lineWidth = 5;
           ctx.beginPath();
-          ctx.moveTo(px, from); ctx.lineTo(px, to);
-          ctx.moveTo(px - 10, to - dir * 13); ctx.lineTo(px, to); ctx.lineTo(px + 10, to - dir * 13);
+          ctx.moveTo(...point(across, from)); ctx.lineTo(...point(across, to));
+          ctx.moveTo(...point(across - 10, to - dir * 13));
+          ctx.lineTo(...point(across, to)); ctx.lineTo(...point(across + 10, to - dir * 13));
           ctx.stroke();
         }
       }
@@ -286,10 +297,8 @@ export class UI {
     ctx.restore();
   }
 
-  // Teclado de piano en el borde exterior del lado de la mano (geom = rango y
-  // calibración de esa mano): blancas a lo ancho de la franja, negras encima
-  // (a la izquierda en pantalla), grave abajo y agudo arriba. Los Do llevan su
-  // nombre y la tecla que suena se ilumina. Solo dibujo.
+  // El teclado comparte el eje de tono: arriba en Clásico y en los laterales en Dúo.
+  // Los Do llevan su nombre y la tecla que suena se ilumina.
   drawKeyboard(geom, side = "right") {
     const { white, black } = pianoKeys(geom);
     if (!white.length) return;
@@ -301,7 +310,10 @@ export class UI {
     const stripMax = stripMin + depth;
     const freq = this.playing[side];
     const playing = freq > 0 ? Math.round(freqToMidi(freq)) : null;
-    const rect = (key, d, back) => [back ? stripMax - d : stripMin, key.from * H, d, Math.max(1, (key.to - key.from) * H)];
+    const horizontal = geom.axis === "x";
+    const rect = (key, d, back) => horizontal
+      ? [key.from * W, 0, (key.to - key.from) * W, d]
+      : [back ? stripMax - d : stripMin, key.from * H, d, Math.max(1, (key.to - key.from) * H)];
     ctx.save();
     ctx.globalAlpha = 0.9;
     for (const key of white) {
@@ -327,7 +339,9 @@ export class UI {
     for (const key of white) {
       if (!key.c) continue;
       ctx.save();
-      ctx.translate(front, ((key.from + key.to) / 2) * H);
+      const center = (key.from + key.to) / 2;
+      if (horizontal) ctx.translate(center * W, (depth + blackDepth) / 2);
+      else ctx.translate(front, center * H);
       ctx.scale(-1, 1);
       ctx.fillText(midiName(key.midi), 0, 0);
       ctx.restore();

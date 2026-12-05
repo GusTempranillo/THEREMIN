@@ -144,6 +144,8 @@ html, body {
   transform: scaleX(-1);
 }
 #video { object-fit: cover; }
+/* En Clásico, la imagen y el lienzo comparten todo el ancho del campo de tono. */
+.classic-mode #video { object-fit: fill; }
 
 /* --- Lecturas por mano ----------------------------------------------------- */
 .readouts { display: grid; gap: 14px; }

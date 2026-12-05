@@ -150,7 +150,7 @@ export class AudioEngine {
     let useWorklet = false;
     if (this.ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
       try {
-        await this.ctx.audioWorklet.addModule(new URL("./theremin-worklet.js", import.meta.url));
+        await this.ctx.audioWorklet.addModule(new URL("./theremin-worklet.js?v=2", import.meta.url));
         useWorklet = true;
       } catch (error) {
         console.warn("AudioWorklet no disponible; usando osciladores nativos.", error);

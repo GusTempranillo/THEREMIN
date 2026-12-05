@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  GuidedLesson, LESSONS, LESSON_RULES, coachMessage, frequencyToImageY, lessonAdvice, lessonBaseMidi,
+  GuidedLesson, LESSONS, LESSON_RULES, coachMessage, frequencyToImagePosition, lessonAdvice, lessonBaseMidi,
   midiName, pick, vibratoInfo,
 } from "../src/lessons.js";
 import { freqToMidi, midiToFreq } from "../src/scale.js";
@@ -85,13 +85,13 @@ test("messages say how to silence and to sound in each mode", () => {
 test("the target line is drawn where the hand plays that note", () => {
   const geom = { minFrequency: 261.63, maxFrequency: 1046.5, inputLow: 0.1, inputHigh: 0.9 };
   for (const freq of [261.63, 440, 1046.5]) {
-    const y = frequencyToImageY(freq, geom);
+    const y = frequencyToImagePosition(freq, geom);
     // Mapeo de mapping.js: pitchNorm = ((1 - y) - low) / (high - low).
     const pitchNorm = ((1 - y) - geom.inputLow) / (geom.inputHigh - geom.inputLow);
     const back = geom.minFrequency * (geom.maxFrequency / geom.minFrequency) ** pitchNorm;
     assert.ok(Math.abs(back - freq) < 1e-6);
   }
-  assert.equal(frequencyToImageY(100, geom), null, "fuera del rango no se dibuja");
+  assert.equal(frequencyToImagePosition(100, geom), null, "fuera del rango no se dibuja");
 });
 
 // --- Glissandi ---------------------------------------------------------------

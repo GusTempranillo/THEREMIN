@@ -6,7 +6,7 @@
 //   voice.setFrequency/setAmplitude → actualiza UI.
 // =============================================================================
 
-import { HandTracking } from "./handTracking.js";
+import { HandTracking } from "./handTracking.js?v=2";
 import { HandMapper } from "./mapping.js";
 import {
   SCALE_LABELS, ScaleTuner, freqToMidi, freqToNoteName, getNotation, midiToFreq, noteNames, setNotation,
@@ -19,8 +19,9 @@ import { LessonCoach } from "./coach.js";
 import { lessonBaseMidi, loadLessonProgress, saveLessonProgress } from "./lessons.js";
 // «tr» y no «t»: en este archivo «t» es el tiempo de cada fotograma.
 import { getLanguage, initLanguage, num, onLanguageChange, setLanguage, t as tr } from "./i18n.js";
-import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js";
+import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js?v=3";
 import {
+  CLASSIC_PITCH_START,
   DEFAULT_PERFORMANCE_PRESET,
   DEFAULT_SOUND_PRESET,
   PERFORMANCE_PRESETS,
@@ -78,7 +79,7 @@ const SCALE_HINTS = {
 };
 const MODE_HINTS = {
   duo: "Dúo: cada mano es una voz (izquierda grave, derecha aguda). Separa el pulgar y el índice para que suene; júntalos para callar.",
-  classic: "Clásico: la derecha da la nota y la izquierda el volumen (arriba suena, abajo calla), como un theremin de verdad.",
+  classic: "Clásico: mueve la derecha en horizontal en el 75 % derecho de la imagen. Más a la derecha, más agudo. La izquierda regula el volumen en vertical.",
 };
 // Notación de las notas (Do Re Mi o C D E), guardada aparte de los ajustes de sonido.
 const NOTATION_KEY = "theremin-web:notation:v1";
@@ -240,6 +241,7 @@ async function onStart() {
     ui.setStartStatus("Pidiendo cámara…");
     ui.setSessionStatus("Solicitando cámara…");
     tracking = new HandTracking(ui.video);
+    tracking.setRoleBoundary(state.mode === "classic" ? 1 - CLASSIC_PITCH_START : 0.5);
     await tracking.startCamera(persistedSettings.cameraDeviceId);
 
     ui.setStartStatus("Cargando modelo de manos…");
@@ -413,7 +415,7 @@ function onHands(hands, frameInfo = {}) {
   // pueda introducir jitter en un dispositivo lento.
   ui.resizeCanvas();
   ui.clearOverlay();
-  // Teclados de piano en los laterales: con el rango y la calibración de cada
+  // Teclados de piano: con el rango y la calibración de cada
   // mano que da notas (en Clásico, solo la derecha). Solo dibujo.
   if (ui.el.keyboardsChk?.checked) {
     if (state.mode === "duo") {
@@ -596,7 +598,7 @@ function lessonGeometry() {
   return mapperGeometry(state.mode === "duo" ? mappers.right : mappers.classic);
 }
 function mapperGeometry(m) {
-  return { minFrequency: m.minFrequency, maxFrequency: m.maxFrequency, inputLow: m.inputLow, inputHigh: m.inputHigh };
+  return { minFrequency: m.minFrequency, maxFrequency: m.maxFrequency, inputLow: m.inputLow, inputHigh: m.inputHigh, axis: m.pitchAxis };
 }
 
 // «Escuchar»: la voz derecha toca la demostración sola (las manos no suenan
@@ -702,22 +704,49 @@ function wireControls() {
     persistedSettings.cameraDeviceId = event.target.value;
     persistCurrentSettings();
   });
-  // Modo Dúo/Clásico.
-  ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      ui.el.modeToggle.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.mode = btn.dataset.mode;
-      updateContextualUi();
-      applyPerformanceConfig(false);
-      // Silencia todo al cambiar de modo para evitar voces colgadas.
-      engine.silence("left");
-      engine.silence("right");
-      Object.values(mappers).forEach((m) => m.reset());
-      Object.values(tuners).forEach((tn) => tn.reset());
-      resetHandContinuity();
+  const presetModes = { rca: "classic", rockmore: "classic", scifi: "duo", experimental: "duo" };
+  const defaultPresetByMode = { classic: "rca", duo: DEFAULT_SOUND_PRESET };
+  const modeButtons = ui.el.modeToggle.querySelectorAll(".seg-btn");
+
+  const applyMode = (mode) => {
+    state.mode = mode;
+    tracking?.setRoleBoundary(mode === "classic" ? 1 - CLASSIC_PITCH_START : 0.5);
+    modeButtons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.mode === mode);
+    });
+    applyPerformanceConfig(false);
+    // Silencia todo al cambiar de modo para evitar voces colgadas.
+    engine.silence("left");
+    engine.silence("right");
+    Object.values(mappers).forEach((mapper) => mapper.reset());
+    Object.values(tuners).forEach((tuner) => tuner.reset());
+    resetHandContinuity();
+  };
+
+  const applySoundPreset = (key) => {
+    state.soundPreset = key;
+    ui.el.soundPresetSelect.value = key;
+    const preset = engine.setSoundPreset(key);
+    persistedSettings.cabinetEnabled = Boolean(preset.cabinet);
+    engine.setCabinetEnabled(persistedSettings.cabinetEnabled);
+    setReverbDisplay(Math.round(preset.reverb * 10));
+  };
+
+  modeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.mode;
+      if (presetModes[state.soundPreset] !== mode) {
+        applySoundPreset(defaultPresetByMode[mode]);
+      }
+      applyMode(mode);
       persistCurrentSettings();
     });
+  });
+  ui.el.soundPresetSelect.addEventListener("change", (event) => {
+    applySoundPreset(event.target.value);
+    const mode = presetModes[state.soundPreset];
+    if (mode && mode !== state.mode) applyMode(mode);
+    persistCurrentSettings();
   });
 
   ui.el.scaleSelect.addEventListener("change", (e) => {
@@ -736,22 +765,6 @@ function wireControls() {
       coach.refreshTexts();
       updateContextualUi();
     });
-  });
-  // RCA y Rockmore son voces de theremin clásico (modo Clásico); Ciencia
-  // ficción y Órbita prismática lucen mejor con una voz por mano (modo Dúo).
-  const SOUND_PRESET_MODE = { rca: "classic", rockmore: "classic", scifi: "duo", experimental: "duo" };
-  ui.el.soundPresetSelect.addEventListener("change", (e) => {
-    state.soundPreset = e.target.value;
-    const preset = engine.setSoundPreset(state.soundPreset);
-    persistedSettings.cabinetEnabled = Boolean(preset.cabinet);
-    engine.setCabinetEnabled(persistedSettings.cabinetEnabled);
-    setReverbDisplay(Math.round(preset.reverb * 10));
-    const targetMode = SOUND_PRESET_MODE[state.soundPreset];
-    if (targetMode && targetMode !== state.mode) {
-      ui.el.modeToggle.querySelector(`[data-mode="${targetMode}"]`)?.click();
-    }
-    persistCurrentSettings();
-    updateContextualUi();
   });
   ui.el.reverbRange.addEventListener("input", (e) => {
     engine.setReverbAmount(Number(e.target.value) / 10);
@@ -885,8 +898,8 @@ function applyPerformanceConfig(showStatus = true) {
     inputHigh: persistedSettings.pitch.inputHigh,
   });
   ui.setGuideConfig({
-    pitchLow: persistedSettings.pitch.inputLow,
-    pitchHigh: persistedSettings.pitch.inputHigh,
+    pitchLow: mappers.classic.inputLow,
+    pitchHigh: mappers.classic.inputHigh,
     volumeSilent: persistedSettings.volumeCalibration.silent,
     volumeLoud: persistedSettings.volumeCalibration.loud,
   });
@@ -899,7 +912,7 @@ function applyPerformanceConfig(showStatus = true) {
 
   if (showStatus) {
     const octaves = Math.log2(maxHz / minHz);
-    ui.setPerformanceStatus(tr("{min}–{max} · {n} octavas · campo vertical continuo", {
+    ui.setPerformanceStatus(tr("{min}–{max} · {n} octavas · campo horizontal continuo", {
       min: freqToNoteName(minHz), max: freqToNoteName(maxHz), n: num(octaves, 2),
     }));
   } else ui.setPerformanceStatus("");
@@ -948,6 +961,7 @@ function persistCurrentSettings() {
 // Dúo, en gris lo que solo se aplica en Clásico. Solo toca la página.
 function updateContextualUi() {
   const duo = state.mode !== "classic";
+  ui.el.app.classList.toggle("classic-mode", !duo);
   const soundOption = ui.el.soundPresetSelect.options[ui.el.soundPresetSelect.selectedIndex];
   const scaleLabel = ui.el.scaleSelect.options[ui.el.scaleSelect.selectedIndex]?.textContent ?? "Libre";
   const tonic = noteNames()[state.tonicPc] ?? "";
@@ -981,8 +995,8 @@ function renderLanguageButtons() {
 }
 
 const CALIBRATION_STEPS = [
-  { hand: "right", key: "pitchLow", text: "Coloca la mano derecha en la posición de la nota más grave." },
-  { hand: "right", key: "pitchHigh", text: "Coloca la mano derecha en la posición de la nota más aguda." },
+  { hand: "right", key: "pitchLow", text: "Coloca la mano derecha en el extremo izquierdo de la zona de tono." },
+  { hand: "right", key: "pitchHigh", text: "Coloca la mano derecha en el extremo derecho de la zona de tono." },
   { hand: "left", key: "volumeSilent", text: "Coloca la mano izquierda en silencio, cerca de la antena de volumen." },
   { hand: "left", key: "volumeLoud", text: "Coloca la mano izquierda en la posición de volumen máximo." },
 ];
@@ -1019,14 +1033,17 @@ async function captureCalibrationStep() {
     && ui.el.calibrationDialog.open
   ) {
     const hand = latestHands[step.hand];
-    if (hand) samples.push(1 - hand.palm.y);
+    if (hand) {
+      const position = 1 - hand.palm[step.hand === "right" ? "x" : "y"];
+      if (step.hand === "left" || position >= CLASSIC_PITCH_START) samples.push(position);
+    }
     await new Promise((resolve) => requestAnimationFrame(resolve));
   }
   calibrationCaptureBusy = false;
   ui.el.calibrationCaptureBtn.disabled = false;
   if (calibrationStep !== stepIndex || !ui.el.calibrationDialog.open) return;
   if (samples.length < 6) {
-    ui.el.calibrationProgress.textContent = tr(step.hand === "right" ? "No se detecta la mano derecha." : "No se detecta la mano izquierda.");
+    ui.el.calibrationProgress.textContent = tr(step.hand === "right" ? "Pon la mano derecha dentro de la zona de tono." : "No se detecta la mano izquierda.");
     return;
   }
   samples.sort((a, b) => a - b);
@@ -1041,11 +1058,11 @@ async function captureCalibrationStep() {
     Number(ui.el.pitchMaxHz.value) / Number(ui.el.pitchMinHz.value)
   );
   const minimumPitchSpan = Math.min(0.55, Math.max(0.22, octaves * 0.075));
-  if (Math.abs(calibrationValues.pitchHigh - calibrationValues.pitchLow) < minimumPitchSpan) {
+  if (calibrationValues.pitchHigh - calibrationValues.pitchLow < minimumPitchSpan) {
     calibrationStep = 0;
     calibrationValues = {};
     ui.el.calibrationInstruction.textContent = tr(CALIBRATION_STEPS[0].text);
-    ui.el.calibrationProgress.textContent = tr("El recorrido de tono es demasiado corto para {n} octavas. Usa al menos el {p} % de la altura.", {
+    ui.el.calibrationProgress.textContent = tr("El recorrido de tono es demasiado corto para {n} octavas. Ve de izquierda a derecha y usa al menos el {p} % del ancho.", {
       n: num(octaves, 1), p: Math.round(minimumPitchSpan * 100),
     });
     return;

@@ -2,12 +2,12 @@
 // mapping.js — landmarks → frecuencia (log) y volumen (pinza)
 // =============================================================================
 // Convierte la señal cruda de una mano en frecuencia y volumen. Mantiene el
-// estado de suavizado (One Euro) por mano y el cálculo de velocidad vertical
+// estado de suavizado (One Euro) por mano y el cálculo de velocidad en el eje del tono
 // (necesario para el modo escala "afina al parar").
 // =============================================================================
 
 import { OneEuroFilter } from "./oneEuro.js";
-import { ONE_EURO, PITCH_RANGE, VOLUME } from "./config.js";
+import { CLASSIC_PITCH_START, ONE_EURO, PITCH_RANGE, VOLUME } from "./config.js";
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
@@ -24,25 +24,25 @@ export class HandMapper {
     this.range = PITCH_RANGE[rangeKey];
     this.minFrequency = this.range.fBase;
     this.maxFrequency = this.range.fBase * Math.pow(2, this.range.octaves);
-    this.inputLow = 0;
+    this.pitchAxis = rangeKey === "classic" ? "x" : "y";
+    this.inputLow = this.pitchAxis === "x" ? CLASSIC_PITCH_START : 0;
     this.inputHigh = 1;
-    this.yFilter = new OneEuroFilter(ONE_EURO.position);
+    this.positionFilter = new OneEuroFilter(ONE_EURO.position);
     this.apertureFilter = new OneEuroFilter(ONE_EURO.aperture);
     this.velFilter = new OneEuroFilter({ minCutoff: 2.5, beta: 0.0, dCutoff: 1.0 });
-    this._prevYNorm = null;
+    this._prevPitchNorm = null;
     this._prevT = null;
   }
 
   reset() {
-    this.yFilter.reset();
+    this.positionFilter.reset();
     this.apertureFilter.reset();
     this.velFilter.reset();
-    this._prevYNorm = null;
+    this._prevPitchNorm = null;
     this._prevT = null;
   }
 
-  // Configura en caliente la extensión vertical usada por el tono. En cámara,
-  // arriba (Y pequeña) es agudo y abajo (Y grande) es grave.
+  // Configura los límites visibles del eje de tono, del grave al agudo.
   setPitchConfig({
     minHz,
     maxHz,
@@ -54,7 +54,7 @@ export class HandMapper {
     }
     this.minFrequency = minHz;
     this.maxFrequency = maxHz;
-    this.inputLow = Number.isFinite(inputLow) ? inputLow : 0;
+    this.inputLow = Number.isFinite(inputLow) ? inputLow : (this.pitchAxis === "x" ? CLASSIC_PITCH_START : 0);
     this.inputHigh = Number.isFinite(inputHigh) && Math.abs(inputHigh - this.inputLow) > 1e-4
       ? inputHigh
       : 1;
@@ -64,9 +64,9 @@ export class HandMapper {
   // hand: { landmarks, palm }. tSeconds: marca de tiempo en segundos.
   // Devuelve { frequency, volume, yNorm, velocity }.
   process(hand, tSeconds) {
-    // --- Tono: altura de la palma; nunca se cuantiza en modo Libre -----------
-    const positionRaw = hand.palm.y;
-    const positionFiltered = this.yFilter.filter(positionRaw, tSeconds);
+    // En el lienzo espejado, X disminuye al ir a la derecha. Y disminuye al subir.
+    const positionRaw = hand.palm[this.pitchAxis];
+    const positionFiltered = this.positionFilter.filter(positionRaw, tSeconds);
     const pitchCoordinate = 1 - positionFiltered;
     const pitchNorm = clamp01(
       (pitchCoordinate - this.inputLow) / (this.inputHigh - this.inputLow)
@@ -86,14 +86,14 @@ export class HandMapper {
 
     // --- Velocidad en el eje de tono, para el modo escala -------------------
     let velocity = 0;
-    if (this._prevYNorm != null && this._prevT != null && tSeconds > this._prevT) {
+    if (this._prevPitchNorm != null && this._prevT != null && tSeconds > this._prevT) {
       const dt = tSeconds - this._prevT;
-      const rawVel = Math.abs(pitchNorm - this._prevYNorm) / dt;
+      const rawVel = Math.abs(pitchNorm - this._prevPitchNorm) / dt;
       velocity = this.velFilter.filter(rawVel, tSeconds);
     } else {
       this.velFilter.filter(0, tSeconds);
     }
-    this._prevYNorm = pitchNorm;
+    this._prevPitchNorm = pitchNorm;
     this._prevT = tSeconds;
 
     return {

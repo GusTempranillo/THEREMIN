@@ -34,6 +34,7 @@ export class HandTracking {
     this.onResults = null; // callback(framePayload)
     this.deviceId = "";
     this._tracks = { left: null, right: null };
+    this.roleBoundary = 0.5;
     this.fps = 0;
     this._lastFrameClock = 0;
   }
@@ -222,6 +223,12 @@ export class HandTracking {
     return out;
   }
 
+  setRoleBoundary(boundary) {
+    if (boundary === this.roleBoundary) return;
+    this.roleBoundary = boundary;
+    this._tracks = { left: null, right: null };
+  }
+
   _assignTrackedHands(detected, out) {
     if (!detected.length) {
       for (const side of ["left", "right"]) {
@@ -253,7 +260,7 @@ export class HandTracking {
       const rightCost = distance(hand, this._tracks.right);
       let side;
       if (Math.min(leftCost, rightCost) < 0.32) side = leftCost <= rightCost ? "left" : "right";
-      else side = hand.palm.x < 0.5 ? "right" : "left";
+      else side = hand.palm.x < this.roleBoundary ? "right" : "left";
       out[side] = hand;
     }
 

@@ -24,6 +24,8 @@ export const ONE_EURO = {
 
 // --- Rangos de tono (Dúo: 2 octavas por mano; Clásico: rango configurable) ---
 // freq = fBase * 2^(yNorm * octavas), con yNorm in [0,1] (abajo=0, arriba=1).
+export const CLASSIC_PITCH_START = 0.25; // Coordenada visible en la imagen espejada.
+
 export const PITCH_RANGE = {
   // Modo Dúo:
   right: { fBase: 261.63, octaves: 2 }, // C4 → C6 (mano derecha real = aguda)
@@ -53,7 +55,7 @@ export const PERFORMANCE_PRESETS = {
     maxHz: 1396.91,
     pitchGlideMs: 14,
     volumeResponseMs: 55,
-    description: "Extensión del RCA de serie documentada, adaptada al recorrido vertical de la cámara.",
+    description: "Extensión del RCA de serie documentada, adaptada al recorrido horizontal de la cámara.",
   },
   rockmore: {
     label: "Rockmore estable · Do2–Do7 (5 oct)",
@@ -69,7 +71,7 @@ export const PERFORMANCE_PRESETS = {
     maxHz: 1046.5,
     pitchGlideMs: 24,
     volumeResponseMs: 35,
-    description: "Menor sensibilidad espacial y control vertical, más fácil con cámaras ruidosas.",
+    description: "Menor sensibilidad espacial y control horizontal, más fácil con cámaras ruidosas.",
   },
   custom: {
     label: "Personalizado",
@@ -77,7 +79,7 @@ export const PERFORMANCE_PRESETS = {
     maxHz: 2093.004522,
     pitchGlideMs: 10,
     volumeResponseMs: 18,
-    description: "Extensión e inercia definidas por el intérprete; el tono siempre se controla en vertical.",
+    description: "Extensión e inercia definidas por el intérprete para el recorrido horizontal.",
   },
 };
 
@@ -118,15 +120,15 @@ export const SOUND_PRESETS = {
   },
   rockmore: {
     label: "Theremin clásico de concierto — Rockmore",
-    description: "Voz Rockmore vocal y cálida, altavoz de época y sala de concierto discreta.",
+    description: "Armónicos de un RCA medido, con graves ricos y agudos más suaves.",
     voiceProfile: "rockmore",
-    cabinet: true,
+    cabinet: false,
     automaticVibrato: false,
     glideTimeConstant: 0.010,
     gainTimeConstant: 0.018,
     gainAttackTimeConstant: 0.012,
     gainReleaseTimeConstant: 0.024,
-    reverb: 0.12,
+    reverb: 0,
     preDelay: 0.017,
     delay: 0,
   },

@@ -182,7 +182,7 @@
           <li><strong>Handedness:</strong> se conserva como metadato, pero los roles se asignan por trayectoria para resistir espejado y cruces.</li>
         </ul>
         <h3>Asociación y pérdidas</h3>
-        <p>Con dos tracks previos se comparan asignación directa e intercambiada usando posición predicha por velocidad. Sin historial, las manos se ordenan por X teniendo en cuenta el espejo. Una sola mano se conecta al track cercano si la distancia es menor que 0,32; si no, se decide por mitad de imagen.</p>
+        <p>Con dos tracks previos se comparan asignación directa e intercambiada usando posición predicha por velocidad. Sin historial, las manos se ordenan por X teniendo en cuenta el espejo. Una sola mano se conecta al track cercano si la distancia es menor que 0,32; al adquirirla sin historial, Clásico usa el límite del 75 % derecho y Dúo el centro.</p>
         <p>Una mano ausente conserva su último estado hasta 110 ms. Después la voz se silencia y se reinician mapeo y afinador. Un watchdog comprueba cada 100 ms si dejaron de llegar callbacks: su umbral nominal es 260 ms, por lo que el apagado efectivo puede caer aproximadamente entre 260 y 360 ms.</p>
         <div class="callout warning"><strong>Límite geométrico</strong><p>MediaPipe estima una mano visible; no recupera datos detrás de una oclusión completa. El seguimiento temporal reduce intercambios, pero no puede garantizar identidad si ambas manos desaparecen y reaparecen cruzadas.</p></div>
         <p>Referencia externa: <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js" target="_blank" rel="noopener noreferrer">Hand Landmarker para Web</a> y <a href="https://arxiv.org/abs/2006.10214" target="_blank" rel="noopener noreferrer">artículo de MediaPipe Hands</a>.</p>
@@ -190,10 +190,10 @@
 
       <section class="doc-section" id="mapeo" data-search-item>
         <h2>Mapeo gestual y filtros</h2>
-        <h3>Tono vertical</h3>
-        <p>El centro Y de la palma se filtra, se invierte —porque Y=0 está arriba—, se normaliza a la zona calibrada y se convierte a frecuencia:</p>
-        <div class="callout"><strong>Fórmula</strong><p><code>p = clamp((1 − yFiltrada − inputLow) / (inputHigh − inputLow), 0, 1)</code><br /><code>f = fMin × (fMax / fMin)<sup>p</sup></code></p></div>
-        <p>El exponente hace que una distancia visual igual represente un intervalo igual en octavas/cents. X no entra en la fórmula; solo ayuda a identidad y dibujo.</p>
+        <h3>Eje de tono por modo</h3>
+        <p>Se filtra la coordenada de la palma. En Dúo es Y y en Clásico es X. Ambas se invierten para que el agudo quede arriba en Dúo y a la derecha en la imagen espejada de Clásico. Después se normaliza al rango de entrada:</p>
+        <div class="callout"><strong>Fórmula</strong><p><code>p = clamp((1 − posiciónFiltrada − inputLow) / (inputHigh − inputLow), 0, 1)</code><br /><code>f = fMin × (fMax / fMin)<sup>p</sup></code></p></div>
+        <p>El exponente hace que una distancia visual igual represente un intervalo igual en octavas/cents. En Clásico, el rango de fábrica abarca del 25 % al 100 % del ancho visible y el teclado se alinea arriba. La calibración puede acortar ese recorrido dentro de la misma zona.</p>
         <h3>Filtro One Euro</h3>
         <div class="table-wrap">
           <table>
@@ -294,7 +294,7 @@
 
       <section class="doc-section" id="sintesis" data-search-item>
         <h2>Síntesis por voz y modelado tímbrico</h2>
-        <h3>Grafo común de una voz</h3>
+        <h3>Ruta de voz con filtros</h3>
         <div class="signal-chain" role="img" aria-label="Grafo de síntesis de una voz">
           <div class="signal-node"><strong>Fuente</strong><small>Worklet o PeriodicWave</small></div>
           <div class="signal-node"><strong>Mix 0,58</strong><small>headroom</small></div>
@@ -308,9 +308,9 @@
         <ul>
           <li><code>frequency</code>: a-rate, 16–5000 Hz.</li>
           <li><code>detune</code>: a-rate, −100…+100 cents.</li>
-          <li><code>timbreAmplitude</code>: k-rate, 0…1; modula riqueza en perfiles históricos.</li>
-          <li>Fuente aditiva monofónica y determinista. Los perfiles históricos parten de pulso redondeado con duty/richness dependientes del registro.</li>
-          <li>RCA/Rockmore usan hasta 24 armónicos; Sci‑Fi solicita hasta 32, siempre limitados por frecuencia de muestreo.</li>
+          <li><code>timbreAmplitude</code>: k-rate, 0…1; modula la riqueza armónica de RCA.</li>
+          <li>RCA usa un pulso redondeado con forma y riqueza armónica dependientes del registro.</li>
+          <li>RCA usa hasta 16 armónicos, Ciencia ficción hasta 20 y Rockmore hasta 8, limitados por la frecuencia de muestreo.</li>
           <li>Cambio de perfil con crossfade lineal de 50 ms y fase continua compartida.</li>
           <li>Experimental suma fundamental, parciales 2/3/4/7/11, quinta 1,5× y octava 2,006×.</li>
         </ul>
@@ -319,13 +319,13 @@
         <ul>
           <li>Siete ondas históricas ancladas en Do1…Do7, 32 armónicos, con riqueza decreciente y duty creciente.</li>
           <li>Crossfade equal-power entre las dos anclas vecinas en log2(frecuencia).</li>
+          <li>Rockmore usa cuatro ondas ancladas de La3 a La6 e interpola linealmente por octavas.</li>
           <li>PeriodicWave Sci‑Fi de hasta 40 armónicos y banco experimental con tres osciladores.</li>
           <li>Ambas rutas comparten filtros, saturación, VCA, cabinet y efectos, pero <strong>no son bit-idénticas</strong>.</li>
         </ul>
         <h3>Saturación, formantes y filtro</h3>
-        <p>La tabla de WaveShaper tiene 4096 puntos, drives positivo/negativo 1,55/1,22 y nivel negativo 0,91, con oversampling 4×. Rockmore realza 720 Hz +2,5 dB y 1450 Hz +1,7 dB; RCA +1,8/+1,1 dB. El filtro de salida se cierra al subir:</p>
+        <p>La tabla de WaveShaper tiene 4096 puntos, drives positivo/negativo 1,55/1,22 y nivel negativo 0,91, con sobremuestreo 2×. RCA realza 720 Hz +1,8 dB y 1450 Hz +1,1 dB. Rockmore usa los armónicos estimados para la muestra A y va directo al control de volumen, sin pasar por esta etapa de saturación y filtros. El filtro de salida de la ruta habitual se cierra al subir:</p>
         <ul>
-          <li>Rockmore: <code>max(2450, 5100 − 690 × octavas sobre Do2)</code> Hz.</li>
           <li>RCA: <code>max(2700, 5600 − 650 × octavas sobre Do2)</code> Hz.</li>
           <li>Sci‑Fi: 9200 Hz. Experimental: 7200 Hz.</li>
         </ul>
@@ -341,7 +341,7 @@
             <thead><tr><th scope="col">Preset</th><th scope="col">Perfil</th><th scope="col">Cabinet</th><th scope="col">Vibrato</th><th scope="col">Glide</th><th scope="col">Reverb</th><th scope="col">Eco</th></tr></thead>
             <tbody>
               <tr><td>RCA/Rockmore</td><td>rca</td><td>No</td><td>No</td><td>12 ms</td><td>4 %</td><td>0</td></tr>
-              <tr><td>Rockmore concierto</td><td>rockmore</td><td>Sí</td><td>No</td><td>10 ms</td><td>12 %</td><td>0</td></tr>
+              <tr><td>Rockmore de concierto</td><td>rockmore</td><td>No</td><td>No</td><td>10 ms</td><td>0 %</td><td>0</td></tr>
               <tr><td>RCA + Cabinet 1929</td><td>rca</td><td>Sí</td><td>No</td><td>12 ms</td><td>10 %</td><td>0</td></tr>
               <tr><td>Ciencia ficción</td><td>scifi</td><td>No</td><td>5,8 Hz · 34 ¢</td><td>65 ms</td><td>34 %</td><td>16 %</td></tr>
               <tr><td>Órbita prismática</td><td>experimental</td><td>No</td><td>No</td><td>36 ms</td><td>30 %</td><td>13 %</td></tr>
@@ -424,9 +424,9 @@
       <section class="doc-section" id="configuracion" data-search-item>
         <h2>Configuración, calibración y persistencia</h2>
         <h3>Estado de fábrica</h3>
-        <p>Modo Clásico · Rockmore · Libre · Do · Concierto completo Do1–Do7 · reverb 0,12 · Cabinet activo · inercia 10 ms · volumen 18 ms.</p>
+        <p>Modo Dúo · Ciencia ficción · Libre · Do · 5,3 octavas por mano · reverb 5/10 · altavoz 1929 desactivado.</p>
         <h3>Persistencia</h3>
-        <p>Los ajustes se guardan en <code>localStorage</code> bajo <code>theremin-web:settings:v5</code>. Existe migración desde v4: conserva datos seguros, descarta calibración horizontal y valida el rango.</p>
+        <p>Los ajustes se guardan en <code>localStorage</code> bajo <code>theremin-web:settings:v6</code>. Al migrar desde v5 se conserva la calibración vertical del volumen y se restablece la calibración del tono para el eje horizontal. También se aceptan preferencias de v4.</p>
         <div class="table-wrap">
           <table>
             <caption>Qué se conserva al recargar</caption>
@@ -544,7 +544,7 @@
               <tr><td><code>src/config.js</code></td><td>Versiones, filtros, rangos, presets, escalas y referencia 440 Hz.</td></tr>
               <tr><td><code>src/handTracking.js</code></td><td>MediaPipe, cámara, landmarks, asociación y FPS.</td></tr>
               <tr><td><code>src/oneEuro.js</code></td><td>Filtro adaptativo de posición, apertura y velocidad.</td></tr>
-              <tr><td><code>src/mapping.js</code></td><td>Normalización vertical, ecuación logarítmica y pinza.</td></tr>
+              <tr><td><code>src/mapping.js</code></td><td>Normalización horizontal o vertical, ecuación logarítmica y pinza.</td></tr>
               <tr><td><code>src/scale.js</code></td><td>Temperamento igual, nombres latinos o anglosajones y atracción dinámica.</td></tr>
               <tr><td><code>src/keyboard.js</code></td><td>Teclados de los laterales: teclas a la altura de cada nota, con el rango y la calibración de cada mano (solo dibujo).</td></tr>
               <tr><td><code>src/i18n.js</code>, <code>src/i18n-en.js</code></td><td>Idioma de la interfaz (español o inglés) y diccionario inglés.</td></tr>
@@ -552,7 +552,7 @@
               <tr><td><code>src/theremin-worklet.js</code></td><td>Fuente aditiva a-rate, perfiles y antialias gradual.</td></tr>
               <tr><td><code>src/thereminVoice.js</code></td><td>Fallback, filtros, saturación, VCA y vibrato.</td></tr>
               <tr><td><code>src/audioEngine.js</code></td><td>Cabinet, convolver, eco, limitador y salida.</td></tr>
-              <tr><td><code>src/settings.js</code></td><td>Esquema v5, migración, validación y calibración.</td></tr>
+              <tr><td><code>src/settings.js</code></td><td>Esquema v6, migración, validación y calibración.</td></tr>
               <tr><td><code>src/recorder.js</code></td><td>MediaRecorder, Blob y codificador WAV.</td></tr>
             </tbody>
           </table>

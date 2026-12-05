@@ -75,12 +75,18 @@ export const LESSONS = [
         duo: "Para que suene, separa el pulgar y el índice; para callar, júntalos.",
         classic: "Pon también la mano izquierda: súbela para que suene y bájala para callar.",
       },
-      "Sube y baja la mano derecha despacio: arriba suena más agudo; abajo, más grave.",
+      {
+        duo: "Sube y baja la mano derecha despacio: arriba suena más agudo; abajo, más grave.",
+        classic: "Mueve la mano derecha a izquierda y derecha. Cuanto más a la derecha, más agudo.",
+      },
       "Cuando tu mano esté sobre la línea verde, quédate quieto: la barra se llena.",
     ],
     liveTips: [
       SILENCE_TIP,
-      "Mueve solo el antebrazo, como si subieras un ascensor.",
+      {
+        duo: "Mueve solo el antebrazo, como si subieras un ascensor.",
+        classic: "Mueve solo el antebrazo de un lado al otro.",
+      },
     ],
     notes: [0, 7, 0],
     hold: 1.5,
@@ -105,7 +111,10 @@ export const LESSONS = [
     title: "La escala de {Do}",
     goal: "{Do} {Re} {Mi} {Fa} {Sol} {La} {Si} {Do}: ocho escalones hacia arriba.",
     tips: [
-      "Sube la mano escalón a escalón, sin prisa.",
+      {
+        duo: "Sube la mano escalón a escalón, sin prisa.",
+        classic: "Mueve la mano hacia la derecha, nota a nota y sin prisa.",
+      },
       "Entre {Mi} y {Fa}, y entre {Si} y {Do}, el escalón es más corto: las líneas están más juntas.",
     ],
     liveTips: [
@@ -195,7 +204,10 @@ export const LESSONS = [
     title: "Vibrato",
     goal: "Dar vida a una nota haciéndola temblar un poquito.",
     tips: [
-      "Busca la nota y, cuando estés en ella, haz temblar la mano arriba y abajo, poquito y rápido.",
+      {
+        duo: "Busca la nota y, cuando estés en ella, haz temblar la mano arriba y abajo, poquito y rápido.",
+        classic: "Busca la nota y oscila a izquierda y derecha con un gesto pequeño y rápido.",
+      },
       "El temblor sale de la muñeca o del antebrazo, como al sacudir unas gotas de agua.",
     ],
     liveTips: [
@@ -215,11 +227,17 @@ export const LESSONS = [
     goal: "Un glissando lento: subir una octava deslizando y volver a bajar.",
     tips: [
       "El glissando es la voz más famosa del theremin: un deslizamiento continuo, sin escalones.",
-      "Desde la primera nota, sube la mano despacio y a velocidad constante, sin callar, hasta la línea verde.",
+      {
+        duo: "Desde la primera nota, sube la mano despacio y a velocidad constante, sin callar, hasta la línea verde.",
+        classic: "Desde la primera nota, mueve la mano a la derecha despacio y sin callar hasta la línea verde.",
+      },
       "Tómate entre 1,5 y 4 segundos: como una sirena que sube y baja.",
     ],
     liveTips: [
-      "Imagina que la mano sube por una rampa lisa.",
+      {
+        duo: "Imagina que la mano sube por una rampa lisa.",
+        classic: "Desliza la mano a velocidad constante.",
+      },
       "Velocidad constante: ni frenazos ni acelerones.",
     ],
     notes: [0, 12, 0],
@@ -328,10 +346,10 @@ export function lessonBaseMidi(lesson, tonicPc, minHz, maxHz) {
   return Math.round((mid - tonic) / 12) * 12 + tonic;
 }
 
-// Altura en la imagen (0 = arriba, 1 = abajo) donde suena una frecuencia con
+// Coordenada del lienzo (X en espejo o Y) donde suena una frecuencia con
 // el mapeo de la mano derecha. geom = { minFrequency, maxFrequency,
 // inputLow, inputHigh } (los campos del HandMapper). null si queda fuera.
-export function frequencyToImageY(freq, geom) {
+export function frequencyToImagePosition(freq, geom) {
   if (!(freq > 0) || !geom) return null;
   const span = Math.log(geom.maxFrequency / geom.minFrequency);
   if (!(span > 0)) return null;
@@ -829,6 +847,7 @@ export function createLesson(def, baseMidi, rules) {
 // Frase de la guía para el estado actual. ctx: { mode }.
 export function coachMessage(snap, ctx = {}) {
   const name = snap.target != null ? midiName(snap.target) : "";
+  const horizontal = ctx.mode === "classic";
   if (snap.kind === "volume") {
     switch (snap.status) {
       case "noleft": return { text: "Pon la mano izquierda en la imagen: es la del volumen ✋", tone: "wait" };
@@ -839,8 +858,8 @@ export function coachMessage(snap, ctx = {}) {
       case "swellFast": return { text: "Demasiado rápido: que crezca y se apague más despacio", tone: "far" };
       case "swellPitch":
         return { text: fmt("La derecha se movió: mantenla en {note} mientras respiras", { note: name }), tone: "far" };
-      case "farLow": case "low": return { text: fmt("Derecha: sube un poco ⬆ hasta {note}", { note: name }), tone: "close" };
-      case "farHigh": case "high": return { text: fmt("Derecha: baja un poco ⬇ hasta {note}", { note: name }), tone: "close" };
+      case "farLow": case "low": return { text: fmt("Derecha: muévela hacia la derecha ➡ hasta {note}", { note: name }), tone: "close" };
+      case "farHigh": case "high": return { text: fmt("Derecha: muévela hacia la izquierda ⬅ hasta {note}", { note: name }), tone: "close" };
       default: break; // nohand: como siempre
     }
   }
@@ -861,7 +880,9 @@ export function coachMessage(snap, ctx = {}) {
     }
   }
   if (snap.glide) {
-    const arrow = snap.from != null && snap.target < snap.from ? "⬇" : "⬆";
+    const descending = snap.from != null && snap.target < snap.from;
+    const [rise, fall] = horizontal ? ["➡", "⬅"] : ["⬆", "⬇"];
+    const arrow = descending ? fall : rise;
     const from = snap.from != null ? midiName(snap.from) : "";
     const s = glideRangeText(snap.glide);
     switch (snap.status) {
@@ -898,10 +919,10 @@ export function coachMessage(snap, ctx = {}) {
         }, ctx.mode),
         tone: "wait",
       };
-    case "farLow": return { text: fmt("Sube la mano ⬆⬆  (buscas {note})", { note: name }), tone: "far" };
-    case "low": return { text: "Sube un poquito ⬆", tone: "close" };
-    case "high": return { text: "Baja un poquito ⬇", tone: "close" };
-    case "farHigh": return { text: fmt("Baja la mano ⬇⬇  (buscas {note})", { note: name }), tone: "far" };
+    case "farLow": return { text: horizontal ? fmt("Mueve la mano a la derecha ➡ (buscas {note})", { note: name }) : fmt("Sube la mano ⬆⬆  (buscas {note})", { note: name }), tone: "far" };
+    case "low": return { text: horizontal ? "Mueve un poco a la derecha ➡" : "Sube un poquito ⬆", tone: "close" };
+    case "high": return { text: horizontal ? "Mueve un poco a la izquierda ⬅" : "Baja un poquito ⬇", tone: "close" };
+    case "farHigh": return { text: horizontal ? fmt("Mueve la mano a la izquierda ⬅ (buscas {note})", { note: name }) : fmt("Baja la mano ⬇⬇  (buscas {note})", { note: name }), tone: "far" };
     case "in":
       if (snap.vibrato && !snap.vibrato.ok) {
         return snap.vibrato.cents > LESSON_RULES.vibratoMaxCents

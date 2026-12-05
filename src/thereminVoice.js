@@ -14,6 +14,8 @@ import {
   updateFrameIntervalEstimate,
 } from "./pitchTrajectory.js";
 
+import { ROCKMORE_SPECTRA, rockmoreRegister } from "./rockmoreSpectrum.js";
+
 const RCA_ANCHORS = [
   { frequency: 32.703, duty: 0.26, richness: 1.06, rolloff: 16 }, // C1
   { frequency: 65.41,  duty: 0.28, richness: 1.00, rolloff: 14 }, // C2
@@ -146,7 +148,12 @@ export class ThereminVoice {
       .connect(this.voiceGain)
       .connect(destination);
 
+    this.rockmoreGain = audioCtx.createGain();
+    this.rockmoreGain.gain.value = 0.38;
+    this.rockmoreGain.connect(this.voiceGain);
+
     this.rcaSources = [];
+    this.rockmoreSources = [];
     this.sciFiSource = null;
     this.sciFiDrive = audioCtx.createWaveShaper();
     this.sciFiDrive.curve = this._asymmetricCurve(2.25, 1.65, 0.94);
@@ -186,10 +193,11 @@ export class ThereminVoice {
     if (this.useWorklet) {
       this.workletNode = new AudioWorkletNode(this.ctx, "theremin-source", {
         numberOfInputs: 0,
-        numberOfOutputs: 1,
-        outputChannelCount: [1],
+        numberOfOutputs: 2,
+        outputChannelCount: [1, 1],
       });
-      this.workletNode.connect(this.mixGain);
+      this.workletNode.connect(this.mixGain, 0);
+      this.workletNode.connect(this.rockmoreGain, 1);
       this.vibratoDepth.connect(this.workletNode.parameters.get("detune"));
       this.workletNode.parameters.get("frequency").setValueAtTime(this.targetFreq, now);
       this.lfo.start(now);
@@ -209,6 +217,19 @@ export class ThereminVoice {
       this.vibratoDepth.connect(oscillator.detune);
       oscillator.start(now);
       this.rcaSources.push({ oscillator, gain, anchor });
+    }
+
+    for (const spectrum of ROCKMORE_SPECTRA) {
+      const oscillator = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const cosine = Float32Array.of(0, ...spectrum.map(([coefficient]) => coefficient));
+      const sine = Float32Array.of(0, ...spectrum.map(([, coefficient]) => coefficient));
+      oscillator.setPeriodicWave(this.ctx.createPeriodicWave(cosine, sine, { disableNormalization: true }));
+      oscillator.frequency.setValueAtTime(this.targetFreq, now);
+      gain.gain.value = 0;
+      oscillator.connect(gain).connect(this.rockmoreGain);
+      oscillator.start(now);
+      this.rockmoreSources.push({ oscillator, gain });
     }
 
     const sciFiOscillator = this.ctx.createOscillator();
@@ -282,7 +303,7 @@ export class ThereminVoice {
       this.started = false;
       return;
     }
-    for (const { oscillator } of this.rcaSources) {
+    for (const { oscillator } of [...this.rcaSources, ...this.rockmoreSources]) {
       try { oscillator.stop(stopAt); } catch (_) { /* ya detenido */ }
     }
     for (const { oscillator } of this.experimentalSources) {
@@ -315,12 +336,13 @@ export class ThereminVoice {
 
     const historical = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
     this.formantLow.gain.setTargetAtTime(
-      preset.voiceProfile === "rockmore" ? 2.5 : (historical ? 1.8 : 0.6), now, 0.04
+      historical ? 1.8 : 0.6, now, 0.04
     );
     this.formantHigh.gain.setTargetAtTime(
-      preset.voiceProfile === "rockmore" ? 1.7 : (historical ? 1.1 : 2.1), now, 0.04
+      historical ? 1.1 : 2.1, now, 0.04
     );
     this._updateRcaWeights(this.targetFreq, immediate);
+    this._updateRockmoreWeights(this.targetFreq, immediate);
     this._updateFilter(this.targetFreq, immediate);
     this._updateVibrato(true);
   }
@@ -354,7 +376,7 @@ export class ThereminVoice {
       this._updateFilter(hz, immediate);
       return;
     }
-    for (const { oscillator } of this.rcaSources) {
+    for (const { oscillator } of [...this.rcaSources, ...this.rockmoreSources]) {
       scheduleContinuousFrequency(oscillator.frequency, hz, now, transition, immediate);
     }
     scheduleContinuousFrequency(this.sciFiSource.frequency, hz, now, transition, immediate);
@@ -364,6 +386,7 @@ export class ThereminVoice {
       );
     }
     this._updateRcaWeights(hz, immediate);
+    this._updateRockmoreWeights(hz, immediate);
     this._updateFilter(hz, immediate);
   }
 
@@ -371,7 +394,7 @@ export class ThereminVoice {
     if (!this.started) return;
     if (this.workletNode) return;
     const preset = SOUND_PRESETS[this.presetKey];
-    const active = preset.voiceProfile === "rca" || preset.voiceProfile === "rockmore";
+    const active = preset.voiceProfile === "rca";
     const now = this.ctx.currentTime;
     const smooth = immediate ? 0.001 : 0.018;
     const logHz = Math.log2(hz);
@@ -392,6 +415,17 @@ export class ThereminVoice {
     }
   }
 
+  _updateRockmoreWeights(hz, immediate) {
+    if (this.workletNode) return;
+    const register = rockmoreRegister(hz);
+    const level = this.presetKey === "rockmore" ? 1 - this.creativeMorph : 0;
+    const now = this.ctx.currentTime;
+    this.rockmoreSources.forEach(({ gain }, index) => {
+      const weight = Math.max(0, 1 - Math.abs(index - register));
+      gain.gain.setTargetAtTime(level * weight, now, immediate ? 0.001 : 0.018);
+    });
+  }
+
   _updateFilter(hz, immediate = false) {
     const preset = SOUND_PRESETS[this.presetKey];
     const now = this.ctx.currentTime;
@@ -400,10 +434,6 @@ export class ThereminVoice {
     if (!this.filterEnabled) cutoff = 20000;
     else if (preset.voiceProfile === "scifi") cutoff = 9200;
     else if (preset.voiceProfile === "experimental") cutoff = 7200;
-    else if (preset.voiceProfile === "rockmore") {
-      const octavesAboveC2 = Math.max(0, Math.log2(hz / 65.41));
-      cutoff = Math.max(2450, 5100 - octavesAboveC2 * 690);
-    }
     else {
       const octavesAboveC2 = Math.max(0, Math.log2(hz / 65.41));
       cutoff = Math.max(2700, 5600 - octavesAboveC2 * 650);

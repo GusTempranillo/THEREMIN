@@ -1,9 +1,9 @@
 # Theremin Web 3 🎵 — visión por computador + Web Audio
 
 Un **theremin virtual** que se toca con las manos en el aire. La webcam detecta
-ambas manos en tiempo real (MediaPipe Tasks Vision); la **posición vertical** de
-cada mano controla el **tono** y la **apertura de la pinza pulgar–índice**
-controla el **volumen**. El sonido se sintetiza con la **Web Audio API** nativa,
+ambas manos en tiempo real con MediaPipe Tasks Vision. En Dúo, cada mano controla
+el tono con su altura y el volumen con la pinza. En Clásico, una mano controla el
+tono y la otra el volumen. El sonido se sintetiza con la **Web Audio API** nativa,
 buscando un timbre cálido y expresivo cercano a un theremin analógico.
 
 - 🎥 **Vídeo 100% on-device.** Nunca se sube nada a ningún servidor.
@@ -35,9 +35,9 @@ buscando un timbre cálido y expresivo cercano a un theremin analógico.
 | Mano **izquierda** | Rango **grave** (C2–C4) |
 
 - **Modo Dúo** (por defecto): cada mano es una voz independiente (tono + volumen).
-- **Modo Clásico**: una sola voz. Mano derecha = tono vertical;
-  mano izquierda = volumen según su altura. La dirección no se configura:
-  arriba siempre es agudo y abajo siempre es grave.
+- **Modo Clásico**: una sola voz. La derecha controla el tono en el 75 % derecho
+  de la imagen, con graves a la izquierda y agudos a la derecha. La izquierda
+  regula el volumen con su altura. El teclado aparece arriba del campo de tono.
 - **Escala**: **Mayor** (por defecto) · Libre · Cromática · Pentatónica · menor,
   con **tónica** seleccionable (Do por defecto).
 - **Sonido**:
@@ -63,8 +63,7 @@ en la cabecera de cada uno):
 - **Manos:** Dúo o Clásico con su explicación, calibrar, suavidad del tono y
   rapidez del volumen.
 - **Notas:** escala, tónica, notación (Do Re Mi o C D E), afinador en pantalla,
-  teclados en los laterales (un piano junto a cada mano que da notas, con la
-  tecla que suena iluminada), rango de notas y octavas; en «Avanzado», frecuencias exactas.
+  teclados en los laterales en Dúo y arriba en Clásico, con la tecla que suena iluminada, rango de notas y octavas; en «Avanzado», frecuencias exactas.
 - **Sonido:** timbre, sala (reverb) y altavoz de 1929; en «Avanzado», cargar
   una IR real.
 
@@ -212,7 +211,7 @@ motor DSP y la robustez de tracking de la primera versión:
 
 El asistente captura durante 340 ms y usa la mediana de cada pose: grave/agudo
 con la mano derecha y silencio/forte con la izquierda. Para rangos amplios
-exige un recorrido vertical suficiente, evitando comprimir seis octavas en unos
+exige un recorrido horizontal suficiente, evitando comprimir seis octavas en unos
 pocos píxeles. Los límites espaciales se guardan localmente. La cabecera permite
 cambiar de cámara, detener y reiniciar liberando stream, landmarker,
 osciladores, grabador y `AudioContext`. La asociación temporal de palmas reduce
