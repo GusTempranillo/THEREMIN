@@ -15,8 +15,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   tonicPc: 0,
   reverb: 0.5,
   pitch: {
-    minHz: 126.91, // 5,3 octavas por debajo del límite de 5000 Hz.
-    maxHz: 5000,
+    minHz: 130.81, // Do3
+    maxHz: 1046.48, // Tres octavas sobre Do3.
     glideMs: 24,
     volumeResponseMs: 35,
     inputLow: CLASSIC_PITCH_START,

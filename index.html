@@ -50,7 +50,7 @@
   </script>
   <title>Theremin Web — cámara + Web Audio</title>
   <meta name="description" content="Theremin virtual controlado por la webcam: visión por computador (MediaPipe) + síntesis Web Audio. Todo en tu dispositivo." />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <!-- Pantalla de arranque (gesto del usuario => desbloquea audio + cámara) -->
@@ -64,7 +64,6 @@
         <li>La mano <strong>izquierda</strong> articula volumen, legato y staccato.</li>
         <li>En <strong>Dúo</strong>, cada mano controla una voz y su pinza regula el volumen.</li>
       </ul>
-      <label class="start-option"><input id="gpuChk" type="checkbox" autocomplete="off" /> <span>Aceleración GPU (experimental)</span></label>
       <button id="startBtn" class="start-btn">EMPEZAR</button>
       <p id="startStatus" class="start-status"></p>
       <p class="privacy">🔒 El vídeo se procesa en tu dispositivo y nunca se sube a ningún servidor.</p>
@@ -234,8 +233,8 @@
       </div>
 
       <div class="control band-item config-slider" title="Cuántas octavas abarca cada mano en Dúo o la mano derecha en Clásico. Más octavas dejan menos espacio entre notas.">
-        <label for="octaveSpanRange">Octavas <output id="octaveSpanValue">5,3 oct</output></label>
-        <input id="octaveSpanRange" type="range" min="1" max="5.3" step="0.1" value="5.3" />
+        <label for="octaveSpanRange">Octavas <output id="octaveSpanValue">3,0 oct</output></label>
+        <input id="octaveSpanRange" type="range" min="1" max="5.3" step="0.1" value="3.0" />
       </div>
 
       <div class="control band-item" title="Cómo suena el instrumento: cada voz tiene su propio color y, al elegirla, cambia también el modo (RCA/Rockmore → Clásico; Ciencia ficción/Órbita → Dúo).">
@@ -289,11 +288,11 @@
                 <summary>Frecuencias exactas</summary>
                 <div class="control">
                   <label for="pitchMinHz">Frecuencia mínima</label>
-                  <div class="number-unit"><input id="pitchMinHz" type="number" min="16" max="2000" step="0.01" value="126.91" /><span>Hz</span></div>
+                  <div class="number-unit"><input id="pitchMinHz" type="number" min="16" max="2000" step="0.01" value="130.81" /><span>Hz</span></div>
                 </div>
                 <div class="control">
                   <label for="pitchMaxHz">Frecuencia máxima</label>
-                  <div class="number-unit"><input id="pitchMaxHz" type="number" min="32" max="5000" step="0.01" value="5000.00" /><span>Hz</span></div>
+                  <div class="number-unit"><input id="pitchMaxHz" type="number" min="32" max="5000" step="0.01" value="1046.48" /><span>Hz</span></div>
                 </div>
               </details>
             </div>
@@ -369,6 +368,6 @@
     </footer>
   </main>
 
-  <script type="module" src="src/main.js?v=6"></script>
+  <script type="module" src="src/main.js?v=7"></script>
 </body>
 </html>

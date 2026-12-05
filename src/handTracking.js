@@ -28,7 +28,6 @@ export class HandTracking {
     this.video = videoEl;
     this.landmarker = null;
     this.delegate = null;
-    this.gpuRequested = false;
     this.onTrackingError = null;
     this._closed = false;
     this._gpuErrors = 0;
@@ -47,8 +46,7 @@ export class HandTracking {
   }
 
   // Crea el HandLandmarker (descarga WASM + modelo). Llamar una sola vez.
-  async init({ preferGpu = false } = {}) {
-    this.gpuRequested = preferGpu;
+  async init() {
     const { FilesetResolver, HandLandmarker } = await withTimeout(
       import(MP_BUNDLE),
       10000,
@@ -72,13 +70,11 @@ export class HandTracking {
       minHandPresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
     });
-    if (preferGpu) {
-      try {
-        await this._openDetector("GPU");
-        return;
-      } catch (error) {
-        console.warn("MediaPipe GPU no disponible; usando CPU.", error);
-      }
+    try {
+      await this._openDetector("GPU");
+      return;
+    } catch (error) {
+      console.warn("MediaPipe GPU no disponible; usando CPU.", error);
     }
     if (!this._closed) await this._openDetector("CPU");
   }

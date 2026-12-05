@@ -99,7 +99,7 @@ test("historical performance ranges map their calibrated endpoints", () => {
   }
 });
 
-test("factory defaults open as a duo sci-fi theremin with a 5.3-octave webcam range", () => {
+test("factory defaults open as a duo sci-fi theremin with a 3-octave webcam range", () => {
   assert.equal(DEFAULT_SOUND_PRESET, "scifi");
   assert.equal(DEFAULT_PERFORMANCE_PRESET, "comfortable");
   assert.equal(DEFAULT_SETTINGS.soundPreset, "scifi");
@@ -108,8 +108,8 @@ test("factory defaults open as a duo sci-fi theremin with a 5.3-octave webcam ra
   assert.equal(DEFAULT_SETTINGS.tonicPc, 0);
   assert.equal(DEFAULT_SETTINGS.cabinetEnabled, false);
   assert.equal(DEFAULT_SETTINGS.reverb, 0.5);
-  assert.equal(DEFAULT_SETTINGS.pitch.maxHz, 5000);
-  assert.ok(Math.abs(Math.log2(DEFAULT_SETTINGS.pitch.maxHz / DEFAULT_SETTINGS.pitch.minHz) - 5.3) < 0.0001);
+  assert.equal(DEFAULT_SETTINGS.pitch.minHz, 130.81);
+  assert.ok(Math.abs(Math.log2(DEFAULT_SETTINGS.pitch.maxHz / DEFAULT_SETTINGS.pitch.minHz) - 3) < 0.0001);
   assert.equal("axis" in DEFAULT_SETTINGS.pitch, false);
 });
 
@@ -284,7 +284,6 @@ test("repeated GPU inference errors fall back to CPU without resetting timestamp
   const video = { readyState: 2, currentTime: 0 };
   const tracking = new HandTracking(video);
   tracking.delegate = "GPU";
-  tracking.gpuRequested = true;
   let closed = 0;
   let cpuTimestamp;
   let recovered;

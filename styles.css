@@ -66,16 +66,6 @@ html, body {
   font-size: 0.96rem;
 }
 .howto strong { color: var(--accent); font-weight: 600; }
-.start-option {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  margin: -12px 0 12px;
-  cursor: pointer;
-}
-.start-option input { accent-color: var(--accent); }
 .start-btn {
   background: linear-gradient(180deg, var(--accent) 0%, #36c9a8 100%);
   color: #06231d;

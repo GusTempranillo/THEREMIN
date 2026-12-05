@@ -19,12 +19,11 @@ la URL, la versión, el navegador y el dispositivo de cada prueba. Para probar e
 
 1. Abrir la URL de prueba en una ventana privada sin preferencias del sitio. Pulsar **EMPEZAR**
    y conceder acceso a la cámara.
-2. Con **Aceleración GPU (experimental)** desactivada, comprobar que el seguimiento arranca en
-   CPU. Detener, activar la casilla y repetir. La cabecera debe mostrar **GPU** si está disponible
-   o **CPU (respaldo)** si falla. Comparar FPS en el mismo dispositivo y con la misma luz.
-   Comprobar el audio y la grabación con ambos motores.
+2. Comprobar que la cabecera muestra **GPU** junto a los FPS si está disponible. Con la
+   aceleración desactivada en el navegador, comprobar que la app arranca en **CPU (respaldo)**.
+   Comprobar el seguimiento, el audio y la grabación con ambos motores.
 3. Confirmar el arranque de fábrica en la banda bajo el vídeo: **Dúo**, **Libre**, **Ciencia
-   ficción**, **5,3 octavas por mano** y **Reverb 5/10**. El altavoz 1929 arranca desactivado.
+   ficción**, **3 octavas por mano** y **Reverb 5/10**. El altavoz 1929 arranca desactivado.
    En Dúo, la mano izquierda parte de Do2 y la derecha de Do4. Abrir los dedos que forman la
    pinza para dar volumen y juntarlos para silenciar cada voz.
 4. En Dúo y Libre, mover una mano de abajo arriba y comprobar que el tono sube de forma continua. Después moverla en horizontal a la misma altura y comprobar que el tono se mantiene.
@@ -49,7 +48,7 @@ la URL, la versión, el navegador y el dispositivo de cada prueba. Para probar e
    sigue ofreciendo Do1–Do7 en Clásico.
 10. Probar Cromática, Pentatónica, Mayor y menor con Rockmore. Al volver a Libre, comprobar que
     desaparece la atracción a las notas. Cambiar la escala, las octavas y la reverb, y recargar
-    la página. Deben volver a Libre, 5,3 octavas y 5/10, con el altavoz desactivado. Confirmar
+    la página. Deben volver a Libre, 3 octavas y 5/10, con el altavoz desactivado. Confirmar
     que el modo, el timbre, la tónica y la calibración guardados se conservan.
 11. Tocar y comprobar que el afinador aparece automáticamente en cada tarjeta que da tono (las
     dos en Dúo y la derecha en Clásico). Después abrir una lección desde **Lecciones guiadas**

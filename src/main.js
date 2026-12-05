@@ -6,20 +6,20 @@
 //   voice.setFrequency/setAmplitude → actualiza UI.
 // =============================================================================
 
-import { HandTracking } from "./handTracking.js?v=3";
+import { HandTracking } from "./handTracking.js?v=4";
 import { HandMapper } from "./mapping.js";
 import {
   SCALE_LABELS, ScaleTuner, freqToMidi, freqToNoteName, getNotation, midiToFreq, noteNames, setNotation,
 } from "./scale.js";
 import { AudioEngine } from "./audioEngine.js";
 import { AudioRecorder, blobToWav } from "./recorder.js";
-import { UI } from "./ui.js?v=2";
+import { UI } from "./ui.js?v=3";
 import { PanelLayout } from "./layout.js";
 import { LessonCoach } from "./coach.js";
 import { lessonBaseMidi, loadLessonProgress, saveLessonProgress } from "./lessons.js";
 // «tr» y no «t»: en este archivo «t» es el tiempo de cada fotograma.
 import { getLanguage, initLanguage, num, onLanguageChange, setLanguage, t as tr } from "./i18n.js";
-import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js?v=3";
+import { DEFAULT_SETTINGS, loadSettings, normalizeCalibrated, resetSettings, saveSettings } from "./settings.js?v=4";
 import {
   CLASSIC_PITCH_START,
   DEFAULT_PERFORMANCE_PRESET,
@@ -222,8 +222,6 @@ ui.el.startBtn.addEventListener("click", onStart);
 async function onStart() {
   if (state.started) return;
   ui.el.startBtn.disabled = true;
-  ui.el.gpuChk.disabled = true;
-  const preferGpu = ui.el.gpuChk.checked;
   try {
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       throw new Error(
@@ -249,8 +247,8 @@ async function onStart() {
     ui.setStartStatus("Cargando modelo de manos…");
     ui.setSessionStatus("Cargando seguimiento…");
     await withTimeout(
-      tracking.init({ preferGpu }),
-      preferGpu ? 50000 : 30000,
+      tracking.init(),
+      50000,
       "La carga del modelo de manos está tardando demasiado. Comprueba la conexión del sitio."
     );
     const cameras = await tracking.listCameras();
@@ -295,7 +293,6 @@ async function onStart() {
     ui.setStartStatus(message.text, true, message.params);
     ui.setSessionStatus("No se pudo iniciar la sesión", true);
     ui.el.startBtn.disabled = false;
-    ui.el.gpuChk.disabled = false;
   }
 }
 
@@ -363,7 +360,6 @@ async function stopApp({ showStart = false } = {}) {
   }
   ui.setSessionStatus("Sesión detenida");
   ui.el.startBtn.disabled = false;
-  ui.el.gpuChk.disabled = false;
 }
 
 async function restartApp() {
@@ -442,7 +438,7 @@ function onHands(hands, frameInfo = {}) {
   ui.setDiagnostics(
     tracking?.fps ?? 0,
     (engine?.ctx?.baseLatency ?? 0) + (engine?.ctx?.outputLatency ?? 0),
-    tracking?.delegate === "CPU" && tracking.gpuRequested ? tr("CPU (respaldo)") : tracking?.delegate
+    tracking?.delegate === "CPU" ? tr("CPU (respaldo)") : tracking?.delegate
   );
 }
 

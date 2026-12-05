@@ -32,7 +32,6 @@ export class UI {
     this.el = {
       startScreen: document.getElementById("startScreen"),
       startBtn: document.getElementById("startBtn"),
-      gpuChk: document.getElementById("gpuChk"),
       startStatus: document.getElementById("startStatus"),
       app: document.getElementById("app"),
       diagnostics: document.getElementById("diagnostics"),
