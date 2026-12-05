@@ -171,7 +171,7 @@
         <div class="card-grid">
           <article class="info-card"><h3>Model</h3><p>MediaPipe Tasks Vision <code>0.10.35</code>, float16 Hand Landmarker, VIDEO mode, at most two hands. Detection, presence and tracking thresholds: 0.5.</p></article>
           <article class="info-card"><h3>Requested input</h3><p>Front camera by default, ideal 1280×720, up to 60 FPS, <code>audio:false</code>. The constraints are ideals: the browser negotiates what is available.</p></article>
-          <article class="info-card"><h3>Delegate</h3><p>The GPU is tried first. If creation fails, the model is rebuilt on the CPU. This changes performance, not the musical mapping.</p></article>
+          <article class="info-card"><h3>Delegate</h3><p>CPU is the default backend. If the GPU option is enabled, the app tries GPU and falls back to CPU if initialisation fails or repeated tracking errors occur.</p></article>
           <article class="info-card"><h3>Loop</h3><p><code>requestVideoFrameCallback</code> where available; <code>requestAnimationFrame</code> as a fallback. Processing the same <code>video.currentTime</code> twice is avoided.</p></article>
         </div>
         <h3>Landmarks used</h3>

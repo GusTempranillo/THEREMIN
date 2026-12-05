@@ -87,7 +87,7 @@ test("every visible Spanish text has an English translation", () => {
   // Palabras sueltas y plantillas que se pintan en pantalla.
   for (const s of ["activa", "Grabar", "Detener", "Busca", "Izquierda", "Derecha", "estabilidad —", "vibrato —",
     "Cámara {n}", "El modelo de manos no responde (HTTP {status}).", "sala {n}", "altavoz 1929",
-    "FPS {fps} · latencia {ms}", "Grabación lista · {d}", "control de volumen",
+    "FPS {fps} · {backend} · latencia {ms}", "Grabación lista · {d}", "control de volumen",
     "No se detecta la mano derecha.", "No se detecta la mano izquierda."]) {
     assert.ok(hasTranslation(s), `falta «${s}»`);
   }

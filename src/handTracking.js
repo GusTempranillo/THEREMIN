@@ -21,11 +21,18 @@ import { WASM_BASE_URL, HAND_MODEL_URL } from "./config.js";
 const PALM_LANDMARKS = [0, 5, 9, 13, 17];
 const MAX_TRACK_MISSING_FRAMES = 12;
 const MISSING_VELOCITY_DECAY = 0.55;
+const GPU_ERROR_LIMIT = 3;
 
 export class HandTracking {
   constructor(videoEl) {
     this.video = videoEl;
     this.landmarker = null;
+    this.delegate = null;
+    this.gpuRequested = false;
+    this.onTrackingError = null;
+    this._closed = false;
+    this._gpuErrors = 0;
+    this._createDetector = null;
     this.stream = null;
     this.running = false;
     this._rafId = null;
@@ -40,7 +47,8 @@ export class HandTracking {
   }
 
   // Crea el HandLandmarker (descarga WASM + modelo). Llamar una sola vez.
-  async init() {
+  async init({ preferGpu = false } = {}) {
+    this.gpuRequested = preferGpu;
     const { FilesetResolver, HandLandmarker } = await withTimeout(
       import(MP_BUNDLE),
       10000,
@@ -52,21 +60,63 @@ export class HandTracking {
       "MediaPipe no ha podido cargar el motor WASM local."
     );
     const modelAssetBuffer = await loadModelAsset(HAND_MODEL_URL);
-    const options = {
-      // CPU es la ruta más compatible entre navegadores y VPS. La ruta GPU
-      // puede quedarse esperando al crear el contexto en algunos entornos.
-      baseOptions: { modelAssetBuffer, delegate: "CPU" },
+    if (this._closed) return;
+    this._createDetector = (delegate) => HandLandmarker.createFromOptions(vision, {
+      baseOptions: {
+        modelAssetBuffer: delegate === "GPU" ? modelAssetBuffer.slice() : modelAssetBuffer,
+        delegate,
+      },
       numHands: 2,
       runningMode: "VIDEO",
       minHandDetectionConfidence: 0.5,
       minHandPresenceConfidence: 0.5,
       minTrackingConfidence: 0.5,
-    };
-    this.landmarker = await withTimeout(
-      HandLandmarker.createFromOptions(vision, options),
-      15000,
-      "MediaPipe no ha podido inicializar el modelo de manos."
-    );
+    });
+    if (preferGpu) {
+      try {
+        await this._openDetector("GPU");
+        return;
+      } catch (error) {
+        console.warn("MediaPipe GPU no disponible; usando CPU.", error);
+      }
+    }
+    if (!this._closed) await this._openDetector("CPU");
+  }
+
+  async _openDetector(delegate) {
+    const pending = this._createDetector(delegate);
+    let landmarker;
+    try {
+      landmarker = await withTimeout(
+        pending,
+        delegate === "GPU" ? 5000 : 15000,
+        "MediaPipe no ha podido inicializar el modelo de manos."
+      );
+    } catch (error) {
+      // Si una inicialización agota el tiempo y luego termina, libera su modelo.
+      void pending.then((lateDetector) => lateDetector.close()).catch(() => {});
+      throw error;
+    }
+    if (this._closed) {
+      landmarker.close();
+      return;
+    }
+    this.landmarker = landmarker;
+    this.delegate = delegate;
+  }
+
+  async _recoverOnCpu() {
+    const failed = this.landmarker;
+    this.landmarker = null;
+    this._tracks = { left: null, right: null };
+    this.fps = 0;
+    this._lastFrameClock = 0;
+    try { failed.close(); } catch (_) { /* ya cerrado */ }
+    try {
+      await this._openDetector("CPU");
+    } catch (error) {
+      if (!this._closed) this.onTrackingError?.(error);
+    }
   }
 
   // Pide la cámara y empieza a reproducir el vídeo (sin audio).
@@ -134,6 +184,8 @@ export class HandTracking {
   }
 
   close() {
+    this._closed = true;
+    this._createDetector = null;
     this.stop(true);
     try { this.landmarker?.close(); } catch (_) { /* API no disponible */ }
     this.landmarker = null;
@@ -179,8 +231,11 @@ export class HandTracking {
       if (timestamp <= this._lastTimestamp) timestamp = this._lastTimestamp + 1;
       this._lastTimestamp = timestamp;
       result = this.landmarker.detectForVideo(this.video, timestamp);
+      this._gpuErrors = 0;
     } catch (err) {
-      // Un frame ocasional puede fallar si el GPU pipeline aún no está listo.
+      if (this.delegate === "GPU" && ++this._gpuErrors >= GPU_ERROR_LIMIT) {
+        void this._recoverOnCpu();
+      }
       if (this.onResults) {
         this.onResults(
           { left: null, right: null },

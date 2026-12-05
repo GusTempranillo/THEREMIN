@@ -280,6 +280,44 @@ test("hands reacquire their screen roles after an expired track", () => {
   assert.equal(tracking._tracks.right.vx, 0);
 });
 
+test("repeated GPU inference errors fall back to CPU without resetting timestamps", async () => {
+  const video = { readyState: 2, currentTime: 0 };
+  const tracking = new HandTracking(video);
+  tracking.delegate = "GPU";
+  tracking.gpuRequested = true;
+  let closed = 0;
+  let cpuTimestamp;
+  let recovered;
+  const cpuReady = new Promise((resolve) => { recovered = resolve; });
+  tracking.landmarker = {
+    detectForVideo() { throw new Error("GPU context lost"); },
+    close() { closed++; },
+  };
+  tracking._createDetector = async (delegate) => {
+    assert.equal(delegate, "CPU");
+    return { detectForVideo(_video, timestamp) {
+      cpuTimestamp = timestamp;
+      return { landmarks: [] };
+    } };
+  };
+  const openDetector = tracking._openDetector.bind(tracking);
+  tracking._openDetector = async (delegate) => {
+    await openDetector(delegate);
+    recovered();
+  };
+
+  for (let frame = 1; frame <= 3; frame++) {
+    video.currentTime = frame;
+    tracking._processFrame(1000 + frame);
+  }
+  await cpuReady;
+  assert.equal(closed, 1);
+  assert.equal(tracking.delegate, "CPU");
+  video.currentTime = 4;
+  tracking._processFrame(1001);
+  assert.equal(cpuTimestamp, 1004);
+});
+
 test("frame timestamps remain valid when MediaPipe rejects a frame", () => {
   const video = { readyState: 2, currentTime: 1 };
   const tracking = new HandTracking(video);

@@ -6,14 +6,14 @@
 //   voice.setFrequency/setAmplitude → actualiza UI.
 // =============================================================================
 
-import { HandTracking } from "./handTracking.js?v=2";
+import { HandTracking } from "./handTracking.js?v=3";
 import { HandMapper } from "./mapping.js";
 import {
   SCALE_LABELS, ScaleTuner, freqToMidi, freqToNoteName, getNotation, midiToFreq, noteNames, setNotation,
 } from "./scale.js";
 import { AudioEngine } from "./audioEngine.js";
 import { AudioRecorder, blobToWav } from "./recorder.js";
-import { UI } from "./ui.js";
+import { UI } from "./ui.js?v=2";
 import { PanelLayout } from "./layout.js";
 import { LessonCoach } from "./coach.js";
 import { lessonBaseMidi, loadLessonProgress, saveLessonProgress } from "./lessons.js";
@@ -222,6 +222,8 @@ ui.el.startBtn.addEventListener("click", onStart);
 async function onStart() {
   if (state.started) return;
   ui.el.startBtn.disabled = true;
+  ui.el.gpuChk.disabled = true;
+  const preferGpu = ui.el.gpuChk.checked;
   try {
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
       throw new Error(
@@ -247,8 +249,8 @@ async function onStart() {
     ui.setStartStatus("Cargando modelo de manos…");
     ui.setSessionStatus("Cargando seguimiento…");
     await withTimeout(
-      tracking.init(),
-      30000,
+      tracking.init({ preferGpu }),
+      preferGpu ? 50000 : 30000,
       "La carga del modelo de manos está tardando demasiado. Comprueba la conexión del sitio."
     );
     const cameras = await tracking.listCameras();
@@ -269,6 +271,10 @@ async function onStart() {
     }
 
     tracking.onResults = onHands;
+    tracking.onTrackingError = () => {
+      silenceForTrackingGap();
+      ui.setSessionStatus("No se pudo recuperar el seguimiento en CPU. Reinicia la sesión.", true);
+    };
     resetHandContinuity();
     tracking.start();
 
@@ -279,7 +285,6 @@ async function onStart() {
     panelLayout.fit();
     ui.setSessionStatus("Cámara y audio listos");
     if (!controlsWired) { wireControls(); controlsWired = true; }
-    window.addEventListener("resize", () => ui.resizeCanvas());
   } catch (err) {
     console.error(err);
     tracking?.close();
@@ -290,6 +295,7 @@ async function onStart() {
     ui.setStartStatus(message.text, true, message.params);
     ui.setSessionStatus("No se pudo iniciar la sesión", true);
     ui.el.startBtn.disabled = false;
+    ui.el.gpuChk.disabled = false;
   }
 }
 
@@ -357,6 +363,7 @@ async function stopApp({ showStart = false } = {}) {
   }
   ui.setSessionStatus("Sesión detenida");
   ui.el.startBtn.disabled = false;
+  ui.el.gpuChk.disabled = false;
 }
 
 async function restartApp() {
@@ -413,7 +420,6 @@ function onHands(hands, frameInfo = {}) {
 
   // El audio queda programado antes de cualquier trabajo de canvas/DOM que
   // pueda introducir jitter en un dispositivo lento.
-  ui.resizeCanvas();
   ui.clearOverlay();
   // Teclados de piano: con el rango y la calibración de cada
   // mano que da notas (en Clásico, solo la derecha). Solo dibujo.
@@ -435,7 +441,8 @@ function onHands(hands, frameInfo = {}) {
   }
   ui.setDiagnostics(
     tracking?.fps ?? 0,
-    (engine?.ctx?.baseLatency ?? 0) + (engine?.ctx?.outputLatency ?? 0)
+    (engine?.ctx?.baseLatency ?? 0) + (engine?.ctx?.outputLatency ?? 0),
+    tracking?.delegate === "CPU" && tracking.gpuRequested ? tr("CPU (respaldo)") : tracking?.delegate
   );
 }
 

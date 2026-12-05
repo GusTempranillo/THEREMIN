@@ -32,6 +32,7 @@ export class UI {
     this.el = {
       startScreen: document.getElementById("startScreen"),
       startBtn: document.getElementById("startBtn"),
+      gpuChk: document.getElementById("gpuChk"),
       startStatus: document.getElementById("startStatus"),
       app: document.getElementById("app"),
       diagnostics: document.getElementById("diagnostics"),
@@ -196,10 +197,11 @@ export class UI {
     });
   }
 
-  setDiagnostics(fps, latencySeconds) {
+  setDiagnostics(fps, latencySeconds, backend = "—") {
     const latencyMs = Number.isFinite(latencySeconds) && latencySeconds > 0
       ? `${Math.round(latencySeconds * 1000)} ms` : "—";
-    this.el.diagnostics.textContent = t("FPS {fps} · latencia {ms}", { fps: fps ? fps.toFixed(0) : "—", ms: latencyMs });
+    const text = t("FPS {fps} · {backend} · latencia {ms}", { fps: fps ? fps.toFixed(0) : "—", backend, ms: latencyMs });
+    if (this.el.diagnostics.textContent !== text) this.el.diagnostics.textContent = text;
   }
 
   // --- Dibujo del overlay ----------------------------------------------------

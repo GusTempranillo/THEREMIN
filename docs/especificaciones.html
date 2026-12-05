@@ -171,7 +171,7 @@
         <div class="card-grid">
           <article class="info-card"><h3>Modelo</h3><p>MediaPipe Tasks Vision <code>0.10.35</code>, Hand Landmarker float16, modo VIDEO, máximo dos manos. Umbrales de detección, presencia y tracking: 0,5.</p></article>
           <article class="info-card"><h3>Entrada solicitada</h3><p>Cámara frontal por defecto, 1280×720 ideal, hasta 60 FPS, <code>audio:false</code>. Las restricciones son ideales: el navegador negocia lo disponible.</p></article>
-          <article class="info-card"><h3>Delegación</h3><p>Se intenta GPU. Si la creación falla, se reconstruye el modelo con CPU. Esto cambia rendimiento, no mapeo musical.</p></article>
+          <article class="info-card"><h3>Delegación</h3><p>CPU es el motor de fábrica. Si se activa la casilla de GPU, se intenta ese motor y se vuelve a CPU si la inicialización falla o hay errores de seguimiento repetidos.</p></article>
           <article class="info-card"><h3>Bucle</h3><p><code>requestVideoFrameCallback</code> si existe; <code>requestAnimationFrame</code> como fallback. Se evita procesar dos veces el mismo <code>video.currentTime</code>.</p></article>
         </div>
         <h3>Landmarks utilizados</h3>

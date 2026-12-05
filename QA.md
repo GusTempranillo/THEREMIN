@@ -19,9 +19,10 @@ la URL, la versión, el navegador y el dispositivo de cada prueba. Para probar e
 
 1. Abrir la URL de prueba en una ventana privada sin preferencias del sitio. Pulsar **EMPEZAR**
    y conceder acceso a la cámara.
-2. Comprobar que la detección en CPU muestra las manos y que el indicador FPS se actualiza. En
-   Red, comprobar que MediaPipe, WASM y `assets/hand_landmarker.task` se cargan desde el mismo
-   origen sin errores.
+2. Con **Aceleración GPU (experimental)** desactivada, comprobar que el seguimiento arranca en
+   CPU. Detener, activar la casilla y repetir. La cabecera debe mostrar **GPU** si está disponible
+   o **CPU (respaldo)** si falla. Comparar FPS en el mismo dispositivo y con la misma luz.
+   Comprobar el audio y la grabación con ambos motores.
 3. Confirmar el arranque de fábrica en la banda bajo el vídeo: **Dúo**, **Libre**, **Ciencia
    ficción**, **5,3 octavas por mano** y **Reverb 5/10**. El altavoz 1929 arranca desactivado.
    En Dúo, la mano izquierda parte de Do2 y la derecha de Do4. Abrir los dedos que forman la

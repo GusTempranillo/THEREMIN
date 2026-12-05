@@ -14,7 +14,7 @@
 // El idioma se guarda aparte de los ajustes: «Restablecer ajustes» no lo toca.
 // =============================================================================
 
-import { EN } from "./i18n-en.js";
+import { EN } from "./i18n-en.js?v=2";
 
 const STORAGE_KEY = "theremin-web:lang:v1";
 export const LANGUAGES = ["es", "en"];
